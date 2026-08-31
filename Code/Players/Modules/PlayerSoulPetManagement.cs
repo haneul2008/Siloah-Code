@@ -35,15 +35,15 @@ namespace Code.Players.Modules
 
         private void HandleSoulChange(PlayerSoulChangeEvent evt)
         {
-            SetSoulPet(evt.targetSoul.auraData);
+            SetSoulPet(evt.targetSoul);
         }
 
-        private void SetSoulPet(SoulAuraDataSO auraData)
+        private void SetSoulPet(SoulDataSO data)
         {
             if (_mainPet == null) _mainPet = SpawnPet();
-            var library = auraData.petSpriteLibraryData;
+            var library = data.auraData.petSpriteLibraryData;
             
-            _mainPet.SetUp(CreateSummonContext(_ownerTrm, library, auraData.petOffset));
+            _mainPet.SetUp(CreateSummonContext(_ownerTrm, data.soulType, library, data.auraData.petOffset));
         }
 
         private SoulPet SpawnPet()
@@ -53,7 +53,7 @@ namespace Code.Players.Modules
             return item;
         }
 
-        private SoulPetSummonContext CreateSummonContext(Transform target, SpriteLibraryAsset libraryData, Vector3 offset)
+        private SoulPetSummonContext CreateSummonContext(Transform target, SoulType type, SpriteLibraryAsset libraryData, Vector3 offset)
         {
             var context = new SoulPetSummonContext
             (
@@ -61,6 +61,7 @@ namespace Code.Players.Modules
                 target.position,
                 target.eulerAngles,
                 offset,
+                type,
                 libraryData
             );
             

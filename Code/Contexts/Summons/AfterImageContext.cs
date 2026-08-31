@@ -11,7 +11,8 @@ namespace Code.Contexts.Summons
         public float FadeTime { get; set; }
         public bool IsBlink { get; set; }
         
-        public AfterImageContext(ModuleOwner owner, Vector3 position, Vector3 rotation, Sprite sprite, bool isFacingRight, float duration, float fadeTime, bool isBlink) : base(owner, position, rotation)
+        public AfterImageContext(ModuleOwner owner, Vector3 position, Vector3 rotation, Sprite sprite, 
+            bool isFacingRight, float duration, float fadeTime, bool isBlink) : base(owner, position, rotation)
         {
             Sprite = sprite;
             IsFacingRight = isFacingRight;

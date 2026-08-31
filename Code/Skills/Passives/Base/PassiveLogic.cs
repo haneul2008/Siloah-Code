@@ -1,14 +1,25 @@
-using System;
 using Code.Modules;
+using Code.Skills.Core;
 
 namespace Code.Skills.Passives.Base
 {
-    public abstract class PassiveLogic : ICloneablePassiveLogic
+    public abstract class PassiveLogic : ISkillLogic, IEquippable
     {
-        public abstract void Equip(ModuleOwner owner);
+        protected PassiveDataSO _passiveData;
+        protected ModuleOwner _owner;
+        
+        public virtual void InitializeSkill(ModuleOwner owner, SkillDataSO skillData)
+        {
+            _owner = owner;
+            _passiveData = skillData as PassiveDataSO;
+        }
 
-        public abstract void UnEquip(ModuleOwner owner);
+        public virtual void UpdateSkill()
+        {
+        }
 
-        public ICloneablePassiveLogic Clone() => MemberwiseClone() as ICloneablePassiveLogic;
+        public abstract void Equip(ModuleOwner target);
+
+        public abstract void UnEquip(ModuleOwner target);
     }
 }

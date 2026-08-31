@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
@@ -36,6 +37,8 @@ namespace Code.UI.Visual
         {
             if (!_styleClasses.Add(state))
                 return;
+            List<UniTask> tasks = new List<UniTask>();
+
             if (childElements != null && childElements.Length > 0)
             {
                 if (waitForChildren)
@@ -43,8 +46,8 @@ namespace Code.UI.Visual
                     for (var i = 0; i < childElements.Length; i++)
                     {
                         var child = childElements[i];
-                        if (child == null) continue;
-                        await child.AddState(state, priority, true);
+                        if (!child) continue;
+                        tasks.Add(child.AddState(state, priority, true));
                     }
                 }
                 else
@@ -58,18 +61,16 @@ namespace Code.UI.Visual
                 }
             }
 
-            if (_styles.Count == 0)
-                return;
-
-            List<UniTask> tasks = new List<UniTask>();
-            for (var i = 0; i < _styles.Count; i++)
+            if (_styles.Count > 0)
             {
-                var style = _styles[i];
-                if (style == null) continue;
-                if (waitForChildren)
-                    await style.AddState(state, priority);
-                else
+                foreach (var style in _styles)
+                {
+                    if (style == null) continue;
+                    // if (waitForChildren)
+                    //     await style.AddState(state, priority);
+                    // else
                     tasks.Add(style.AddState(state, priority));
+                }
             }
 
             await UniTask.WhenAll(tasks);
@@ -80,6 +81,7 @@ namespace Code.UI.Visual
             if (!_styleClasses.Remove(state))
                 return;
 
+            List<UniTask> tasks = new List<UniTask>();
             if (childElements != null && childElements.Length > 0)
             {
                 if (waitForChildren)
@@ -88,7 +90,7 @@ namespace Code.UI.Visual
                     {
                         var child = childElements[i];
                         if (child == null) continue;
-                        await child.RemoveState(state, true);
+                        tasks.Add(child.RemoveState(state, true));
                     }
                 }
                 else
@@ -97,26 +99,72 @@ namespace Code.UI.Visual
                     {
                         var child = childElements[i];
                         if (child == null) continue;
-                        child.RemoveState(state, false).Forget();
+                        child.RemoveState(state).Forget();
                     }
                 }
             }
 
-            if (_styles.Count == 0)
-                return;
-
-            List<UniTask> tasks = new List<UniTask>();
-            for (var i = 0; i < _styles.Count; i++)
+            if (_styles.Count > 0)
             {
-                var style = _styles[i];
-                if (style == null) continue;
-                if (waitForChildren)
-                    await style.RemoveState(state);
-                else
+                foreach (var style in _styles)
+                {
+                    if (style == null) continue;
+                    // if (waitForChildren)
+                    //     await style.RemoveState(state);
+                    // else
                     tasks.Add(style.RemoveState(state));
+                }
             }
 
             await UniTask.WhenAll(tasks);
+        }
+
+        public async UniTask EffectState(string state, int priority = 100, float delay = 0f)
+        {
+            if (childElements != null && childElements.Length > 0)
+            {
+                for (var i = 0; i < childElements.Length; i++)
+                {
+                    var child = childElements[i];
+                    if (child == null) continue;
+                    child.EffectState(state).Forget();
+                }
+            }
+
+            if (_styleClasses.Add(state))
+            {
+                List<UniTask> addTask = new List<UniTask>();
+
+                if (_styles.Count > 0)
+                {
+                    foreach (var style in _styles)
+                    {
+                        if (style == null) continue;
+                        addTask.Add(style.AddState(state, priority));
+                    }
+                }
+
+                await UniTask.WhenAll(addTask);
+            }
+
+            if (_styleClasses.Remove(state))
+            {
+                List<UniTask> removeTask = new List<UniTask>();
+
+                if (_styles.Count > 0)
+                {
+                    foreach (var style in _styles)
+                    {
+                        if (style == null) continue;
+                        // if (waitForChildren)
+                        //     await style.RemoveState(state);
+                        // else
+                        removeTask.Add(style.RemoveState(state));
+                    }
+                }
+
+                await UniTask.WhenAll(removeTask);
+            }
         }
 
         public bool HasState(string state)
@@ -124,15 +172,11 @@ namespace Code.UI.Visual
             return _styleClasses.Contains(state);
         }
 
-        public async UniTask ClearStates()
+        public async UniTask ClearStates(bool waitForChildren = false)
         {
-            while (_styleClasses.Count > 0)
-            {
-                using var enumerator = _styleClasses.GetEnumerator();
-                if (!enumerator.MoveNext()) break;
-                var state = enumerator.Current;
-                await RemoveState(state, true);
-            }
+            var styles = _styleClasses.ToList();
+            var tasks = Enumerable.Select(styles, style => RemoveState(style, waitForChildren)).ToList();
+            await UniTask.WhenAll(tasks);
         }
     }
 }

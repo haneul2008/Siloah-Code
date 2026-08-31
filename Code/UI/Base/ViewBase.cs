@@ -35,7 +35,8 @@ namespace Code.UI
         {
             if (!_bindableElements.ContainsKey(bindable.BindKey))
                 _bindableElements[bindable.BindKey] = new List<IUIBindable>();
-
+            
+            bindable.Initialize();
             _bindableElements[bindable.BindKey].Add(bindable);
         }
 
@@ -45,7 +46,7 @@ namespace Code.UI
             {
                 foreach (var bindable in bindables)
                 {
-                        bindable.Bind(value);
+                    bindable.Bind(value);
                 }
             }
 

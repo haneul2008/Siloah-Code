@@ -1,36 +1,32 @@
-using System;
-using Code.Entities;
-using Code.Entities.Modules;
 using Code.Extensions;
-using Code.Stage;
 using DG.Tweening;
-using GondrLib.Dependencies;
+using EventSystem;
 using Input;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.Serialization;
 
 namespace Code.Cameras
 {
-    //나중에 구조 바꾸기
+    // todo 나중에 구조 바꾸기
     public class CamTransitionTrigger : MonoBehaviour
     {
+        [SerializeField] private GameEventChannelSO cameraChannel;
         [SerializeField] private CinemachineCamOwner originCam;
         [SerializeField] private CinemachineCamOwner targetCam;
-        [SerializeField] private LayerMask targetLayer;
         [SerializeField] private PlayerInputSO playerInput;
+        
+        [SerializeField] private LayerMask targetLayer;
         [SerializeField] private bool isLockInput;
         [SerializeField] private bool isRollback;
         [SerializeField] private float focusDuration;
-
-        [Inject] private CameraManager _camManager;
+        [SerializeField] private bool isForceTransition;
 
         private void OnTriggerEnter(Collider other)
         {
             if (other.gameObject.IsSameLayer(targetLayer))
             {
-                _camManager.TransitionCam(originCam, targetCam);
-                if(isLockInput) playerInput.SetEnabled(false);
+                targetCam.Cam.Target.TrackingTarget = other.transform; 
+                cameraChannel.RaiseEvent(CameraEvents.FollowCamChangeEvent.Initializer(targetCam, isForceTransition));
+                if (isLockInput) playerInput.SetEnabled(false);
 
                 if (isRollback == false)
                 {
@@ -44,13 +40,13 @@ namespace Code.Cameras
 
         private void HandleFocusEnd()
         {
-            _camManager.TransitionCam(targetCam, originCam);
+            cameraChannel.RaiseEvent(CameraEvents.FollowCamChangeEvent.Initializer(originCam, isForceTransition));
             Release();
         }
 
         private void Release()
         {
-            if(isLockInput) playerInput.SetEnabled(true);
+            if (isLockInput) playerInput.SetEnabled(true);
             Destroy(gameObject);
         }
     }

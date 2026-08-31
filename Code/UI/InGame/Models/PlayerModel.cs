@@ -1,5 +1,6 @@
 using Code.Combat;
 using Code.Players;
+using Code.Souls.Core;
 using Cysharp.Threading.Tasks;
 using GondrLib.Dependencies;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace Code.UI.InGame.Models
         PlayerMaxMana,
         PlayerGodMana,
         PlayerDevilMana,
+        PlayerPowerMana,
     }
     public class PlayerModel : ModelBase
     {
@@ -47,6 +49,12 @@ namespace Code.UI.InGame.Models
             get => GetProperty<int>(PlayerUIProperty.PlayerDevilMana);
             set => SetProperty(PlayerUIProperty.PlayerDevilMana, value);
         }
+        
+        public int PlayerPowerMana
+        {
+            get => GetProperty<int>(PlayerUIProperty.PlayerPowerMana);
+            set => SetProperty(PlayerUIProperty.PlayerPowerMana, value);
+        }
 
         protected override async void Initialize()
         {
@@ -61,40 +69,51 @@ namespace Code.UI.InGame.Models
                 return;
             }
 
-            PlayerHealth = _playerData.HealthValue;
             PlayerMaxHealth = _playerData.MaxHealthValue;
+            PlayerHealth = _playerData.HealthValue;
             _playerData.OnPlayerHealthChanged += HandleHealthChange;
             
             PlayerMaxMana = _playerData.MaxManaValue;
             
             PlayerGodMana = _playerData.GodManaValue;
-            _playerData.OnPlayerGodManaChanged += HandleGodManaChange;
+            _playerData.AddManaChangeListener(SoulType.GOD, HandleGodManaChange);
 
             PlayerDevilMana = _playerData.DevilManaValue;
-            _playerData.OnPlayerDevilManaChanged += HandleDevilManaChange;
+            _playerData.AddManaChangeListener(SoulType.DEVIL, HandleDevilManaChange);
+
+            PlayerPowerMana = _playerData.HybridManaValue;
+            _playerData.AddManaChangeListener(SoulType.HYBRID, HandlePowerManaChange);
         }
 
-        private void HandleGodManaChange(int current, int nextValue)
+        private void HandlePowerManaChange(int current, int max)
         {
-            PlayerMaxMana = nextValue;
+            PlayerMaxMana = max;
+            PlayerPowerMana = current;
+        }
+
+        private void HandleGodManaChange(int current, int max)
+        {
+            PlayerMaxMana = max;
             PlayerGodMana = current;
         }
 
-        private void HandleDevilManaChange(int current, int nextValue)
+        private void HandleDevilManaChange(int current, int max)
         {
-            PlayerMaxMana = nextValue;
+            PlayerMaxMana = max;
             PlayerDevilMana = current;
         }
 
-        private void HandleHealthChange(int current, int nextValue)
+        private void HandleHealthChange(int current, int max)
         {
+            PlayerMaxHealth = max;
             PlayerHealth = current;
-            PlayerMaxHealth = nextValue;
         }
 
         private void OnDestroy()
         {
             _playerData.OnPlayerHealthChanged -= HandleHealthChange;
+            _playerData.RemoveManaChangeListener(SoulType.GOD, HandleGodManaChange);
+            _playerData.RemoveManaChangeListener(SoulType.DEVIL, HandleDevilManaChange);
         }
     }
 }

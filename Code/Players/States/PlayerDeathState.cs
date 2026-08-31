@@ -1,10 +1,11 @@
 using Code.Entities;
+using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
-    public class PlayerDeathState : PlayerState 
+    public class PlayerDeathState : PlayerCanInvincibilityState
     {
-        public PlayerDeathState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerDeathState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 
@@ -12,10 +13,23 @@ namespace Code.Players.States
         {
             base.Enter();
             _movement.SetCanManualMove(false);
+            SetLayer(_GhostLayer);
+        }
+
+        public override void Update()
+        {
+            base.Update();
+
+            if (_isTriggerCall)
+            {
+                _isTriggerCall = false;
+                _player.OnDeathEndEvent?.Invoke();
+            }
         }
 
         public override void Exit()
         {
+            SetLayer(_PlayerLayer);
             _movement.SetCanManualMove(true);
             base.Exit();
         }

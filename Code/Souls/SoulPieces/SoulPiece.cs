@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Code.Collectibles.CollectableItems;
 using Code.Souls.Core;
 using DG.Tweening;
@@ -11,7 +12,8 @@ namespace Code.Souls.SoulPieces
     {
         [Header("Data")]
         [SerializeField] private GameEventChannelSO skillChannel;
-        [SerializeField] private SoulDataSO targetSoulData;
+        [SerializeField, Tooltip("0번이 Visual입니다.")] private List<SoulDataSO> targetSoulDataList;
+        public IReadOnlyList<SoulDataSO> TargetSoulDataList => targetSoulDataList;
 
         [Header("Visual")]
         [SerializeField] private SpriteLibrary visualLibrary;
@@ -20,8 +22,11 @@ namespace Code.Souls.SoulPieces
 
         public override void CollectComplete()
         {
-            var evt = SkillEvents.SoulActiveEvent.Initializer(targetSoulData, true);
-            skillChannel.RaiseEvent(evt); 
+            foreach (var soulData in targetSoulDataList)
+            {
+                var evt = SkillEvents.SoulActiveEvent.Initializer(soulData, true);
+                skillChannel.RaiseEvent(evt);
+            }
             
             _collider.enabled = true;
             SetActive(gameObject, false);
@@ -39,9 +44,11 @@ namespace Code.Souls.SoulPieces
 
         private void OnValidate()
         {
-            if (targetSoulData != null && visualLibrary != null)
+            if (targetSoulDataList == null || targetSoulDataList.Count == 0) return;
+            
+            if (targetSoulDataList[0] != null && visualLibrary != null)
             {
-                visualLibrary.spriteLibraryAsset = targetSoulData.auraData.petSpriteLibraryData;
+                visualLibrary.spriteLibraryAsset = targetSoulDataList[0].auraData.petSpriteLibraryData;
             }
             else
             {

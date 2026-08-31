@@ -3,6 +3,7 @@ using Code.Detectors;
 using Code.Modules;
 using Code.Statuses;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Code.Skills.PlayerSkills.DashSkills
 {
@@ -10,8 +11,7 @@ namespace Code.Skills.PlayerSkills.DashSkills
     {
         [SerializeField] private StatusApplyCaster statusApplyCaster;
         
-        [SerializeField] private StatusType stunStatusType;
-        [SerializeField] private float duration = 3f;
+        [SerializeField] private StatusPayLoad statusPayLoad;
 
         protected override IEnumerator DashCoroutine()
         {
@@ -23,7 +23,7 @@ namespace Code.Skills.PlayerSkills.DashSkills
         {
             base.ApplySkillEffect();
             
-            statusApplyCaster.CastHandler(stunStatusType, duration);
+            statusApplyCaster.CastHandler(statusPayLoad);
         }
     }
 }

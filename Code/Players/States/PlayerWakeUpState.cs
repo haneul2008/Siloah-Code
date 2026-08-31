@@ -1,5 +1,7 @@
 using Code.Combat;
 using Code.Entities;
+using Code.Players.Modules;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
@@ -7,17 +9,15 @@ namespace Code.Players.States
     public class PlayerWakeUpState : PlayerWaitForAnimationEndState
     {
         HealthModule _health;
-        private readonly int _GhostLayer;
-        private readonly int _PlayerLayer;
+        private PlayerInvincibleModule _invincibleModule;
         
-        public PlayerWakeUpState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerWakeUpState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
             _health = entity.GetModule<HealthModule>();
+            _invincibleModule = entity.GetModule<PlayerInvincibleModule>();
             
             Debug.Assert(_health != null, $"Health module is not found: {entity.name}");
-            
-            _GhostLayer = LayerMask.NameToLayer("Ghost");
-            _PlayerLayer = LayerMask.NameToLayer("Player");
+            Debug.Assert(_invincibleModule != null, $"Invincible module is not found: {entity.name}");
         }
 
         public override void Enter()
@@ -25,14 +25,16 @@ namespace Code.Players.States
             base.Enter();
             _health.CanDamageable = false;
             _movement.SetUseGravity(false);
-            _player.gameObject.layer = _GhostLayer;
+            SetLayer(_GhostLayer);
         }
 
         public override void Exit()
         {
-            _player.gameObject.layer = _PlayerLayer;
+            SetLayer(_PlayerLayer);
             _health.CanDamageable = true;
             _movement.SetUseGravity(true);
+            
+            _invincibleModule.StartInvincible();
             
             base.Exit();
         }

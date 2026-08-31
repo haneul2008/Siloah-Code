@@ -4,30 +4,33 @@ using Code.Combat.KnockBacks;
 using Code.Contexts.Combats;
 using Code.Enemies.Core.Colliders;
 using Code.Enemies.Core.EnemyModules;
+using Code.Enemies.Core.Spawner;
 using Code.Entities;
+using Code.Souls.Core;
 using EventSystem;
-using GondrLib.ObjectPool.RunTime;
 using Unity.Behavior;
 using UnityEngine;
 
 namespace Code.Enemies.Core
 {
-    public class Enemy : Entity, IAttackable, IAttackSource, IPoolable
+    public abstract class Enemy : Entity, IAttackable, IAttackSource
     {
-        [field:SerializeField] public PoolItemSO PoolItem { get; private set; }
         [field:SerializeField] public EntityFinderSO PlayerFinder { get; private set; }
         [field:SerializeField] public GameEventChannelSO FeedbackChannel { get; private set; }
+        [field:SerializeField] public BattleManager BattleManager { get; private set; }
+        [SerializeField] private AttackDataSO enemyDeadAttackData;
 
-        private EnemyDataSetter _dataSetter;
         private EnemyColliderInstaller _colliderInstaller;
-        private StateChange _stateChannel;
-        private Pool _pool;
+        private EnemyDataSetter _dataSetter;
+        private SoulType _soulType;
+        protected bool IsKnockbackImmune { get; private set; }
         
         protected bool _isInitialized;
-
-        public GameObject GameObject => gameObject;
+        
+        public EnemyRenderer Renderer { get; private set; }
+        public EnemySpawnerSO EnemySpawner { get; private set; }
+        public StateChange StateChannel { get; private set; }
         public Transform AttackerTrm => transform;
-        public BattleManager BattleManager { get; private set; }
         public BehaviorGraphAgent BtAgent { get; private set; }
 
         public override void Initialize()
@@ -37,11 +40,11 @@ namespace Code.Enemies.Core
             base.Initialize();
             
             BtAgent = GetComponent<BehaviorGraphAgent>();
+            Renderer = GetModule<EnemyRenderer>();
             _dataSetter = GetModule<EnemyDataSetter>();
             _colliderInstaller = GetModule<EnemyColliderInstaller>();
             
             Debug.Assert(BtAgent != null, $"{gameObject.name} : BTAgent is null");
-            Debug.Assert(_dataSetter != null, $"{gameObject.name} : DataSetter is null");
         }
 
         protected override void AfterInitialize()
@@ -53,34 +56,42 @@ namespace Code.Enemies.Core
             base.AfterInitialize();
         }
 
-        public void SetUpData(EnemyDataSO enemyData)
+        public virtual void SetUpData(EnemyDataSO enemyData)
         {
+            Debug.Assert(_dataSetter != null, $"{gameObject.name} : DataSetter is null");
             Initialize();
             AfterInitialize();
             
             _dataSetter.SetEnemyData(enemyData);
+            Renderer.visual.gameObject.SetActive(false);
+            IsKnockbackImmune = enemyData.isKnockbackImmune;
+            CanKnockback = !enemyData.isStatic;
             SetCombatData(enemyData.combatData);
             BtAgent.Graph = enemyData.btGraph;
+            _soulType = enemyData.enemyType;
             
             BtAgent.Init();
-            _stateChannel = GetBlackboardVariable<StateChange>("StateChannel").Value;
+            StateChannel = GetBlackboardVariable<StateChange>("StateChannel").Value;
         }
         
-        protected override void HandleHitEvent(int damage)
+        protected override void HandleHitEvent(IDamageContext context, int finalDamage)
         {
-            if (IsDead) return;
-            
-            base.HandleHitEvent(damage);
-            GameEvent evt = FeedbackEvents.DamageTextFeedbackEvent.Initializer(damage, transform.position);
+            AfterTakeDamage();
+
+            base.HandleHitEvent(context, finalDamage);
+            GameEvent evt = FeedbackEvents.DamageTextFeedbackEvent.Initializer(
+                finalDamage,
+                transform.position,
+                context.IsCritical,
+                context.AttackData?.attackType == AttackType.Power,
+                IsDead);
             FeedbackChannel.RaiseEvent(evt);
-            
-            base.HandleHitEvent(damage);
         }
 
         protected override void HandleStopBound()
         {
             // 바운드 끝나면 일어나는 상태로 바꿔줌
-            _stateChannel.SendEventMessage(EnemyStateEnum.WAKEUP);
+            StateChannel.SendEventMessage(EnemyStateEnum.WAKEUP);
         }
 
         public override bool CheckIsAirborne()
@@ -89,32 +100,15 @@ namespace Code.Enemies.Core
             return stateVar.Value == EnemyStateEnum.AIRBONE;
         }
 
-        public override void TakeDamage(DamageContext context)
+        public override bool CheckCanKnockback(KnockBackDataSO knockBackData, float knockbackMultiplier)
+            => !IsKnockbackImmune && base.CheckCanKnockback(knockBackData, knockbackMultiplier);
+
+        public override SoulType GetSoulType() => _soulType;
+
+        public override void TakeDamage(IDamageContext context)
         {
-            var stateVar = GetBlackboardVariable<EnemyStateEnum>("CurrentState");
-            
             if (IsDead == false) 
                 base.TakeDamage(context); // 실질적 데미지 주는 부분
-            
-            if (stateVar.Value == EnemyStateEnum.AIRBONE)
-                return;
-            
-            _stateChannel.SendEventMessage(EnemyStateEnum.HIT);
-        }
-
-        public override void KnockBack(KnockBackDataSO knockBackData, float xDirection)
-        {
-            base.KnockBack(knockBackData, xDirection);
-            
-            if (knockBackData.useAirBone || _movement.IsGrounded == false)
-                _stateChannel.SendEventMessage(EnemyStateEnum.AIRBONE);
-            else
-                _stateChannel.SendEventMessage(EnemyStateEnum.HIT);
-        }
-
-        public void ResetItem()
-        {
-            IsDead = false;
         }
         
         public BlackboardVariable<T> GetBlackboardVariable<T>(string key)
@@ -133,10 +127,23 @@ namespace Code.Enemies.Core
 
             gameObject.layer = LayerMask.NameToLayer(isGhost ? ghost : enemy);
         }
+
+        protected virtual void AfterTakeDamage()
+        { }
         
-        public void SetUpPool(Pool pool) => _pool = pool;
+        public void KillEnemy()
+        {
+            DamageContext damageContext = new DamageContext(999999999, this, this, enemyDeadAttackData);
+            TakeDamage(damageContext);
+            
+            // todo 죽음 시 이펙트 관련 구조 수정해야함
+            // var evt = FeedbackEvents.EffectFeedbackEvent.Initializer(
+            //     _deadEffectItem, transform.position, Quaternion.identity);
+        }
+
         public void SetBattleManager(BattleManager manager) => BattleManager = manager;
         public void DisableCollider() => _colliderInstaller.DisableColliders();
-        public void DestroySelf() => _pool.Push(this);
+        public abstract void DestroySelf();
+        public void SetSpawner(EnemySpawnerSO spawner) => EnemySpawner = spawner;
     }
 }

@@ -6,6 +6,7 @@ namespace Code.Entities.Modules
     public class EntitySpriteShadow : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer targetSpriter;
+        [SerializeField] private bool activeShadow = true;
         
         private void Awake()
         {
@@ -21,8 +22,8 @@ namespace Code.Entities.Modules
         {
             if (targetSpriter == null) return;
             
-            targetSpriter.shadowCastingMode = ShadowCastingMode.On;
-            targetSpriter.receiveShadows = true;
+            targetSpriter.shadowCastingMode = activeShadow ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            targetSpriter.receiveShadows = activeShadow;
         }
     }
 }

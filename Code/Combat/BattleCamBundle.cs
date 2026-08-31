@@ -7,6 +7,7 @@ namespace Code.Combat
 {
     public class BattleCamBundle : MonoBehaviour
     {
+        public UnityEvent OnInitialize;
         public UnityEvent OnCurrentCombatStart;
         public UnityEvent OnCurrentCombatEnd;
         
@@ -16,6 +17,7 @@ namespace Code.Combat
         private void Awake()
         {
             combatTrigger.OnTriggerEnterEvent.AddListener(HandleCombatStart);
+            OnInitialize?.Invoke();
         }
 
         private void HandleCombatStart()

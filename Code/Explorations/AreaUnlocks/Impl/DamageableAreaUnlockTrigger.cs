@@ -25,7 +25,7 @@ namespace Code.Explorations.AreaUnlocks.Impl
             _health.OnDeadEvent.AddListener(HandleDead);
         }
 
-        protected virtual void HandleHit(int damage)
+        protected virtual void HandleHit(IDamageContext context, int finalDamage)
         {
             OnHitEvent?.Invoke();
         }
@@ -35,6 +35,6 @@ namespace Code.Explorations.AreaUnlocks.Impl
             OnDeadEvent?.Invoke();
         }
 
-        public abstract void TakeDamage(DamageContext context);
+        public abstract void TakeDamage(IDamageContext context);
     }
 }

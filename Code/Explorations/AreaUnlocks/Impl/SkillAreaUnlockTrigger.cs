@@ -11,9 +11,9 @@ namespace Code.Explorations.AreaUnlocks.Impl
 {
     public class SkillAreaUnlockTrigger : DamageableAreaUnlockTrigger
     {
-        [SerializeField] private List<SkillDataSO> targetSkills;
+        [SerializeField] private List<ActiveSkillDataSO> targetSkills;
 
-        private HashSet<SkillDataSO> _targetSkillSet;
+        private HashSet<ActiveSkillDataSO> _targetSkillSet;
 
         protected override void Awake()
         {
@@ -30,11 +30,11 @@ namespace Code.Explorations.AreaUnlocks.Impl
             Destroy(gameObject);
         }
 
-        public override void TakeDamage(DamageContext context)
+        public override void TakeDamage(IDamageContext context)
         {
             if (context.Source is Skill skill && _targetSkillSet.Contains(skill.SkillData))
             {
-                _health.TakeDamage(context.Damage);
+                _health.TakeDamage(context);
             }
         }
     }

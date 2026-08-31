@@ -4,6 +4,10 @@ namespace Code.Enemies.Core.Attack
     {
         CastAttack,
         SummonAttack,
-        CollisionAttack
+        CollisionAttack,
+        Temp1,
+        Temp2,
+        JewelerRushAttack,
+        JewelerActiveAngryAttack,
     }
 }

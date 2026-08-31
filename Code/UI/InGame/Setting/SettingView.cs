@@ -28,7 +28,6 @@ namespace Code.UI.InGame.Setting
         [SerializeField] private KeyRebindPart keyRebindPart;
 
         private ISettingElement[] _settingElements;
-        private Selectable[] _bindItems;
 
         protected bool IsCanceling = false;
 
@@ -48,20 +47,30 @@ namespace Code.UI.InGame.Setting
         {
             _rebindingControls = rebindingControls.ToDictionary(x => x.DeviceType, x => x);
 
-            SubscribePartEvents();
 
             _settingElements = GetComponentsInChildren<ISettingElement>();
+        }
+
+        protected void InitializeEvents()
+        {
+            SubscribePartEvents();
             SubscribeSettingElementEvents();
         }
 
-        private void OnDestroy()
+        protected void DisposeEvents()
         {
             UnsubscribePartEvents();
             UnsubscribeSettingElementEvents();
         }
 
+        protected void DeselectElements()
+        {
+            
+        }
+
         private async void HandleDisplayApply(bool fullScreen, ResolutionType resolution)
         {
+            Debug.Log("Yo");
             HandleSubElementFocused(true);
             var confirm = await displayConfirmor.ApplySetting(fullScreen, resolution);
             HandleSubElementFocused(false);
@@ -82,6 +91,7 @@ namespace Code.UI.InGame.Setting
         {
             return new List<IUIBindable>
             {
+                languagePart,
                 volumePart,
                 displayPart
             };
@@ -96,7 +106,7 @@ namespace Code.UI.InGame.Setting
         private void HandleRebind(DeviceType obj)
         {
             if(IsCanceling) return;
-            Debug.Log($"Ow...");
+            if (_rebindingControls[obj].IsShowing) return;
 
             HandleSubElementFocused(true);
             _rebindingControls[obj].Show();

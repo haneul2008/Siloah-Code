@@ -1,4 +1,5 @@
 using Code.Entities.Modules;
+using Code.Modules;
 using Code.Utility.Properties;
 using Code.Utility.Properties.Shaders;
 using UnityEngine;
@@ -10,9 +11,18 @@ namespace Code.Enemies.Core.EnemyModules
         [SerializeField] private PropertyDataSO isDeadProperty;
         [SerializeField] private ShaderPropertyManagerSO propertyManager;
         
+        private MaterialPropertyBlock _propertyBlock;
+
+        public override void Initialize(ModuleOwner owner)
+        {
+            base.Initialize(owner);
+
+            _propertyBlock = new MaterialPropertyBlock();
+        }
+
         public void SetEnemyData(EnemyDataSO enemyData)
         {
-            propertyManager.SetProperty(Material, isDeadProperty, 0);
+            propertyManager.SetProperty(visual, _propertyBlock, isDeadProperty, 0);
             visual.enabled = true;
         }
     }

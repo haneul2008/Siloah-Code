@@ -1,6 +1,7 @@
 using Code.Entities;
 using Code.Entities.FSM;
 using Code.Entities.Modules;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
@@ -10,7 +11,7 @@ namespace Code.Players.States
         protected Player _player;
         protected EntityMovement _movement;
         
-        public PlayerState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
             _player = entity as Player;
             if (_player == null)

@@ -1,3 +1,5 @@
+using Code.Entities.StatSystem;
+using Code.Parts;
 using Code.Skills;
 using Code.Skills.Core;
 using Code.Souls.Core;
@@ -7,11 +9,13 @@ namespace EventSystem
     public static class SkillEvents
     {
         public static readonly SoulActiveEvent SoulActiveEvent = new SoulActiveEvent();
-        public static readonly PlayerSkillEquipEvent PlayerSkillEquipEvent = new PlayerSkillEquipEvent();
         public static readonly PlayerSoulEquipEvent PlayerSoulEquipEvent = new PlayerSoulEquipEvent();
         public static readonly PlayerSoulChangeEvent PlayerSoulChangeEvent = new PlayerSoulChangeEvent();
-        public static readonly SkillLockEvent SkillLockEvent = new SkillLockEvent();
         public static readonly PlayerRemoveEquipSoulEvent PlayerRemoveEquipSoulEvent = new PlayerRemoveEquipSoulEvent();
+        //파츠
+        public static readonly PartActiveEvent PartActiveEvent = new PartActiveEvent();
+        public static readonly PlayerRemoveEquipPartEvent PlayerRemoveEquipPartEvent = new PlayerRemoveEquipPartEvent();
+        public static readonly PlayerEquipPartEvent PlayerEquipPartEvent = new PlayerEquipPartEvent();
     }
     
     //인벤토리에 소울 추가, 제거 요청
@@ -28,20 +32,6 @@ namespace EventSystem
         }
     }
 
-    //현재 슬롯에 스킬 장착 요청
-    public class PlayerSkillEquipEvent : GameEvent
-    {
-        public SkillKeyType targetType;
-        public SkillDataSO targetSkillData;
-        
-        public PlayerSkillEquipEvent Initializer(SkillKeyType type, SkillDataSO skillData)
-        {
-            targetType = type;
-            targetSkillData = skillData;
-            return this;
-        }
-    }
-    
     //슬롯에 새로운 소울을 장착 요청
     public class PlayerSoulEquipEvent : GameEvent
     {
@@ -60,10 +50,12 @@ namespace EventSystem
     public class PlayerSoulChangeEvent : GameEvent
     {
         public SoulDataSO targetSoul;
+        public SkillKeyMatchData[] skillKeyMatches;
         
-        public PlayerSoulChangeEvent Initializer(SoulDataSO soul)
+        public PlayerSoulChangeEvent Initializer(SoulDataSO soul, SkillKeyMatchData[] skillKeyMatches = null)
         {
             targetSoul = soul;
+            this.skillKeyMatches = skillKeyMatches;
             return this;
         }
     }
@@ -81,15 +73,55 @@ namespace EventSystem
             return this;
         }
     }
+    
+    //현재 스킬의 업그레이드 파츠 장착 요청
+    public class PlayerRemoveEquipPartEvent : GameEvent
+    {
+        public SoulType soulType;
+        public PartDataSO partData;
+        public PlayerRemoveEquipPartEvent Initializer(PartDataSO data, SoulType type)
+        {
+            partData = data;
+            soulType = type;
+            return this;
+        }
+    }
+    
+    //현재 스킬의 업그레이드 파츠 장착 해제 요청
+    public class PlayerEquipPartEvent : GameEvent
+    {
+        public SoulType soulType;
+        public PartDataSO partData;
+        public PlayerEquipPartEvent Initializer(PartDataSO data, SoulType type)
+        {
+            partData = data;
+            soulType = type;
+            return this;
+        }
+    }
+    
+    //현재 스킬의 업그레이드 파츠 장착 요청
+    public class PartActiveEvent : GameEvent
+    {
+        public PartDataSO partData;
+        public bool isActive;
+        public PartActiveEvent Initializer(PartDataSO partData, bool isActive)
+        {
+            this.partData = partData;
+            this.isActive = isActive;
+            return this;
+        }
+    }
+
 
     //해당 스킬 사용 가능 여부 변경 
     public class SkillLockEvent : GameEvent
     {
-        public SkillDataSO targetSkill;
+        public ActiveSkillDataSO targetSkill;
         public SkillKeyType targetKey;
         public bool isLock;
 
-        public SkillLockEvent Initializer(SkillDataSO targetSkill, SkillKeyType targetKey, bool isLock)
+        public SkillLockEvent Initializer(ActiveSkillDataSO targetSkill, SkillKeyType targetKey, bool isLock)
         {
             this.targetSkill = targetSkill;
             this.targetKey = targetKey;

@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Code.Combat;
 using Code.Combat.Attacks;
+using Code.Detectors;
+using Code.Detectors.Datas;
+using Code.Entities;
 using Code.Entities.Modules;
 using Code.Entities.StatSystem;
 using Code.Modules;
 using Code.Players.AttackSystem;
-using EventSystem;
-using GondrLib.ObjectPool.RunTime;
+using Code.Utility.Properties;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -15,44 +17,73 @@ namespace Code.Players.Modules
 {
     public class PlayerAttackComponent : MonoBehaviour, IModule, IAfterInitModule
     {
+        public UnityEvent OnAttackStartEvent;
         public UnityEvent OnAttackEvent;
         public UnityEvent OnAttackSuccessEvent;
-        public UnityEvent OnPowerAttackEvent;
+        public UnityEvent OnNormalHitEvent;
+        public UnityEvent OnComboFinisherHitEvent;
+        public UnityEvent OnRunAndAttackHitEvent;
+        public UnityEvent OnDashAttackHitEvent;
+        public UnityEvent OnPowerHitEvent;
+        public UnityEvent OnCriticalHitEvent;
+        public UnityEvent OnKillHitEvent;
 
+        [Header("Detector")]
+        [SerializeField] private TargetDetector immovableTargetCheckDetector;
+        [SerializeField] private DetectorDataSO immovableTargetDetectData;
+
+        [Header("Reference Stat")]
         [SerializeField] private StatSO damageStatData;
         [SerializeField] private StatSO attackSpeedStatData;
+        [SerializeField] private StatSO criticalPercentStatData;
 
         [SerializeField] private float attackSpeed = 0.7f;
+        [SerializeField] private float comboResetTime = 0.1f;
+        [SerializeField] private float powerAtkCritUpgradeValue = 0.12f;
 
-        [Header("Hit Feedback")] [SerializeField]
-        private GameEventChannelSO effectChannel;
-
-        [SerializeField] private PoolItemSO powerHitEffectPoolItem;
-        [SerializeField] private PoolItemSO normalHitEffectPoolItem;
-
-        private readonly int _attackSpeedHash = Animator.StringToHash("ATTACK_SPEED");
-        private readonly int _comboCountHash = Animator.StringToHash("COMBO_COUNT");
-        private readonly int _comboTypeHash = Animator.StringToHash("COMBO_TYPE");
+        [SerializeField] private PropertyDataSO attackSpeedParam;
+        [SerializeField] private PropertyDataSO comboCountParam;
+        [SerializeField] private PropertyDataSO comboTypeParam;
 
         private EntityAnimator _animator;
         private EntityRenderer _renderer;
         private EntityAnimatorTrigger _animatorTrigger;
         private EntityStatCompo _statComponent;
 
-        private Player _owner;
+        private Entity _owner;
         private Dictionary<AttackComboType, AttackComboHandler> _attackComboDict;
 
         private AttackActionDataSO _currentActionData;
+        private HashSet<IDamageable> _currentHits = new();
+        private Dictionary<IDamageable, Vector3> _currentHitPoints = new();
+
         public AttackActionDataSO CurrentActionData => _currentActionData;
+        public Entity Owner => _owner;
+        public EntityRenderer Renderer => _renderer;
+        public IReadOnlyCollection<IDamageable> CurrentHits => _currentHits;
+        public IReadOnlyDictionary<IDamageable, Vector3> CurrentHitPoints => _currentHitPoints;
+        public bool IsCurrentAttackCritical { get; private set; }
+        public bool HasCurrentAttackKill { get; private set; }
+        public bool IsCurrentAttackFinisher { get; private set; }
+        public bool IsCurrentAttackPower =>
+            _currentActionData?.attackData?.attackType == AttackType.Power;
+        public bool IsCurrentRunAndAttack =>
+            CurrentComboType == AttackComboType.RUN_ATTACK;
+        public bool IsCurrentDashAttack =>
+            CurrentComboType == AttackComboType.DASH_ATTACK;
+
 
         public int MaxComboCount =>
-            _attackComboDict.GetValueOrDefault(_currentComboType)?.AttackComboData.MaxComboCount ?? 0;
+            _attackComboDict.GetValueOrDefault(CurrentComboType)?.AttackComboData.MaxComboCount ?? 0;
 
         public bool IsLastAttackSuccess { get; private set; }
         public bool CanAttack { get; private set; }
 
-        private AttackComboType _currentComboType;
-        private int _comboCount;
+        public AttackComboType CurrentComboType { get; private set; }
+        public AttackComboType NextLinkageType { get; private set; }
+
+        private int _currentComboNumber;
+        private float _lastAttackTime;
 
         public float AttackSpeed
         {
@@ -60,24 +91,24 @@ namespace Code.Players.Modules
             set
             {
                 attackSpeed = value;
-                _animator.SetParam(_attackSpeedHash, attackSpeed);
+                _animator.SetParam(attackSpeedParam, attackSpeed);
             }
         }
 
-        public int ComboCount
+        public int CurrentComboNumber
         {
-            get => _comboCount;
+            get => _currentComboNumber;
             private set
             {
-                _comboCount = value;
-                _animator.SetParam(_comboCountHash, _comboCount);
+                _currentComboNumber = value;
+                _animator.SetParam(comboCountParam, _currentComboNumber);
             }
         }
 
         public void Initialize(ModuleOwner owner)
         {
             _attackComboDict = new Dictionary<AttackComboType, AttackComboHandler>();
-            _owner = owner as Player;
+            _owner = owner as Entity;
 
             _animator = owner.GetModule<EntityAnimator>();
             _renderer = owner.GetModule<EntityRenderer>();
@@ -116,81 +147,114 @@ namespace Code.Players.Modules
 
         private void HandleAttackSpeedChange(StatSO stat, float currentValue, float previousValue) =>
             AttackSpeed = currentValue;
-        
+
         private void HandleHitEvent(int damage)
         {
-            ClearComboCount();
+            ClearComboNumber();
         }
 
         private void HandleAttackTrigger()
         {
-            if (!_attackComboDict.TryGetValue(_currentComboType, out AttackComboHandler handler) || handler == null)
+            if (!_attackComboDict.TryGetValue(CurrentComboType, out AttackComboHandler handler) || handler == null)
             {
-                Debug.LogError($"damage caster type is null: {_currentComboType}");
+                Debug.LogError($"damage caster type is null: {CurrentComboType}");
                 return;
             }
 
-            IsLastAttackSuccess = handler.ComboAttack(ComboCount, damageStatData, out _currentActionData,
-                out HashSet<IDamageable> hits);
+            IsCurrentAttackFinisher = CurrentComboNumber >= MaxComboCount - 1;
 
-            ComboCount = (ComboCount + 1) % MaxComboCount;
+            if (IsCurrentAttackFinisher)
+            {
+                _statComponent.AddModifier(criticalPercentStatData, this, powerAtkCritUpgradeValue);
+            }
+            
+            IsLastAttackSuccess = handler.ComboAttack(CurrentComboNumber, damageStatData, out _currentActionData,
+                out HashSet<IDamageable> hits, out Dictionary<IDamageable, Vector3> hitPoints, out bool isCritical);
+
+            _statComponent.RemoveModifier(criticalPercentStatData, this);
+            
+            _currentHits = hits ?? new HashSet<IDamageable>();
+            _currentHitPoints = hitPoints ?? new Dictionary<IDamageable, Vector3>();
+            IsCurrentAttackCritical = isCritical;
+            HasCurrentAttackKill = _currentHits.Any(hit => hit is Entity { IsDead: true });
+
+            CurrentComboNumber = (CurrentComboNumber + 1) % MaxComboCount;
+
+            OnAttackEvent?.Invoke();
 
             if (!IsLastAttackSuccess) return;
 
-            ApplyHitEffects(hits);
+            ComboManager.Instance.AddCombo();
             OnAttackSuccessEvent?.Invoke();
 
-            if (_currentActionData.attackData.attackType == AttackType.Power)
-                OnPowerAttackEvent?.Invoke();
-        }
-
-        private void ApplyHitEffects(HashSet<IDamageable> hits)
-        {
-            foreach (var damageable in hits)
-            {
-                var owner = damageable as ModuleOwner;
-                if (owner != null)
-                {
-                    var targetTrm = owner.transform;
-                    bool isPowerAttack = _currentActionData.attackData.attackType == AttackType.Power;
-                    
-                    //플레이어가 바라보는 방향에 따라 이펙트 위치와 방향 설정
-                    Vector3 lookHitPoint = _currentActionData.hitPoint;
-                    lookHitPoint.x *= _renderer.IsFacingRight ? 1 : -1;
-
-                    Vector3 effectPos = _owner.transform.position + lookHitPoint;
-                    effectPos.z = targetTrm.position.z;
-                    
-                    Quaternion effectRot = _renderer.IsFacingRight ? Quaternion.identity : Quaternion.Euler(0, 180, 0);
-
-                    //강공격인지 확인
-                    var effectItem = isPowerAttack ? powerHitEffectPoolItem : normalHitEffectPoolItem;
-
-                    var evt = FeedbackEvents.EffectFeedbackEvent.Initializer(effectItem, effectPos, effectRot);
-                    effectChannel.RaiseEvent(evt);
-                }
-            }
+            if (HasCurrentAttackKill)
+                OnKillHitEvent?.Invoke();
+            else if (IsCurrentAttackCritical)
+                OnCriticalHitEvent?.Invoke();
+            else if (IsCurrentAttackPower)
+                OnPowerHitEvent?.Invoke();
+            else if (IsCurrentRunAndAttack)
+                OnRunAndAttackHitEvent?.Invoke();
+            else if (IsCurrentDashAttack)
+                OnDashAttackHitEvent?.Invoke();
+            else if (IsCurrentAttackFinisher)
+                OnComboFinisherHitEvent?.Invoke();
+            else
+                OnNormalHitEvent?.Invoke();
         }
 
         public AttackDataSO Attack(AttackComboType comboType)
         {
             if (!CanAttack) return null;
 
-            if (_currentComboType != comboType) ClearComboCount();
+            if (Time.time > comboResetTime + _lastAttackTime)
+                ClearComboNumber();
 
-            _currentComboType = comboType;
-            _animator.SetParam(_comboTypeHash, (int)comboType);
+            if (CurrentComboType != comboType)
+                ClearComboNumber();
 
-            OnAttackEvent?.Invoke();
-            return _attackComboDict.GetValueOrDefault(_currentComboType)?.GetCurrentAttackComboData(ComboCount);
+            OnAttackStartEvent?.Invoke();
+
+            CurrentComboType = comboType;
+            _animator.SetParam(comboTypeParam, (int)comboType);
+
+            AttackComboHandler handler = _attackComboDict.GetValueOrDefault(CurrentComboType);
+            
+            if (handler == null)
+                return null;
+            
+            handler.InitializeCastDamage();
+            return handler.GetCurrentAttackComboData(CurrentComboNumber);
         }
 
-        public void ClearComboCount()
+        public AttackDataSO LinkageAttack()
+        {
+            if(NextLinkageType != AttackComboType.NONE)
+                return Attack(NextLinkageType);
+
+            Debug.LogWarning("Next linkage combo type is none");
+            return null;
+        }
+
+        public void RefreshComboTimer()
+        {
+            _lastAttackTime = Time.time;
+        }
+
+        public void ClearComboNumber()
         {
             IsLastAttackSuccess = false;
-            ComboCount = 0;
+            IsCurrentAttackFinisher = false;
+            CurrentComboNumber = 0;
         }
 
         public void SetCanAttack(bool canAttack) => CanAttack = canAttack;
+
+        public bool IsImmovableTargetCheck()
+        {
+            return immovableTargetCheckDetector?.CheckTargetDetected(immovableTargetDetectData, out _) ?? false;
+        }
+
+        public void SetNextLinkageAttackType(AttackComboType type) => NextLinkageType = type;
     }
 }

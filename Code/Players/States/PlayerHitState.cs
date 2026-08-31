@@ -1,5 +1,7 @@
 using Code.Combat;
 using Code.Entities;
+using Code.Players.Modules;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
@@ -7,16 +9,21 @@ namespace Code.Players.States
     public class PlayerHitState : PlayerState
     {
         private HealthModule _health;
-        public PlayerHitState(Entity entity, int animationHash) : base(entity, animationHash)
+        private PlayerInvincibleModule _invincibleModule;
+        
+        public PlayerHitState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
-            _health =  entity.GetModule<HealthModule>();
+            _health = entity.GetModule<HealthModule>();
+            _invincibleModule = entity.GetModule<PlayerInvincibleModule>();
             
             Debug.Assert(_health != null, $"health module is not found: {entity.name}");
+            Debug.Assert(_invincibleModule != null, $"invincible module is not found: {entity.name}");
         }
 
         public override void Enter()
         {
             base.Enter();
+            
             _health.CanDamageable = false;
             _movement.SetCanManualMove(false);
         }
@@ -32,10 +39,18 @@ namespace Code.Players.States
         {
             base.Update();
 
-            if (_isTriggerCall)
+            if (!_isTriggerCall) return;
+            
+            _isTriggerCall = false;
+            if (_player.IsDead)
             {
-                _player.ChangeState("IDLE");
+                _isForceUpdate = false;
+                _player.ChangeState("DEATH");
+                return;
             }
+            
+            _invincibleModule.StartInvincible();
+            _player.ChangeState("IDLE");
         }
     }
 }

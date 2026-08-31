@@ -12,7 +12,9 @@ namespace Code.Souls.Core
         
         [Header("Information")]
         public SkillKeyMatchData[] skills = new SkillKeyMatchData[3];
+
         public SoulType soulType;
+        public ElementType elementType;
         
         //웬만해선 밝은 계열 색으로...
         public Color soulColor;

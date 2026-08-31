@@ -21,8 +21,6 @@ namespace Code.UI.InGame.CustomElements
 
         [SerializeField] private List<DropdownOption> items;
         private UIViewElement _viewElement;
-
-        private const string FocusKey = "focus";
         private bool _isExpanded;
 
         public Action<T> OnValueChanged;
@@ -58,10 +56,23 @@ namespace Code.UI.InGame.CustomElements
             OnValueChanged?.Invoke(items[idx].option);
         }
 
+        public void SetSelectedWithoutNotify(T option)
+        {
+            if (items == null || items.Count == 0)
+                return;
+
+            var index = items.FindIndex(item => EqualityComparer<T>.Default.Equals(item.option, option));
+            if (index < 0)
+                return;
+
+            Value = option;
+            SetValueWithoutNotify(index);
+        }
+
         public override void OnSelect(BaseEventData eventData)
         {
             base.OnSelect(eventData);
-            _viewElement.AddState(FocusKey).Forget();
+            _viewElement.AddState(UIStringKeys.FocusKey).Forget();
         }
 
         public override void OnDeselect(BaseEventData eventData)
@@ -70,14 +81,14 @@ namespace Code.UI.InGame.CustomElements
             if (_isExpanded)
                 return;
 
-            _viewElement.RemoveState(FocusKey).Forget();
+            _viewElement.RemoveState(UIStringKeys.FocusKey).Forget();
         }
 
         protected override GameObject CreateDropdownList(GameObject template)
         {
             _isExpanded = true;
             HandleExpand(true);
-            _viewElement.AddState(FocusKey).Forget();
+            _viewElement.AddState(UIStringKeys.FocusKey).Forget();
             return base.CreateDropdownList(template);
         }
 
@@ -88,7 +99,7 @@ namespace Code.UI.InGame.CustomElements
             HandleExpand(false);
             //
             // if (EventSystem.current?.currentSelectedGameObject != gameObject)
-            //     viewElement.RemoveState(FocusKey).Forget();
+            //     viewElement.RemoveState(UIStringKeys.FocusKey).Forget();
         }
 
         public virtual void HandleExpand(bool expanded)
@@ -99,7 +110,7 @@ namespace Code.UI.InGame.CustomElements
         {
             _isExpanded = false;
             if (_viewElement != null)
-                _viewElement?.RemoveState(FocusKey).Forget();
+                _viewElement?.RemoveState(UIStringKeys.FocusKey).Forget();
             base.OnDisable();
         }
     }

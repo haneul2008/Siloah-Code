@@ -3,6 +3,7 @@ using System.Linq;
 using Code.Detectors.Datas;
 using Code.Detectors.Detections;
 using Code.Utility;
+using UnityEditor;
 using UnityEngine;
 
 namespace Code.Detectors
@@ -65,6 +66,7 @@ namespace Code.Detectors
         private void GetAllDetectorData()
         {
             detectorDataList = EditorAssetsFinder.GetAllAssetsOfType<DetectorDataSO>();
+            EditorUtility.SetDirty(this);
         }
         
         #endif

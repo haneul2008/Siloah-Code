@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
@@ -21,6 +22,10 @@ namespace Code.UI.Visual
         protected T target;
 
         private string _currentState;
+        private bool _isCurrentStateApplied;
+        private int _stateRevision;
+        private CancellationTokenSource _applyCancellationSource = new CancellationTokenSource();
+        private CancellationTokenSource _disableCancellationSource = new CancellationTokenSource();
         protected bool _isInitialized = false;
 
         public List<TStyle> GetStyles()
@@ -53,12 +58,15 @@ namespace Code.UI.Visual
         public virtual void Initialize(GameObject tar)
         {
             target = tar.GetComponent<T>();
+            _stateRevision++;
+            ResetApplyCancellation();
             _styles.Clear();
             _states.Clear();
             _appliedStates.Clear();
             _multiStates.Clear();
             _statesInMulti.Clear();
             _currentState = null;
+            _isCurrentStateApplied = false;
 
             if (styleDatas == null)
             {
@@ -105,6 +113,8 @@ namespace Code.UI.Visual
                 return;
 
             _states[state] = priority;
+            _stateRevision++;
+            ResetApplyCancellation();
             await UpdateCurrentState();
         }
 
@@ -115,6 +125,8 @@ namespace Code.UI.Visual
             var removedState = _states.Remove(state);
             if (!removedApplied && !removedState) return;
 
+            _stateRevision++;
+            ResetApplyCancellation();
             await UpdateCurrentState();
         }
 
@@ -125,18 +137,22 @@ namespace Code.UI.Visual
 
             _states.Clear();
             _appliedStates.Clear();
+            _stateRevision++;
+            ResetApplyCancellation();
             await UpdateCurrentState();
         }
 
         public async UniTask UpdateCurrentState()
         {
             if (target == null) return;
+            var revision = _stateRevision;
 
             if (_states.Count <= 0)
             {
-                if (_currentState == "") return;
+                if (_currentState == "" && _isCurrentStateApplied) return;
                 _currentState = "";
-                await ApplyStyle(defaultStyle);
+                _isCurrentStateApplied = false;
+                await ApplyStyleSafely(defaultStyle, revision);
                 return;
             }
 
@@ -156,16 +172,70 @@ namespace Code.UI.Visual
 
             if (string.IsNullOrEmpty(selectedState))
             {
-                if (_currentState == "") return;
+                if (_currentState == "" && _isCurrentStateApplied) return;
                 _currentState = "";
-                await ApplyStyle(defaultStyle);
+                _isCurrentStateApplied = false;
+                await ApplyStyleSafely(defaultStyle, revision);
                 return;
             }
 
-            if (_currentState == selectedState) return;
+            if (_currentState == selectedState && _isCurrentStateApplied) return;
 
             _currentState = selectedState;
-            await ApplyStyle(_styles[selectedState]);
+            _isCurrentStateApplied = false;
+            await ApplyStyleSafely(_styles[selectedState], revision);
+        }
+
+        protected CancellationToken ApplyCancellationToken => _applyCancellationSource.Token;
+        protected CancellationToken DisableCancellationToken => EnsureDisableCancellationSource().Token;
+
+        private void ResetApplyCancellation()
+        {
+            _applyCancellationSource.Cancel();
+            _applyCancellationSource.Dispose();
+            _applyCancellationSource = new CancellationTokenSource();
+        }
+
+        private CancellationTokenSource EnsureDisableCancellationSource()
+        {
+            if (_disableCancellationSource == null || _disableCancellationSource.IsCancellationRequested)
+            {
+                _disableCancellationSource?.Dispose();
+                _disableCancellationSource = new CancellationTokenSource();
+            }
+
+            return _disableCancellationSource;
+        }
+
+        protected virtual void OnDisable()
+        {
+            if (_disableCancellationSource == null) return;
+            _disableCancellationSource.Cancel();
+        }
+
+        protected virtual void OnDestroy()
+        {
+            _applyCancellationSource.Cancel();
+            _disableCancellationSource.Cancel();
+            _applyCancellationSource.Dispose();
+            _disableCancellationSource.Dispose();
+        }
+
+        private async UniTask ApplyStyleSafely(TStyle style, int revision)
+        {
+            if (style == null || target == null) return;
+            if (revision != _stateRevision) return;
+
+            try
+            {
+                await ApplyStyle(style);
+                if (revision == _stateRevision)
+                    _isCurrentStateApplied = true;
+            }
+            catch (OperationCanceledException)
+            {
+                // A newer state invalidated this apply.
+            }
         }
 
         private bool CheckMultipleState(string selectedState, out string result)

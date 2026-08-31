@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Code.Modules;
+using Code.SaveSystem;
+using Code.SaveSystem.SaveableData;
 using Code.Skills.Core;
 using Code.Souls.Core;
 using EventSystem;
@@ -8,33 +10,41 @@ using UnityEngine.Events;
 
 namespace Code.Players.Modules
 {
-    public class PlayerSoulManagement : MonoBehaviour, IModule, IAfterInitModule
+    public class PlayerSoulManagement : MonoBehaviour, IModule, IAfterInitModule, ISoulTypeSettable
     {
-        public UnityEvent OnSoulChangedEvent;
+        public UnityEvent OnActiveSoulChangedEvent;
         [SerializeField] private GameEventChannelSO skillChannel;
+        [SerializeField] private SaveableSO<EquipSoulSaveData> equipSoulSaveData;
+        [SerializeField] private SkillCombinationManagerSO combinationManager;
 
-        public SoulType CurrentSlotType { get; private set; }
-        public SoulDataSO CurrentActiveSoul => _slotDict.GetValueOrDefault(CurrentSlotType);
-        
+        public SoulType CurrentSoulType { get; private set; }
+        public SoulDataSO CurrentActiveSoul => _slotDict.GetValueOrDefault(CurrentSoulType);
+        public SkillDataSO CurrentUltimateSkill { get; private set; }
+
         private Dictionary<SoulType, SoulDataSO> _slotDict;
-        
+
         public void Initialize(ModuleOwner owner)
         {
             _slotDict = new Dictionary<SoulType, SoulDataSO>();
         }
-        
+
         public void AfterInitialize()
         {
             for (int i = 0; i < (int)SoulType.END; i++)
             {
                 _slotDict.Add((SoulType)i, null);
             }
-            
+
             skillChannel.AddListener<PlayerSoulEquipEvent>(HandleSoulEquip);
+
+            equipSoulSaveData.OnDataSave += HandleEquipSoulSave;
+            equipSoulSaveData.OnDataLoaded += HandleEquipSoulLoaded;
         }
 
         private void OnDestroy()
         {
+            equipSoulSaveData.OnDataSave -= HandleEquipSoulSave;
+            equipSoulSaveData.OnDataLoaded -= HandleEquipSoulLoaded;
             skillChannel.RemoveListener<PlayerSoulEquipEvent>(HandleSoulEquip);
         }
 
@@ -43,61 +53,100 @@ namespace Code.Players.Modules
             EquipSoul(evt.targetType, evt.targetSoul);
         }
 
+        private void HandleEquipSoulSave()
+        {
+            equipSoulSaveData.data.devilData = _slotDict.GetValueOrDefault(SoulType.DEVIL)?.ID;
+            equipSoulSaveData.data.godData = _slotDict.GetValueOrDefault(SoulType.GOD)?.ID;
+            equipSoulSaveData.data.inUseSoulType = CurrentSoulType;
+        }
+
+        private void HandleEquipSoulLoaded(EquipSoulSaveData data)
+        {
+            EquipSoul(SoulType.GOD, SaveManager.Instance.GetAsset<SoulDataSO>(data.godData));
+            EquipSoul(SoulType.DEVIL, SaveManager.Instance.GetAsset<SoulDataSO>(data.devilData));
+
+            if (CurrentSoulType != data.inUseSoulType)
+                ChangeSlot();
+        }
+
         private void EquipSoul(SoulType type, SoulDataSO soul)
         {
             _slotDict[type] = soul;
 
-            if(CurrentSlotType == SoulType.None)
-                CurrentSlotType = type;
-                
-            if (CurrentSlotType == type)
-            {
-                ActiveSkill(soul);
-            }
+            RefreshUltimateSkill();
+
+            if (CurrentSoulType == SoulType.NONE)
+                CurrentSoulType = type;
+
+            if (CurrentActiveSoul == null) return;
+            ActiveSkill(CurrentActiveSoul);
         }
 
         public void ChangeSlot()
         {
-            var tempSlot = CurrentSlotType == SoulType.God ? SoulType.Devil : SoulType.God;
+            var tempSlot = CurrentSoulType == SoulType.GOD ? SoulType.DEVIL : SoulType.GOD;
 
-            if (!_slotDict.TryGetValue(tempSlot, out SoulDataSO soul) 
-                || soul == null 
-                || CurrentSlotType == tempSlot)
+            if (!CanChangeSlot())
                 return;
 
-            CurrentSlotType = tempSlot;
+            CurrentSoulType = tempSlot;
+
             ActiveSkill(CurrentActiveSoul);
+        }
+
+        public bool CanChangeSlot()
+        {
+            var tempSlot = CurrentSoulType == SoulType.GOD ? SoulType.DEVIL : SoulType.GOD;
+
+            return _slotDict.TryGetValue(tempSlot, out SoulDataSO soul)
+                   && soul != null
+                   && CurrentSoulType != tempSlot;
+        }
+
+        private void RefreshUltimateSkill()
+        {
+            SoulDataSO first = _slotDict.GetValueOrDefault(SoulType.GOD);
+            SoulDataSO second = _slotDict.GetValueOrDefault(SoulType.DEVIL);
+
+            if (first == null || second == null)
+            {
+                CurrentUltimateSkill = null;
+                return;
+            }
+
+            CurrentUltimateSkill = combinationManager.GetUltBySouls(first, second);
+        }
+
+        private SkillKeyMatchData[] CreateCurrentSkillMatches(SoulDataSO soul)
+        {
+            if (soul == null) return null;
+
+            SkillKeyMatchData[] matches = new SkillKeyMatchData[soul.skills.Length];
+            for (int i = 0; i < soul.skills.Length; i++)
+            {
+                SkillKeyMatchData original = soul.skills[i];
+                SkillKeyType keyType = original.keyType;
+                matches[i] = new SkillKeyMatchData
+                {
+                    keyType = keyType,
+                    skillData = keyType == SkillKeyType.ULTIMATE_SKILL
+                        ? CurrentUltimateSkill
+                        : original.skillData
+                };
+            }
+
+            return matches;
         }
 
         private void ActiveSkill(SoulDataSO soul)
         {
-            if (soul == null)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    EquipSkillToKey((SkillKeyType)i, null);
-                }
-            }
-            else
-            {
-                foreach (var matchData in soul.skills)
-                {
-                    EquipSkillToKey(matchData.keyType, matchData.targetSkill);
-                }
-            }
-            
-            var changeEvt = 
-                SkillEvents.PlayerSoulChangeEvent.Initializer(soul);
+            var changeEvt =
+                SkillEvents.PlayerSoulChangeEvent.Initializer(soul, CreateCurrentSkillMatches(soul));
             skillChannel.RaiseEvent(changeEvt);
-            
-            OnSoulChangedEvent?.Invoke();
+
+            OnActiveSoulChangedEvent?.Invoke();
         }
 
-        private void EquipSkillToKey(SkillKeyType keyType, SkillDataSO skillData)
-        {
-            var evt = 
-                SkillEvents.PlayerSkillEquipEvent.Initializer(keyType, skillData);
-            skillChannel.RaiseEvent(evt);
-        }
+        public SoulDataSO GetEquipSoul(SoulType type) => _slotDict.GetValueOrDefault(type);
     }
 }

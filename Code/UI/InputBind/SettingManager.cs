@@ -1,4 +1,6 @@
+using Code.Core;
 using Code.Setting;
+using GSheetConv.Runtime;
 using UnityEngine;
 
 namespace Code.UI.InputBind
@@ -8,17 +10,22 @@ namespace Code.UI.InputBind
     {
         [SerializeField] private UIInputBindSO  uiInputBindSO;
         [SerializeField] private UserSettingSO userSettingSo;
+        [SerializeField] private CSVItemSO itemDescSheet;
         [SerializeField] private KeyIconDataSO keyIconDataSO;
 
         private void Awake()
         {
-            keyIconDataSO.Initialize();
-            uiInputBindSO.Initialize();
+            DisplayableSO.SetUserSettingSO(userSettingSo);
+            DisplayableSO.SetItemDescSheet(itemDescSheet);
             userSettingSo.Initialize();
+            uiInputBindSO.Initialize();
+            keyIconDataSO.Initialize();
         }
 
         private void OnDestroy()
         {
+            DisplayableSO.SetUserSettingSO(null);
+            DisplayableSO.SetItemDescSheet(null);
             userSettingSo.Dispose();
             uiInputBindSO.Dispose();
             keyIconDataSO.Dispose();

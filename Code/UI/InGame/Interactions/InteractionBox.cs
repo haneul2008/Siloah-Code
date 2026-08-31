@@ -18,16 +18,13 @@ namespace Code.UI.InGame.Interactions
         private float _offset;
 
         private bool _readyToHide;
-        
-        private const string HideKey = "hide";
-        
         public GameObject GameObject => gameObject;
         private Pool _pool;
         public void SetUpPool(Pool pool) => _pool = pool;
 
         public void ResetItem()
         {
-            element.AddState(HideKey).Forget();
+            element.AddState(UIStringKeys.HideKey).Forget();
         }
 
         private void LateUpdate()
@@ -35,19 +32,19 @@ namespace Code.UI.InGame.Interactions
             transform.position = _target.position + Vector3.up * _offset;
         }
 
-        public void SetInteraction(string dialogue, Transform target, float offset)
+        public void SetInteraction(string speech, Transform target, float offset)
         {
             _readyToHide = false;
             _target = target;
             _offset = offset;
             transform.position = target.position + Vector3.up * _offset;
-            interactionText.text = dialogue;
-            element.RemoveState(HideKey).Forget();
+            interactionText.text = speech;
+            element.RemoveState(UIStringKeys.HideKey).Forget();
         }
         public async void HideInteraction()
         {
             _readyToHide = true;
-            await element.AddState(HideKey);
+            await element.AddState(UIStringKeys.HideKey);
             if(_readyToHide)
                 _pool.Push(this);
         }

@@ -1,70 +1,70 @@
-using System;
 using Code.Skills.Core;
 using Code.Souls.Core;
 using Code.UI.InGame.Models;
+using Cysharp.Threading.Tasks;
 using EventSystem;
+using Input;
 using UnityEngine;
 
 namespace Code.UI.InGame.Menu.SoulEquip
 {
     public class SoulEquipPresenter : PresenterBase<SoulModel, SoulEquipView>
     {
-        [SerializeField] private GameEventChannelSO uiChannelSO;
-
-        public override void Initialize(ModelBase m)
+        [SerializeField] private GameEventChannelSO uiChannel;
+        [SerializeField] private UIInputSO input;
+        
+        public override async UniTask Initialize(ModelBase m)
         {
-            base.Initialize(m);
+            await base.Initialize(m);
 
-            view.OnInfoPressed += HandleInfoPressed;
-            view.OnItemFocused += HandleItemFocused;
-            view.OnItemPressed += HandleItemPressed;
-            view.OnCancelPressed += HandleCancelPressed;
-            view.OnSkillFocus += HandleSkillFocus;
-            view.OnEquipPressed += HandleEquipPressed;
+            view.OnSoulFocused += HandleSoulFocus;
+            view.OnSoulClick += HandleSoulClick;
+            view.OnOpened += HandleOpened;
+
+            input.OnInfoPressed += HandleInfo;
+            input.OnCancelPressed += HandleCancel;
         }
 
         protected override void OnDestroy()
         {
             base.OnDestroy();
-            view.OnInfoPressed -= HandleInfoPressed;
-            view.OnItemFocused -= HandleItemFocused;
-            view.OnItemPressed -= HandleItemPressed;
-            view.OnCancelPressed -= HandleCancelPressed;
-            view.OnSkillFocus -= HandleSkillFocus;
-            view.OnEquipPressed -= HandleEquipPressed;
+            view.OnSoulFocused -= HandleSoulFocus;
+            view.OnSoulClick -= HandleSoulClick;
+            view.OnOpened -= HandleOpened;
+            
+            input.OnInfoPressed -= HandleInfo;
+            input.OnCancelPressed -= HandleCancel;
         }
 
-        private void HandleEquipPressed()
+        private void HandleOpened()
         {
-            view.SetSection(SoulEquipSection.SoulList);
+            if (model == null) return;
+            model.InvokeInitialValues().Forget();
         }
 
-
-        private void HandleInfoPressed()
+        private void HandleCancel()
         {
-            if (model.FocusedSoul != null)
-                view.SetSection(SoulEquipSection.SoulInfo);
+            if (!view.IsOpen) return;
+            if (view.GetSection() == SoulEquipSectionType.SoulDesc)
+                view.SetSection(SoulEquipSectionType.SoulList);
+            else
+                uiChannel.RaiseEvent(UIEvents.SubUICancelEvent);
         }
 
-        private void HandleItemFocused(SoulDataSO obj)
+        private void HandleInfo()
+        {
+            if (!view.IsOpen) return;
+            if (view.GetSection() == SoulEquipSectionType.SoulList)
+                view.SetSection(SoulEquipSectionType.SoulDesc);
+            else
+                view.SetSection(SoulEquipSectionType.SoulList);
+        }
+
+        private void HandleSoulFocus(SoulDataSO obj)
         {
             model.FocusedSoul = obj;
         }
 
-        private void HandleItemPressed()
-        {
-            model.Equip(model.FocusedSoul);
-            view.SetSection(SoulEquipSection.EquippedSoul);
-        }
-
-        private void HandleCancelPressed(SoulEquipSection currentSection, SoulEquipSection previousSection)
-        {
-            if(currentSection == SoulEquipSection.EquippedSoul)
-                uiChannelSO.RaiseEvent(UIEvents.SubUICancelEvent);
-            else
-                view.SetSection(previousSection);
-        }
-
-        private void HandleSkillFocus(SkillDataSO obj) => model.FocusedSkill = obj;
+        private void HandleSoulClick(SoulDataSO obj) => model.Equip(obj);
     }
 }

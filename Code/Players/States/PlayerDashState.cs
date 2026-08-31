@@ -1,37 +1,48 @@
+using Code.Effects;
 using Code.Entities;
+using Code.Haptic;
+using Code.Players.AttackSystem;
 using Code.Players.Modules;
+using Code.Skills.Core;
 using Code.Skills.PlayerSkills.DashSkills;
+using Code.Utility.Properties;
+using Lofelt.NiceVibrations;
 using UnityEngine;
 
 namespace Code.Players.States
 {
-    public class PlayerDashState : PlayerCanMoveState
+    public class PlayerDashState : PlayerCanPreInputState
     {
-        private DashSkillSelector _dashSelector;
+        private PlayerSkillManagement _skillManagement;
+        private PlayerAttackComponent _attackComponent;
         private DashSkill _targetDashSkill;
 
-        private bool isJumpPressed;
-        private bool isAttackEndTrigger;
+        private bool _isJumpPressed;
+        private bool _isAttackPressed;
 
-        public PlayerDashState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerDashState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
-            _dashSelector = entity.GetModule<DashSkillSelector>();
-            Debug.Assert(_dashSelector != null, "state variable: dash selector is null");
+            _skillManagement = entity.GetModule<PlayerSkillManagement>();
+            _attackComponent = entity.GetModule<PlayerAttackComponent>();
+            
+            Debug.Assert(_skillManagement != null, "state variable: skill management is not found");
+            Debug.Assert(_attackComponent != null, "state variable: player attack component is not found");
         }
 
         public override void Enter()
         {
             base.Enter();
 
-            _targetDashSkill = _dashSelector.CurrentActiveDashSkill as DashSkill;
+            _targetDashSkill = _skillManagement.GetEquipSkill<DashSkill>(SkillKeyType.DASH);
             Debug.Assert(_targetDashSkill != null, "state variable: target dash skill is null");
 
-            isJumpPressed = false;
-            isAttackEndTrigger = false;
+            _isJumpPressed = false;
+            _isAttackPressed = false;
             
             _player.PlayerInput.OnJumpPressed += HandleJumpPressed;
             _player.PlayerInput.OnAttackPressed += HandleAttackPressed;
-            _animatorTrigger.OnAttackEndTrigger += HandleAttackEndTrigger;
+            
+            _targetDashSkill.OnSkillEndEvent.AddListener(HandleDashComplete);
 
             Move();
             
@@ -44,42 +55,47 @@ namespace Code.Players.States
         private void HandleAttackPressed()
         {
             _preInputModule.ClearActionBuffer();
-            _preInputModule.AddToBuffer("ATTACK", 1);
+            
+            _attackComponent.SetNextLinkageAttackType(AttackComboType.DASH_ATTACK);
+            _preInputModule.AddToBuffer("LINKAGE_ATTACK", 1);
+
+            _isAttackPressed = true;
         }
 
         private void HandleJumpPressed()
         {
-            if(isAttackEndTrigger && !isJumpPressed)
+            if(_isAttackEndTrigger && !_isJumpPressed)
             {
                 ChangeJumpState();
                 return;
             }
             
-            isJumpPressed = true;
+            _isJumpPressed = true;
         }
-
-        private void HandleAttackEndTrigger() => isAttackEndTrigger = true;
 
         public override void Update()
         {
             base.Update();
-
-            if (_isTriggerCall)
-                HandleDashComplete();
-            if (isAttackEndTrigger)
+            if (_isAttackEndTrigger)
                 CheckAttackEnd();
         }
 
         private void CheckAttackEnd()
         {
-            isAttackEndTrigger = false;
-            if (isJumpPressed)
+            _isAttackEndTrigger = false;
+            if (_isJumpPressed)
             {
                 ChangeJumpState();
             }
+
+            if (_isAttackPressed)
+            {
+                _attackComponent.SetNextLinkageAttackType(AttackComboType.DASH_ATTACK);
+                _player.ChangeState("LINKAGE_ATTACK");
+            }
         }
         
-        private void HandleDashComplete()
+        private void HandleDashComplete(Skill dashSKill)
         {
             if (NextState()) return;
             
@@ -92,13 +108,14 @@ namespace Code.Players.States
                 _player.ChangeState("JUMP");
         }
 
-        public override void Exit()
+        public override void Exit() 
         {
             _targetDashSkill.CancelSkill();
             
+            _targetDashSkill.OnSkillEndEvent.RemoveListener(HandleDashComplete);
+            
             _player.PlayerInput.OnJumpPressed -= HandleJumpPressed;
             _player.PlayerInput.OnAttackPressed -= HandleAttackPressed;
-            _animatorTrigger.OnAttackEndTrigger -= HandleAttackEndTrigger;
 
             base.Exit();
         }

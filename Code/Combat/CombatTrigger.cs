@@ -1,7 +1,5 @@
-using System;
-using Code.Entities;
 using Code.Extensions;
-using Code.Stage;
+using Code.Battlefield;
 using EventSystem;
 using GondrLib.Dependencies;
 using UnityEngine;
@@ -13,38 +11,58 @@ namespace Code.Combat
     {
         public UnityEvent OnTriggerEnterEvent;
         
-        [SerializeField] private EntityFinderSO playerFinder;
         [SerializeField] private GameEventChannelSO combatChannel;
         [SerializeField] private LayerMask targetLayer;
-        [SerializeField] private bool isLockCam = true;
         
-        [SerializeField] private StageDataSO stageData;
+        [SerializeField] private BattlefieldDataSO battlefieldData;
 
-        [Inject] private StageManager _stageManager;
+        [Inject] protected BattlefieldManager _battlefieldManager;
+
+        private bool _isTriggered;
         
         private void OnTriggerEnter(Collider other)
         {
+            if (_isTriggered) return;
             if (other.gameObject.IsSameLayer(targetLayer))
             {
-                OnTriggerEnterEvent?.Invoke();
-                combatChannel.RaiseEvent(CombatEvents.CombatStartEvent);
-                Destroy(gameObject);
-                
-                _stageManager.StartStage(stageData);
+                StartCombat();
             }
+        }
+
+        protected virtual void StartCombat()
+        {
+            OnTriggerEnterEvent?.Invoke();
+            combatChannel.RaiseEvent(CombatEvents.CombatStartEvent);
+            // gameObject.SetActive(false);
+            // Destroy(gameObject);
+            _isTriggered = true;
+            
+            _battlefieldManager.StartCombat(battlefieldData, transform.parent.position);
         }
 
 #if UNITY_EDITOR
         private void OnDrawGizmos()
         {
-            if (stageData == null) return;
+            if (battlefieldData == null) return;
 
             Gizmos.color = Color.red;
             
-            foreach (var spawnData in stageData.spawnDataList)
+            foreach (var spawnData in battlefieldData.spawnDataList)
             {
                 Gizmos.DrawCube(spawnData.spawnPos, Vector3.one);
             }
+            
+            Gizmos.color = Color.yellow;
+            
+            foreach (var extraSpawnData in battlefieldData.extraSpawnDataList)
+            {
+                foreach (var spawnData in extraSpawnData.spawnDataList)
+                {
+                    Gizmos.DrawSphere(spawnData.spawnPos, 0.5f);
+                }
+            }
+            
+            Gizmos.color = Color.white;
         }
 #endif
     }

@@ -5,9 +5,9 @@ namespace Code.ETC
 {
     public class Bone : Projectile<ProjectileContext>
     {
-        private void FixedUpdate()
+        protected override void FixedUpdate()
         {
-            _rigid.linearVelocity = _dir * _speed;
+            _rigid.linearVelocity = _dir * _data.speed;
         }
     }
 }

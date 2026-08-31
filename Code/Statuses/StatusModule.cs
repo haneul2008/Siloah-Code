@@ -16,43 +16,68 @@ namespace Code.Statuses
         
         public HashSet<StatusType> CurrentStatuses { get; protected set; } //현재 상태들
         public bool HasStatuses => CurrentStatuses.Count > 0; //상태가 있는지
-        
+
+        protected readonly HashSet<StatusType> _removeTargets = new  HashSet<StatusType>();
         protected ModuleOwner _owner;
         
-        private Dictionary<StatusType, Status> _statusDict;
+        private readonly Dictionary<StatusType, Status> _statusDict = new Dictionary<StatusType, Status>();
+        private StatusType[] _updateBuffer;
         
         public virtual void Initialize(ModuleOwner owner)
         {
-            _owner = owner;
-            CurrentStatuses = new HashSet<StatusType>();
+            ClearStatus();
             
-            _statusDict = GetComponentsInChildren<Status>()
-                .ToDictionary(status => status.StatusData.statusType, status => status);
-            _statusDict.Values.ToList().ForEach(status =>
+            _owner = owner;
+            if (CurrentStatuses == null)
+                CurrentStatuses = new HashSet<StatusType>();
+            else
+                CurrentStatuses.Clear();
+            
+            _updateBuffer = new StatusType[statusDataList.statusList.Count];
+
+            foreach (StatusDataSO statusData in statusDataList.statusList)
+            {
+                Status status = statusData.factory.GetInstance();
+                if (status == null) continue;
+                
+                status.transform.SetParent(transform, false);
+                _statusDict.TryAdd(statusData.statusType, status);
+            }
+            
+            foreach (Status status in _statusDict.Values)
             {
                 status.Initialize(owner);
                 status.OnStatusEnd += HandleStatusEnd;
-            });
+            }
         }
 
         private void HandleStatusEnd(StatusType type)
         {
-            RemoveStatus(type);
+            _removeTargets.Add(type);
         }
 
         protected virtual void Update()
         {
-            foreach (var type in CurrentStatuses)
+            CurrentStatuses.CopyTo(_updateBuffer);
+            
+            foreach (StatusType type in _updateBuffer)
             {
-                _statusDict[type].UpdateStatus();
+                if (!CurrentStatuses.Contains(type)) continue;
+                _statusDict[type]?.UpdateStatus();
             }
+
+            foreach (StatusType type in _removeTargets)
+            {
+                RemoveStatus(type);
+            }
+            
+            _removeTargets.Clear();
         }
-
-        //현재 적용되고 있는 상태 타이머 감소
-
         
-        public virtual bool ApplyStatus(StatusType statusType, float duration)
+        public virtual bool ApplyStatus(StatusPayLoad payLoad)
         {
+            StatusType statusType = payLoad.StatusType;
+            
             if (!_statusDict.TryGetValue(statusType, out Status status)) return false;
             
             StatusDataSO statusData = status.StatusData;
@@ -60,9 +85,7 @@ namespace Code.Statuses
             //만약 같은 상태가 존재하면 갱신하기
             if (CurrentStatuses.Contains(statusType))
             {
-                if (_statusDict.TryGetValue(statusType, out Status refreshStatus)) 
-                    refreshStatus.Refresh(duration);
-                
+                status.Refresh(payLoad);
                 OnStatusRefresh?.Invoke(statusType);
                 return true;
             }
@@ -77,9 +100,7 @@ namespace Code.Statuses
             
             //상태 추가
             CurrentStatuses.Add(statusType);
-            
-            if (_statusDict.TryGetValue(statusType, out Status applyStatus)) 
-                applyStatus.Apply(duration);
+            status.Apply(payLoad);
             
             OnStatusApply?.Invoke(statusType);
             return true;
@@ -87,8 +108,25 @@ namespace Code.Statuses
 
         public virtual void ClearStatus()
         {
-            foreach (StatusType type in CurrentStatuses.ToList())
-                RemoveStatus(type);
+            if (CurrentStatuses != null)
+            {
+                foreach (StatusType type in CurrentStatuses.ToList())
+                {
+                    if (_statusDict.TryGetValue(type, out Status status))
+                        status.End();
+                }
+                CurrentStatuses.Clear();
+            }
+
+            foreach (Status status in _statusDict.Values)
+            {
+                status.OnStatusEnd -= HandleStatusEnd;
+                if (status.gameObject != null)
+                    Destroy(status.gameObject);
+            }
+            
+            _statusDict.Clear();
+            _removeTargets.Clear();
         }
 
         public virtual void RemoveStatus(StatusType type)
@@ -119,5 +157,7 @@ namespace Code.Statuses
         }
         
         public virtual bool Has(StatusType type) => CurrentStatuses.Contains(type);
+        
+        public virtual StatusDataSO GetStatusData(StatusType type) => _statusDict.TryGetValue(type, out Status status) ? status.StatusData : null;
     }
 }

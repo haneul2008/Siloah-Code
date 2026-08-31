@@ -12,15 +12,14 @@ namespace Code.UI.InGame.Setting
         public GameObject GameObject => gameObject;
 
         private bool _isSubFocused;
-
-        private const string HideKey = "hide";
-
         public async UniTask OnEnter()
         {
+            Debug.Log("Enter setting");
             canvas.enabled = true;
             OnRevertScreen?.Invoke();
-            await element.RemoveState(HideKey);
+            await element.RemoveState(UIStringKeys.HideKey);
             IsCanceling = false;
+            InitializeEvents();
             uiInput.OnCancelPressed += HandleCancel;
             uiInput.OnPausePressed += HandleCancel;
         }
@@ -29,18 +28,22 @@ namespace Code.UI.InGame.Setting
         {
             uiInput.OnCancelPressed -= HandleCancel;
             uiInput.OnPausePressed -= HandleCancel;
-            await element.AddState(HideKey);
+            DisposeEvents();
+            await element.AddState(UIStringKeys.HideKey);
             canvas.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            uiInput.OnCancelPressed -= HandleCancel;
+            uiInput.OnPausePressed -= HandleCancel;
         }
 
         private void HandleCancel()
         {
-            Debug.Log($"Is key rebinding: {IsKeyRebinding}");
-            if (!_isSubFocused && !IsKeyRebinding)
-            {
-                IsCanceling = true;
-                uiChannel.RaiseEvent(UIEvents.SubUICancelEvent);
-            }
+            if (_isSubFocused || IsKeyRebinding) return;
+            IsCanceling = true;
+            uiChannel.RaiseEvent(UIEvents.SubUICancelEvent);
         }
 
         protected override void HandleSubElementFocused(bool obj)

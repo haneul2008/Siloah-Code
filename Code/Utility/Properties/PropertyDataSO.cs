@@ -16,15 +16,24 @@ namespace Code.Utility.Properties
         public PropertyType propertyType;
         public string propertyName;
         public int propertyHash;
+        public bool isAnim;
 
         private void OnValidate()
         {
-            propertyHash = Shader.PropertyToID(propertyName);
+            MakeHash();
         }
         
         private void OnEnable()
         {
-            propertyHash = Shader.PropertyToID(propertyName);
+            MakeHash();
+        }
+
+        private void MakeHash()
+        {
+            if(isAnim)
+                propertyHash = Animator.StringToHash(propertyName);
+            else
+                propertyHash = Shader.PropertyToID(propertyName);
         }
     }
 }

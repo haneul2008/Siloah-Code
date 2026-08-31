@@ -1,4 +1,5 @@
 using Code.Entities;
+using Code.Souls.Core;
 using UnityEngine;
 
 namespace Code.ETC
@@ -14,5 +15,7 @@ namespace Code.ETC
         {
             return false;
         }
+
+        public override SoulType GetSoulType() => SoulType.NONE;
     }
 }

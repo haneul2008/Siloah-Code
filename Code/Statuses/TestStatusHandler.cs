@@ -5,7 +5,7 @@ namespace Code.Statuses
 {
     public class TestStatusHandler : ModuleOwner, IStatusHandler
     {
-        [SerializeField] private StatusType testStatusType;
+        [SerializeField] private StatusPayLoad testPayLoad;
         
         private StatusModule _statusModule;
 
@@ -15,10 +15,9 @@ namespace Code.Statuses
 
             _statusModule = GetModule<StatusModule>();
         }
-
-        public void ApplyStatus(StatusType status, float duration)
+        public void ApplyStatus(StatusPayLoad payLoad)
         {
-            _statusModule.ApplyStatus(status, duration);
+            _statusModule.ApplyStatus(payLoad);
             _statusModule.OnStatusEnd += HandleStatusEnd;
             
             print("----Current statuses----");
@@ -43,7 +42,7 @@ namespace Code.Statuses
         [ContextMenu("Test Apply")]
         public void TestApply()
         {
-            ApplyStatus(testStatusType, 1f);
+            ApplyStatus(testPayLoad);
         }
     }
 }

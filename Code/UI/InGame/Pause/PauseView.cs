@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using Ami.BroAudio;
+using Ami.BroAudio.Runtime;
 using Code.UI.Interface;
 using Code.UI.UIStateMachine;
 using Code.UI.Visual;
@@ -13,57 +16,57 @@ namespace Code.UI.InGame.Pause
     {
         [SerializeField] private Canvas canvas;
         [SerializeField] private UIViewElement element;
-        [SerializeField] private UIInputSO uiInput;
-        [SerializeField] private GameEventChannelSO uiChannel;
 
         #region UI State
 
         public override UIStateType StateType => UIStateType.Pause;
         public override bool DoesStop => true;
+        public override bool OffPlayerInput => true;
 
         #endregion
 
-        private const string HideKey = "hide";
-
         public override async UniTask OnEnter()
         {
+            BroAudio.Pause(BroAudioType.SFX);
             canvas.enabled = true;
-            await base.OnEnter();
-            await element.RemoveState(HideKey);
-            uiInput.OnCancelPressed += HandleCancel;
-            uiInput.OnPausePressed += HandlePause;
-            uiChannel.AddListener<SubUICancelEvent>(HandleSubUICancel);
+            List<UniTask> tasks = new List<UniTask>();
+            tasks.Add(element.RemoveState(UIStringKeys.HideKey));
+            tasks.Add(base.OnEnter());
+            await UniTask.WhenAll(tasks);
+            uiEventChannel.AddListener<SubUICancelEvent>(HandleSubUICancel);
         }
 
         public override async UniTask OnExit()
         {
-            uiInput.OnCancelPressed -= HandleCancel;
-            uiInput.OnPausePressed -= HandlePause;
-            await base.OnExit();
-            await element.AddState(HideKey);
+            List<UniTask> tasks = new List<UniTask>();
+            tasks.Add(base.OnExit());
+            tasks.Add(element.AddState(UIStringKeys.HideKey));
+            await  UniTask.WhenAll(tasks);
             canvas.enabled = false;
-            uiChannel.RemoveListener<SubUICancelEvent>(HandleSubUICancel);
+            uiEventChannel.RemoveListener<SubUICancelEvent>(HandleSubUICancel);
+            BroAudio.UnPause(BroAudioType.SFX);
         }
 
         private void HandleSubUICancel(SubUICancelEvent obj)
         {
-            uiEventChannel.RaiseEvent(UIEvents.SubUIChangeEvent.Initializer(UIStateType.Pause));
+            if (CurrentStateType != UIStateType.Pause)
+                uiEventChannel.RaiseEvent(UIEvents.SubUIChangeEvent.Initializer(UIStateType.Pause));
         }
 
-        private void HandleCancel()
+
+        public Selectable DefaultFocusable
         {
-            if (CurrentStateType == UIStateType.Pause)
-                uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEvent.Initializer(UIStateType.MainHud));
-        }
+            get
+            {
+                if (CurrentState is not ISelectableState focusableState)
+                {
+                    Debug.Log("[PauseView] Current state is not ISelectableState");
+                    return null;
+                }
 
-        private void HandlePause()
-        {
-            if (CurrentStateType == UIStateType.Pause)
-                uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEvent.Initializer(UIStateType.MainHud));
+                Debug.Log("[PauseView] Current state is ISelectableState");
+                return focusableState.DefaultFocusable;
+            }
         }
-
-        public Selectable DefaultFocusable => CurrentState is not ISelectableState focusableState
-            ? null
-            : focusableState.DefaultFocusable;
     }
 }

@@ -23,6 +23,7 @@ namespace Code.UI.UIStateMachine
 
         private void HandleInputChange(InputChangeEvent obj)
         {
+            // Debug.Log($"Setting input available to : {obj.PlayerEnabled || obj.UIEnabled}");
             playerInputSO.SetEnabled(obj.PlayerEnabled);
             uiInputSO.SetEnabled(obj.UIEnabled);
         }

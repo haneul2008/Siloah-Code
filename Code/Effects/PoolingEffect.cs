@@ -37,8 +37,14 @@ namespace Code.Effects
                 playableVFX.StopVFX();
         }
 
-        public async void PlayVFX(Vector3 position, Quaternion rotation)
+        public async void PlayVFX(
+            Vector3 position,
+            Quaternion rotation,
+            Transform parent = null,
+            bool useUnscaledTime = false)
         {
+            SetParent(parent);
+            
             if (followParent)
             {
                 transform.position = position;
@@ -46,27 +52,54 @@ namespace Code.Effects
             }
 
             foreach (IPlayableVFX playableVFX in _playableVFXs)
+            {
+                if (playableVFX is PlayParticleVFX particleVFX)
+                    particleVFX.SetUseUnscaledTime(useUnscaledTime);
+
                 playableVFX.PlayVFX(position, rotation);
+            }
 
             if (useDuration)
             {
-                await Awaitable.WaitForSecondsAsync(duration);
-
+                try
+                {
+                    if (useUnscaledTime)
+                        await WaitForSecondsRealtime(duration);
+                    else
+                        await Awaitable.WaitForSecondsAsync(duration, destroyCancellationToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                
                 StopPoolEffect();
             }
+        }
+
+        private async Awaitable WaitForSecondsRealtime(float seconds)
+        {
+            float endTime = Time.unscaledTime + Mathf.Max(0f, seconds);
+            while (Time.unscaledTime < endTime)
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
         }
 
         public void SetDuration(float duration)
         {
             this.duration = duration;
         }
+        
+        public void SetParent(Transform parent) => transform.SetParent(parent);
 
-        public void StopPoolEffect()
+        public async void StopPoolEffect()
         {
             try
             {
                 foreach (IPlayableVFX playableVFX in _playableVFXs)
                     playableVFX.StopVFX();
+                
+                await Awaitable.WaitForSecondsAsync(2f);
+                
                 _myPool.Push(this);
             }
             catch (Exception e)
@@ -75,6 +108,12 @@ namespace Code.Effects
             }
         }
 
+        [ContextMenu("GetEffect")]
+        public void GetChildEffects()
+        {
+            effectObjects = GetComponentsInChildren<PlayParticleVFX>().Select(vfx => vfx.gameObject).ToList();
+        }
+        
         private void OnValidate()
         {
             if (effectObjects == null) return;

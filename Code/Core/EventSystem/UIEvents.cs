@@ -1,7 +1,6 @@
 using System;
-using System.Collections.Generic;
-using Code.UI.InputBind;
 using Code.UI.UIStateMachine;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +14,7 @@ namespace EventSystem
         public static readonly SubUIChangeEvent SubUIChangeEvent = new SubUIChangeEvent();
         public static readonly UIFadeInOutEvent UIFadeInOutEvent = new UIFadeInOutEvent();
         public static readonly UIFadeStartEvent UIFadeStartEvent = new UIFadeStartEvent();
+        public static readonly  UIFadeStartAsyncEvent UIFadeStartAsyncEvent = new UIFadeStartAsyncEvent();
         public static readonly UIFadeCompleteEvent UIFadeCompleteEvent = new UIFadeCompleteEvent();
         public static readonly SelectedElementChange FocusElementChange = new SelectedElementChange();
         public static readonly InputChangeEvent InputChangeEvent = new InputChangeEvent();
@@ -74,10 +74,14 @@ namespace EventSystem
     public class UIFadeInOutEvent : GameEvent
     {
         public Action Callback;
+        public bool IsInputEntered;
+        public float Delay;
 
-        public UIFadeInOutEvent Initializer(Action callback)
+        public UIFadeInOutEvent Initializer(Action callback, bool isInputEntered = true, float delay = 0f)
         {
             Callback = callback;
+            IsInputEntered = isInputEntered;
+            Delay = delay;
             return this;
         }
     }
@@ -91,6 +95,29 @@ namespace EventSystem
         {
             IsFadeIn = isFadeIn;
             Callback = callback;
+            return this;
+        }
+    }
+    
+    public class UIFadeStartAsyncEvent : GameEvent
+    {
+        public bool IsFadeIn;
+        public Func<UniTask> UniTask;
+        public Func<IProgress<float>, UniTask> ProgressUniTask;
+
+        public UIFadeStartAsyncEvent Initializer(bool isFadeIn, Func<UniTask> uniTask)
+        {
+            IsFadeIn = isFadeIn;
+            UniTask = uniTask;
+            ProgressUniTask = null;
+            return this;
+        }
+
+        public UIFadeStartAsyncEvent Initializer(bool isFadeIn, Func<IProgress<float>, UniTask> progressUniTask)
+        {
+            IsFadeIn = isFadeIn;
+            UniTask = null;
+            ProgressUniTask = progressUniTask;
             return this;
         }
     }

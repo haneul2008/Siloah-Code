@@ -7,5 +7,6 @@ namespace Code.Entities.StatSystem
     {
         public StatSO stat;
         public float value;
+        public bool isMultiplier;
     }
 }

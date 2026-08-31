@@ -20,7 +20,7 @@ namespace Code.Detectors.Detections
         
         public object Clone()
         {
-            return Instantiate(this); //자기자신을 복제해서 준다.
+            return Instantiate(this); // 자기자신을 복제해서 준다.
         }
     }
 }

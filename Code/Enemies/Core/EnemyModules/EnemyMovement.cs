@@ -6,8 +6,10 @@ namespace Code.Enemies.Core.EnemyModules
     {
         public void SetEnemyData(EnemyDataSO enemyData)
         {
-            SetUseGravity(true);
-            _isBounded = false;
+            ResetAirborneKnockback();
+            SetUseGravity(enemyData.isUseGravity);
+            SetIsStatic(enemyData.isStatic);
+            _wallBoundDistance = (enemyData.colliderData.GetHorSize() / 2f);
         }
     }
 }

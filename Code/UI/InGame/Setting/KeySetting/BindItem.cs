@@ -23,8 +23,6 @@ namespace Code.UI.InGame.Setting.KeySetting
         
         protected UIInputBindSO BindSO { get; private set; }
         protected DeviceType DeviceType { get; private set; }
-
-        private const string ListeningKey = "listen";
         private void Awake()
         {
             pointerHandler.Pressed += HandlePressed;
@@ -62,7 +60,7 @@ namespace Code.UI.InGame.Setting.KeySetting
         private void HandlePressed()
         {
             OnBindItemClick?.Invoke(this);
-            listeningElement.AddState(ListeningKey, 10).Forget();
+            listeningElement.AddState(UIStringKeys.ListeningKey, 10).Forget();
             
             OnBinding?.Invoke(true);
             TriggerRebind();
@@ -70,7 +68,7 @@ namespace Code.UI.InGame.Setting.KeySetting
 
         private void HandleKeyChanged()
         {
-            listeningElement.RemoveState(ListeningKey).Forget();
+            listeningElement.RemoveState(UIStringKeys.ListeningKey).Forget();
             OnBinding?.Invoke(false);
             Refresh();
         }

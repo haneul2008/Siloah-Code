@@ -15,21 +15,23 @@ namespace Code.UI.InGame
         [SerializeField] private UIInputSO inputSO;
         public UIStateType StateType => UIStateType.TempEnd;
         public GameObject GameObject => gameObject;
-
-        private const string ShowKey = "show";
-
         public async UniTask OnEnter()
         {
             canvas.enabled = true;
-            await element.AddState(ShowKey);
+            await element.AddState(UIStringKeys.ShowKey);
             inputSO.OnPausePressed += HandlePause;
         }
 
         public async UniTask OnExit()
         {
             inputSO.OnPausePressed -= HandlePause;
-            await element.RemoveState(ShowKey);
+            await element.RemoveState(UIStringKeys.ShowKey);
             canvas.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            inputSO.OnPausePressed -= HandlePause;
         }
 
         private void HandlePause()
@@ -38,6 +40,7 @@ namespace Code.UI.InGame
         }
 
         public bool DoesStop => true;
+        public bool OffPlayerInput => true;
 
         public void EndBeta()
         {

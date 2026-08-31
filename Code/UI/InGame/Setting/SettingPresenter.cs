@@ -1,5 +1,7 @@
+using System;
 using Code.Setting;
 using Code.UI.InGame.Models;
+using Cysharp.Threading.Tasks;
 
 namespace Code.UI.InGame.Setting
 {
@@ -7,9 +9,10 @@ namespace Code.UI.InGame.Setting
     {
         private DeviceChangeDetector _deviceChangeDetector;
 
-        public override void Initialize(ModelBase m)
+        public override async UniTask Initialize(ModelBase m)
         {
-            base.Initialize(m);
+            await base.Initialize(m);
+
             _deviceChangeDetector = new DeviceChangeDetector();
             _deviceChangeDetector.OnDeviceChanged += HandleDeviceChange;
             _deviceChangeDetector.Initialize();
@@ -19,6 +22,10 @@ namespace Code.UI.InGame.Setting
             view.OnRevertDisplay += HandleRevertDisplay;
             view.OnApplyDisplay += HandleApplyDisplay;
             view.OnLanguageChange += HandleLanguageChange;
+        }
+
+        private void Start()
+        {
         }
 
         protected override void OnDestroy()

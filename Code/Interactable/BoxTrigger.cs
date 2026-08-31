@@ -7,7 +7,7 @@ namespace Code.Interactable
     public class BoxTrigger : MonoBehaviour
     {
         public UnityEvent<Collider> OnTriggerEnterEvent;
-        
+
         [SerializeField] private bool isOneShot;
         
         private void OnTriggerEnter(Collider other)

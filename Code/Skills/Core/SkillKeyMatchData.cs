@@ -3,9 +3,9 @@ using System;
 namespace Code.Skills.Core
 {
     [Serializable]
-    public struct SkillKeyMatchData
+    public class SkillKeyMatchData
     {
-        public SkillDataSO targetSkill;
+        public SkillDataSO skillData;
         public SkillKeyType keyType;
     }
 }

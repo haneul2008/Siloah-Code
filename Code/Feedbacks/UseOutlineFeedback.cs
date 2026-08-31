@@ -11,21 +11,21 @@ namespace Feedbacks
         [SerializeField] PropertyDataSO propertyData;
         [SerializeField] private bool useOutline;
         
-        private Material _mat;
+        private MaterialPropertyBlock _propertyBlock;
 
         private void Awake()
         {
-            _mat = visual.material;
+            _propertyBlock = new MaterialPropertyBlock();
         }
         
         public override void PlayFeedback()
         {
-            propertyManager.SetProperty(_mat, propertyData,  useOutline ? 1 : 0);
+            propertyManager.SetProperty(visual, _propertyBlock, propertyData,  useOutline ? 1 : 0);
         }
 
         public override void StopFeedback()
         {
-            propertyManager.SetProperty(_mat, propertyData, 0);
+            propertyManager.SetProperty(visual, _propertyBlock, propertyData, 0);
         }
     }
 }

@@ -10,7 +10,7 @@ namespace Code.Statuses
         public event Action<StatusType> OnStatusEnd;
         public HashSet<StatusType> CurrentStatuses { get; }
         public bool HasStatuses { get; }
-        public bool ApplyStatus(StatusType status, float duration);
+        public bool ApplyStatus(StatusPayLoad payLoad);
         public void RemoveStatus(StatusType status);
         public void ClearStatus();
     }

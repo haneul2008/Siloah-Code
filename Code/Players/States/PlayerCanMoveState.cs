@@ -1,14 +1,15 @@
 using Code.Entities;
 using Code.Entities.Modules;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
-    public abstract class PlayerCanMoveState : PlayerCanPreInputState
+    public abstract class PlayerCanMoveState : PlayerState
     {
         protected EntityRenderer _renderer;
         
-        public PlayerCanMoveState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerCanMoveState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
             _renderer = entity.GetModule<EntityRenderer>();
             Debug.Assert(_renderer != null, "state variable: renderer is null");

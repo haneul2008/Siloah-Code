@@ -19,16 +19,29 @@ namespace Code.UI.InGame.Models
     {
         SoulList,
         FocusedSoul,
-        FocusedSkill,
         ChosenSoulItem,
         CurrentSoulSlot,
-        CurrentSkills
+        UltimateSkill,
+        CurrentActiveSkill
+    }
+
+    public class EquippedSoulUIData
+    {
+        public SoulDataSO TargetSoul;
+        public bool IsMain;
+
+        public EquippedSoulUIData(SoulDataSO targetSoul, bool isMain)
+        {
+            TargetSoul = targetSoul;
+            IsMain = isMain;
+        }
     }
 
     public class SoulModel : ModelBase
     {
         public UnityEvent OnEquipSoul;
-        
+        public UnityEvent OnCombinationChange;
+
         [SerializeField] private GameEventChannelSO skillChannel;
 #if UNITY_EDITOR
         [Header("Debug")] [SerializeField] private bool startWithAllSouls;
@@ -50,33 +63,36 @@ namespace Code.UI.InGame.Models
             set => SetProperty(SoulUIProperty.FocusedSoul, value, true);
         }
 
-        public SkillDataSO FocusedSkill
-        {
-            get => GetProperty<SkillDataSO>(SoulUIProperty.FocusedSkill);
-            set => SetProperty(SoulUIProperty.FocusedSkill, value);
-        }
-
         public SoulDataSO ChosenSoul
         {
             get => GetProperty<SoulDataSO>(SoulUIProperty.ChosenSoulItem);
             set => SetProperty(SoulUIProperty.ChosenSoulItem, value);
         }
 
-        public Dictionary<SoulType, SoulDataSO> CurrentSoulSlot
+        public Dictionary<SoulType, EquippedSoulUIData> CurrentSoulSlot
         {
-            get => GetProperty<Dictionary<SoulType, SoulDataSO>>(SoulUIProperty.CurrentSoulSlot);
+            get => GetProperty<Dictionary<SoulType, EquippedSoulUIData>>(SoulUIProperty.CurrentSoulSlot);
             set => SetProperty(SoulUIProperty.CurrentSoulSlot, value, true);
         }
 
-        public List<Skill> CurrentSkills
+        public SkillDataSO UltimateSkill
         {
-            get=>GetProperty<List<Skill>>(SoulUIProperty.CurrentSkills);
-            set => SetProperty(SoulUIProperty.CurrentSkills, value);
+            get => GetProperty<SkillDataSO>(SoulUIProperty.UltimateSkill);
+            set => SetProperty(SoulUIProperty.UltimateSkill, value);
+        }
+
+        public Skill CurrentActiveSkill
+        {
+            get => GetProperty<Skill>(SoulUIProperty.CurrentActiveSkill);
+            set => SetProperty(SoulUIProperty.CurrentActiveSkill, value);
         }
 
         #endregion
-        
-        private PlayerSkillManagement _playerSkillManagement;
+
+        private EquippedSoulUIData _prevMain;
+
+        private PlayerSoulManagement _soulManagement;
+        private PlayerSkillManagement _skillManagement;
 
 
         protected override async void Initialize()
@@ -84,54 +100,125 @@ namespace Code.UI.InGame.Models
             base.Initialize();
             FocusedSoul = null;
             ChosenSoul = null;
-            FocusedSkill = null;
+            UltimateSkill = null;
+            CurrentActiveSkill = null;
             SoulDatas = new List<SoulDataSO>();
-            CurrentSoulSlot = new Dictionary<SoulType, SoulDataSO>();
-            CurrentSkills = new List<Skill>();
-            
-            if(_player != null)
-            {
-                await UniTask.WaitForEndOfFrame();
-                _playerSkillManagement = _player.GetModule<PlayerSkillManagement>();
-                if(_playerSkillManagement == null) Debug.LogError("[SkillModel] Can't find PlayerSkillManagement module");
-            }
-            
-            _soulInventory.OnGetSoulEvent += HandleGetSoul;
+            CurrentSoulSlot = new Dictionary<SoulType, EquippedSoulUIData>();
+
             skillChannel.AddListener<PlayerSoulChangeEvent>(HandleSoulSwap);
 
-#if UNITY_EDITOR
-            if (startWithAllSouls)
+            if (_player != null)
             {
-                await UniTask.WaitUntil(() => _soulInventory.Items != null);
-                SoulDatas = _soulInventory.Items.ToList();
+                await UniTask.WaitForEndOfFrame();
+                _soulManagement = _player.GetModule<PlayerSoulManagement>();
+                if (_soulManagement == null)
+                {
+                    Debug.LogError("[SoulModel] Can't find PlayerSoulManagement module");
+                    return;
+                }
+
+                _soulManagement.OnActiveSoulChangedEvent.AddListener(HandleActiveSoulChanged);
+
+                var godSlot = _soulManagement.GetEquipSoul(SoulType.GOD);
+                var devilSlot = _soulManagement.GetEquipSoul(SoulType.DEVIL);
+                if (godSlot != null)
+                    CurrentSoulSlot[SoulType.GOD] = new EquippedSoulUIData(godSlot, false);
+                if (devilSlot != null)
+                    CurrentSoulSlot[SoulType.DEVIL] = new EquippedSoulUIData(devilSlot, false);
+                if (godSlot != null && devilSlot != null)
+                    UpdateUltimateSkill(false);
+
+                _skillManagement = _player.GetModule<PlayerSkillManagement>();
+                if (_skillManagement == null)
+                {
+                    Debug.LogError("[SoulModel] Can't find PlayerSkillManagement module");
+                    return;
+                }
+
+                CurrentActiveSkill = _skillManagement.GetEquipSkill<Skill>(SkillKeyType.ACTIVE_SKILL);
+                _skillManagement.OnEquipSkillChangeEvent += HandleEquipSkillChanged;
+                if (_soulManagement.CurrentActiveSoul != null)
+                {
+                    var activeType = _soulManagement.CurrentActiveSoul.soulType;
+                    if (CurrentSoulSlot.TryGetValue(activeType, out var res))
+                    {
+                        res.IsMain = true;
+                        _prevMain = res;
+                    }
+                }
             }
+
+            _soulInventory.OnGetSoulEvent += HandleGetSoul;
+
+            await UniTask.WaitForEndOfFrame();
+            SoulDatas = _soulInventory.Items.ToList();
+#if UNITY_EDITOR
+            if (!startWithAllSouls)
 #endif
+            {
+                SoulDatas = SoulDatas.FindAll(x => _soulInventory.IsActive(x));
+            }
         }
 
-        private void OnDestroy()
+
+        private void HandleEquipSkillChanged(SkillDataSO obj)
         {
-            _soulInventory.OnGetSoulEvent -= HandleGetSoul;
-            skillChannel.RemoveListener<PlayerSoulChangeEvent>(HandleSoulSwap);
+            if (_skillManagement == null) return;
+            CurrentActiveSkill = _skillManagement.GetEquipSkill<Skill>(SkillKeyType.ACTIVE_SKILL);
         }
 
         private void HandleSoulSwap(PlayerSoulChangeEvent obj)
         {
-            if(_playerSkillManagement == null) return;
-            var skills = new Skill[3];
-            foreach (var target in obj.targetSoul.skills)
+            if (_prevMain != null) _prevMain.IsMain = false;
+            if (CurrentSoulSlot.TryGetValue(obj.targetSoul.soulType, out var soul))
             {
-                if (target.keyType == SkillKeyType.Dash)
-                {
-                    Debug.Log($"[SkillModel] 아직 대쉬 UI 안 만듦 :#");
-                    continue;
-                }
-                var tarSkill = _playerSkillManagement.GetSkill(target.keyType);
-                if (tarSkill == null)
-                    Debug.LogError($"[SkillModel] Tried to find {target.keyType} skill in PlayerSkillManagement module but failed");
-                skills[(int)target.keyType] = tarSkill;
+                soul.IsMain = true;
+                _prevMain = soul;
             }
-            
-            CurrentSkills = skills.ToList();
+        }
+
+        private void HandleActiveSoulChanged()
+        {
+            UpdateUltimateSkill();
+        }
+
+        private void UpdateUltimateSkill(bool notifyChange = true)
+        {
+            SkillDataSO nextUltimateSkill = null;
+
+            if (!CurrentSoulSlot.TryGetValue(SoulType.GOD, out var god) || god == null)
+            {
+                SetUltimateSkill(nextUltimateSkill, notifyChange);
+                return;
+            }
+
+            if (!CurrentSoulSlot.TryGetValue(SoulType.DEVIL, out var devil) || devil == null)
+            {
+                SetUltimateSkill(nextUltimateSkill, notifyChange);
+                return;
+            }
+
+            nextUltimateSkill = _soulManagement.CurrentUltimateSkill;
+            SetUltimateSkill(nextUltimateSkill, notifyChange);
+        }
+
+        private void SetUltimateSkill(SkillDataSO nextUltimateSkill, bool notifyChange)
+        {
+            if (UltimateSkill == nextUltimateSkill)
+                return;
+
+            UltimateSkill = nextUltimateSkill;
+
+            if (notifyChange)
+                OnCombinationChange?.Invoke();
+        }
+
+
+        private void OnDestroy()
+        {
+            _soulInventory.OnGetSoulEvent -= HandleGetSoul;
+            _soulManagement.OnActiveSoulChangedEvent.RemoveListener(HandleActiveSoulChanged);
+            _skillManagement.OnEquipSkillChangeEvent -= HandleEquipSkillChanged;
         }
 
         private void HandleGetSoul(SoulDataSO obj)
@@ -156,11 +243,19 @@ namespace Code.UI.InGame.Models
 
             if (CurrentSoulSlot == null)
             {
-                CurrentSoulSlot = new Dictionary<SoulType, SoulDataSO>();
+                CurrentSoulSlot = new Dictionary<SoulType, EquippedSoulUIData>();
             }
 
-            MutateProperty<Dictionary<SoulType, SoulDataSO>>(SoulUIProperty.CurrentSoulSlot,
-                slots => slots[soul.soulType] = soul);
+            MutateProperty<Dictionary<SoulType, EquippedSoulUIData>>(SoulUIProperty.CurrentSoulSlot,
+                slots =>
+                {
+                    if (slots.TryGetValue(soul.soulType, out var res))
+                    {
+                        res.TargetSoul = soul;
+                    }
+                    else
+                        slots[soul.soulType] = new EquippedSoulUIData(soul, false);
+                });
             skillChannel.RaiseEvent(SkillEvents.PlayerSoulEquipEvent.Initializer(soul.soulType, soul));
             OnEquipSoul?.Invoke();
         }

@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
@@ -10,31 +11,87 @@ namespace Code.UI.Visual.Style
         [SerializeField] private bool doesUseSize;
         [SerializeField] private bool doesUsePosition;
 
-        private Tweener _deltaTweener;
+        private Tweener _sizeTweener;
+        private Tweener _positionTweener;
 
         protected override async UniTask ApplyStyle(RectTransformStyleData currentState)
         {
+            var rectTransform = target;
+            if (rectTransform == null) return;
+
+            var applyToken = ApplyCancellationToken;
+            var disableToken = DisableCancellationToken;
+            var waitTokenSource = CancellationTokenSource.CreateLinkedTokenSource(applyToken, disableToken);
+
+            KillTweens();
+
             if (_isInitialized)
             {
-                _deltaTweener?.Kill();
+                try
+                {
+                    if (doesUseSize)
+                    {
+                        _sizeTweener = rectTransform.DOSizeDelta(currentState.SizeDelta, currentState.Duration)
+                            .SetEase(currentState.Ease)
+                            .SetUpdate(true)
+                            .SetLink(rectTransform.gameObject, LinkBehaviour.KillOnDisable);
+                    }
 
-                if (doesUseSize)
-                    _deltaTweener = target.DOSizeDelta(currentState.SizeDelta, currentState.Duration)
-                        .SetEase(currentState.Ease)
-                        .SetUpdate(true);
-                if (doesUsePosition)
-                    _deltaTweener = target.DOAnchorPos(currentState.Position, currentState.Duration)
-                        .SetEase(currentState.Ease)
-                        .SetUpdate(true);
+                    if (doesUsePosition)
+                    {
+                        _positionTweener = rectTransform.DOAnchorPos(currentState.Position, currentState.Duration)
+                            .SetEase(currentState.Ease)
+                            .SetUpdate(true)
+                            .SetLink(rectTransform.gameObject, LinkBehaviour.KillOnDisable);
+                    }
 
-                await UniTask.WaitForSeconds(currentState.Duration, true);
+                    await UniTask.WaitForSeconds(currentState.Duration, true, cancellationToken: waitTokenSource.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    KillTweens();
+                    if (!applyToken.IsCancellationRequested && rectTransform != null)
+                    {
+                        ApplyCompletedState(rectTransform, currentState);
+                    }
+
+                    return;
+                }
+                finally
+                {
+                    waitTokenSource.Dispose();
+                }
+
+                if (rectTransform != null)
+                {
+                    ApplyCompletedState(rectTransform, currentState);
+                }
             }
             else
             {
-                if (doesUseSize)
-                    target.sizeDelta = currentState.SizeDelta;
-                if (doesUsePosition)
-                    target.anchoredPosition = currentState.Position;
+                waitTokenSource.Dispose();
+                ApplyCompletedState(rectTransform, currentState);
+            }
+        }
+
+        private void KillTweens()
+        {
+            _sizeTweener?.Kill();
+            _positionTweener?.Kill();
+            _sizeTweener = null;
+            _positionTweener = null;
+        }
+
+        private void ApplyCompletedState(RectTransform rectTransform, RectTransformStyleData currentState)
+        {
+            if (doesUseSize)
+            {
+                rectTransform.sizeDelta = currentState.SizeDelta;
+            }
+
+            if (doesUsePosition)
+            {
+                rectTransform.anchoredPosition = currentState.Position;
             }
         }
     }

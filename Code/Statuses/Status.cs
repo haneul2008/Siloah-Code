@@ -8,15 +8,21 @@ namespace Code.Statuses
     {
         [field: SerializeField] public StatusDataSO StatusData { get; private set; }
         
-        private float _timer;
+        protected ModuleOwner _owner;
+        protected float _timer;
+        protected float _value;
         
         public event Action<StatusType> OnStatusEnd;
 
-        public abstract void Initialize(ModuleOwner owner);
-
-        public virtual void Apply(float duration)
+        public virtual void Initialize(ModuleOwner owner)
         {
-            _timer = duration;
+            _owner = owner;
+        }
+
+        public virtual void Apply(StatusPayLoad payLoad)
+        {
+            _timer = payLoad.duration;
+            _value = payLoad.value;
         }
 
         public virtual void UpdateStatus()
@@ -39,10 +45,12 @@ namespace Code.Statuses
             }
         }
 
-        public virtual void Refresh(float duration)
+        public virtual void Refresh(StatusPayLoad payLoad)
         {
-            Apply(duration);
+            Apply(payLoad);
             // 딩가딩가 중첩 기술
         }
+        
+        protected void InvokeStatusEnd(StatusType statusType) => OnStatusEnd?.Invoke(statusType);
     }
 }

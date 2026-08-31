@@ -48,7 +48,7 @@ namespace Code.UI.InGame.Setting
 
         private static bool TryGetDeviceType(InputDevice device, out DeviceType deviceType)
         {
-            if (device is Keyboard || device is Mouse)
+            if (device is Keyboard)
             {
                 deviceType = DeviceType.Keyboard;
                 return true;
@@ -77,7 +77,7 @@ namespace Code.UI.InGame.Setting
             if (Gamepad.current != null && TryGetDeviceType(Gamepad.current, out deviceType))
                 return true;
 
-            if (Keyboard.current != null || Mouse.current != null)
+            if (Keyboard.current != null)
             {
                 deviceType = DeviceType.Keyboard;
                 return true;

@@ -49,12 +49,6 @@ namespace Code.Souls.FollowPets
             
             _ownerTrm.position = Vector3.SmoothDamp(_ownerTrm.position, targetPos, 
                 ref _currentVelocity, smoothTime, maxSpeed);
-
-            if ((_ownerTrm.position - targetPos).magnitude > randomOffsetValue * 2)
-            {
-                int targetY = _currentVelocity.x > 0 ? 0 : 180;
-                _ownerTrm.eulerAngles = new Vector3(0, targetY, 0);
-            }
             
             if (ApproximatelyVector(_currentVelocity, Vector3.zero))
             {

@@ -1,10 +1,7 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Code.Setting;
 using EventSystem;
 using GSheetConv.Runtime;
-using Input;
 using UnityEngine;
 
 namespace Code.Dialogue
@@ -14,91 +11,83 @@ namespace Code.Dialogue
         [SerializeField] private GameEventChannelSO dialogueChannel;
         [SerializeField] private GameEventChannelSO settingChannel;
         [SerializeField] private CSVItemSO dialogueSheet;
+        [SerializeField] private CharacterDataList characterDataList;
+        [SerializeField] private DialogueCallbackHolder dialogueCallbackHolder;
 
-        private bool _doesStop;
-        private DialoguePositionData[] _positions;
         private LanguageType _playerLanguage;
-
         private string[] _choices;
+        private string _callback;
 
+        private const string SideKey = "side";
+        private const string CharacterKey = "characterID";
+        private const string MethodBeforeKey = "methodBefore";
+        private const string MethodAfterKey = "methodAfter";
         private const string GotoKey = "goto";
-        private const string CharacterKey = "character";
-        private const string AutoKey = "auto";
-        private const int PlayerIndex = -1;
+        private const int ChoiceIndex = -1;
 
         private void Awake()
         {
-            dialogueChannel.AddListener<DialogueStartRequestEvent>(HandleDialogueRequest);
-            dialogueChannel.AddListener<DialogueInputEvent>(HandleDialogueInput);
             settingChannel.AddListener<LanguageChangeEvent>(HandleLanguageChange);
+            dialogueChannel.AddListener<DialogueStartRequestEvent>(HandleDialogueStart);
+            dialogueChannel.AddListener<DialogueInputEvent>(HandleDialogueInput);
         }
 
         private void OnDestroy()
         {
-            dialogueChannel.RemoveListener<DialogueStartRequestEvent>(HandleDialogueRequest);
-            dialogueChannel.RemoveListener<DialogueInputEvent>(HandleDialogueInput);
             settingChannel.RemoveListener<LanguageChangeEvent>(HandleLanguageChange);
+            dialogueChannel.RemoveListener<DialogueStartRequestEvent>(HandleDialogueStart);
+            dialogueChannel.RemoveListener<DialogueInputEvent>(HandleDialogueInput);
         }
 
         private void HandleLanguageChange(LanguageChangeEvent obj)
         {
-            _playerLanguage  = obj.Language;
+            _playerLanguage = obj.Language;
         }
 
-        private void HandleDialogueRequest(DialogueStartRequestEvent obj)
-        {
-            _positions = obj.Position;
-            ShowDialogue(obj.DialogueID, obj.Position);
-        }
+        private void HandleDialogueStart(DialogueStartRequestEvent obj) => ShowDialogue(obj.DialogueID);
 
         private void HandleDialogueInput(DialogueInputEvent obj)
         {
+            if(!string.IsNullOrEmpty(_callback)) dialogueCallbackHolder.InvokeMethod(_callback);
+            
             if (_choices == null || _choices.Length == 0)
             {
                 dialogueChannel.RaiseEvent(DialogueEvents.DialogueEndEvent);
                 return;
             }
 
-            ShowDialogue(_choices[obj.ChoiceIndex], _positions);
+            ShowDialogue(_choices[obj.ChoiceIndex]);
         }
 
-        private void ShowDialogue(string id, DialoguePositionData[] positionDatas)
+        private void ShowDialogue(string id)
         {
             var text = GetText(id);
             _choices = GetNextChoices(id, out var texts);
-            var isAuto = GetIsAuto(id);
+            _callback =  dialogueSheet.GetValue(id, MethodAfterKey).Trim();
+            var beforeMethod = dialogueSheet.GetValue(id, MethodBeforeKey).Trim();
+            if(!string.IsNullOrEmpty(beforeMethod)) dialogueCallbackHolder.InvokeMethod(beforeMethod);
 
-            if (!int.TryParse(dialogueSheet.GetValue(id, CharacterKey), out var characterIndex))
-            {
-                Debug.LogError(
-                    $"[DialogueManager] Cannot parse {dialogueSheet.GetValue(id, CharacterKey)} to int!");
-                return;
-            }
+            if (!GetSide(id, out var side)) return;
 
-            if (characterIndex == PlayerIndex)
+            if (side == ChoiceIndex)
             {
                 if (_choices == null || _choices.Length == 0)
-                    dialogueChannel.RaiseEvent(DialogueEvents.DialogueEndEvent);
+                    dialogueChannel.RaiseEvent(DialogueEvents.SpeechEndEvent);
                 else
-                    ShowDialogue(_choices[0], positionDatas);
+                    ShowDialogue(_choices[0]);
                 return;
             }
 
-            if (positionDatas == null || characterIndex < 0 || characterIndex >= positionDatas.Length)
-            {
-                Debug.LogError(
-                    $"[DialogueManager] Invalid character index {characterIndex} for dialogue {id}. Position count: {positionDatas?.Length ?? 0}");
-                dialogueChannel.RaiseEvent(DialogueEvents.DialogueEndEvent);
-                return;
-            }
+            var characterId = dialogueSheet.GetValue(id, CharacterKey).Trim();
+            var character = characterDataList.GetCharacter(characterId, _playerLanguage.ToString());
 
-            dialogueChannel.RaiseEvent(
-                DialogueEvents.DialogueShowEvent.Initializer(text, positionDatas[characterIndex], texts, isAuto));
+            dialogueChannel.RaiseEvent(DialogueEvents.DialogueShowEvent.Initializer(text, texts, side, character));
         }
 
         private string GetText(string id)
         {
             var text = dialogueSheet.GetValue(id, _playerLanguage.ToString());
+            text = text.Replace('/', ',');
             return text;
         }
 
@@ -120,25 +109,25 @@ namespace Code.Dialogue
                 return choices;
             }
 
-            if (!int.TryParse(dialogueSheet.GetValue(choices[0], CharacterKey), out int characterId))
+            if (!GetSide(choices[0], out var side))
             {
-                Debug.LogError($"[DialogueManager] Cannot parse {choices[0]} to int!");
                 texts = null;
                 return null;
             }
 
-            if (characterId == PlayerIndex)
-                texts = new string[] { GetText(choices[0]) };
-            else
-                texts = null;
+            texts = side == ChoiceIndex ? new string[] { GetText(choices[0]) } : null;
             return choices;
         }
 
-        private bool GetIsAuto(string id)
+        private bool GetSide(string id, out int side)
         {
-            if (bool.TryParse(dialogueSheet.GetValue(id, AutoKey), out bool isAuto)) return isAuto;
-            Debug.LogError($"[DialogueManager] Cannot parse {dialogueSheet.GetValue(id, AutoKey)} to bool!");
-            return false;
+            if (!int.TryParse(dialogueSheet.GetValue(id, SideKey), out side))
+            {
+                Debug.LogError($"[DialogueManager] Cannot parse {id} to int!");
+                return false;
+            }
+
+            return true;
         }
     }
 }

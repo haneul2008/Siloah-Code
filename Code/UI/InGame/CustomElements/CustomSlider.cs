@@ -12,9 +12,8 @@ namespace Code.UI.InGame.CustomElements
     {
         private UIViewElement _element;
         public Action OnFocus;
+        public Action OnCancelFocus;
         public Action OnDefocus;
-        private const string FocusKey = "focus";
-
         protected override void Awake()
         {
             base.Awake();
@@ -23,20 +22,27 @@ namespace Code.UI.InGame.CustomElements
 
         public override void OnSelect(BaseEventData eventData)
         {
+            Debug.Log("SLELCLELCLEt");
             base.OnSelect(eventData);
-            _element.AddState(FocusKey).Forget();
+            _element.AddState(UIStringKeys.FocusKey).Forget();
             OnFocus?.Invoke();
         }
 
         public void OnCancel(BaseEventData eventData)
         {
-            _element.RemoveState(FocusKey).Forget();
+            OnCancelFocus?.Invoke();
+        }
+
+        public override void OnDeselect(BaseEventData eventData)
+        {
+            base.OnDeselect(eventData);
+            _element.RemoveState(UIStringKeys.FocusKey).Forget();
             OnDefocus?.Invoke();
         }
 
         public void OnSubmit(BaseEventData eventData)
         {
-            _element.RemoveState(FocusKey).Forget();
+            _element.RemoveState(UIStringKeys.FocusKey).Forget();
             OnDefocus?.Invoke();
         }
     }

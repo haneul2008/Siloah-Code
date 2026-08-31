@@ -1,23 +1,31 @@
 using Code.Dialogue;
+using Code.Setting;
 
 namespace EventSystem
 {
     public class DialogueEvents
     {
+        public static SpeechStartRequestEvent SpeechStartRequestEvent = new SpeechStartRequestEvent();
+        public static SpeechEndEvent SpeechEndEvent = new SpeechEndEvent();
+        public static SpeechShowEvent SpeechShowEvent = new SpeechShowEvent();
+        public static SpeechInputEvent SpeechInputEvent = new SpeechInputEvent();
+        
         public static DialogueStartRequestEvent DialogueStartRequestEvent = new DialogueStartRequestEvent();
         public static DialogueEndEvent DialogueEndEvent = new DialogueEndEvent();
         public static DialogueShowEvent DialogueShowEvent = new DialogueShowEvent();
         public static DialogueInputEvent DialogueInputEvent = new DialogueInputEvent();
     }
 
-    public class DialogueStartRequestEvent : GameEvent
+    #region Speech
+
+    public class SpeechStartRequestEvent : GameEvent
     {
         public string DialogueID;
-        public DialoguePositionData[] Position;
+        public SpeechPositionData[] Position;
 
         /// <param name="dialogueID">다이얼로그 시작하는 부분의 ID. 다이얼로그 시트에서 확인 가능</param>
         /// <param name="position">말하는 캐릭터의 머리 꼭대기 좌표 보내주면 됨</param>
-        public DialogueStartRequestEvent Initializer(string dialogueID, DialoguePositionData position)
+        public SpeechStartRequestEvent Initializer(string dialogueID, SpeechPositionData position)
         {
             DialogueID = dialogueID;
             Position = new[] { position };
@@ -26,7 +34,7 @@ namespace EventSystem
 
         /// <param name="dialogueID">다이얼로그 시작하는 부분의 ID. 다이얼로그 시트에서 확인 가능</param>
         /// <param name="position">말하는 캐릭터의 머리 꼭대기 좌표. 다이얼로그 시트의 인덱스 번호에 맞춰서 보내줘야함(플레이어는 안 보내줘도 됨) </param>
-        public DialogueStartRequestEvent Initializer(string dialogueID, DialoguePositionData[] position)
+        public SpeechStartRequestEvent Initializer(string dialogueID, SpeechPositionData[] position)
         {
             DialogueID = dialogueID;
             Position = position;
@@ -34,28 +42,71 @@ namespace EventSystem
         }
     }
 
-    public class DialogueEndEvent : GameEvent
+    public class SpeechEndEvent : GameEvent
     {
     }
 
-    public class DialogueShowEvent : GameEvent
+    public class SpeechShowEvent : GameEvent
     {
         public string Text;
-        public DialoguePositionData Position;
-        public string[] ChoicesText;
-        public bool Auto;
+        public SpeechPositionData Position;
+        public LanguageType Language;
+        public CharacterDataSO Character;
 
-        public DialogueShowEvent Initializer(string text, DialoguePositionData position, string[] choicesText = null,
-            bool auto = false)
+        public SpeechShowEvent Initializer(string text, SpeechPositionData position, LanguageType language, CharacterDataSO character)
         {
             Text = text;
             Position = position;
-            ChoicesText = choicesText;
-            Auto = auto;
+            Language = language;
+            Character = character;
             return this;
         }
     }
 
+    public class SpeechInputEvent : GameEvent
+    {
+        public int ChoiceIndex;
+
+        public SpeechInputEvent Initializer(int choiceIndex = 0)
+        {
+            ChoiceIndex = choiceIndex;
+            return this;
+        }
+    }
+
+    #endregion
+
+    #region Dialogue
+
+    public class DialogueStartRequestEvent : GameEvent
+    {
+        public string DialogueID;
+
+        public DialogueStartRequestEvent Initializer(string dialogueID)
+        {
+            DialogueID = dialogueID;
+            return this;
+        }
+    }
+    public class DialogueEndEvent : GameEvent{}
+
+    public class DialogueShowEvent : GameEvent
+    {
+        public string Text;
+        public string[] ChoicesText;
+        public int Side;
+        public CharacterDataSO Character;
+
+        public DialogueShowEvent Initializer(string text, string[] choices, int isOnLeft,  CharacterDataSO character)
+        {
+            Text = text;
+            ChoicesText = choices;
+            Side = isOnLeft;
+            Character = character;
+            return this;
+        }
+    }
+    
     public class DialogueInputEvent : GameEvent
     {
         public int ChoiceIndex;
@@ -66,4 +117,5 @@ namespace EventSystem
             return this;
         }
     }
+    #endregion
 }

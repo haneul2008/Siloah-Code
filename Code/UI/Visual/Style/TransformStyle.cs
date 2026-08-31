@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
@@ -8,36 +9,90 @@ namespace Code.UI.Visual.Style
     public class TransformStyle : BaseStyle<Transform, TransformStyleData>
     {
         [SerializeField] private bool useScale = true;
-        [SerializeField] private bool useRotation = true;
+        [SerializeField] private bool useRotation = false;
+
         private Tweener _scaleTweener;
         private Tweener _rotateTweener;
 
         protected override async UniTask ApplyStyle(TransformStyleData currentState)
         {
+            var tr = target;
+            if (tr == null) return;
+
+            var applyToken = ApplyCancellationToken;
+            var disableToken = DisableCancellationToken;
+            var waitTokenSource = CancellationTokenSource.CreateLinkedTokenSource(applyToken, disableToken);
+
+            KillTweens();
+
             if (_isInitialized)
             {
-                if (useScale)
-                    _scaleTweener?.Kill();
-                if (useRotation)
-                    _rotateTweener?.Kill();
+                try
+                {
+                    var targetScaleVec3 = new Vector3(currentState.Scale.x, currentState.Scale.y, 1);
 
-                var targetScaleVec3 = new Vector3(currentState.Scale.x, currentState.Scale.y, 1);
+                    if (useScale)
+                    {
+                        _scaleTweener = tr.DOScale(targetScaleVec3, currentState.Duration)
+                            .SetEase(currentState.Ease)
+                            .SetUpdate(true)
+                            .SetLink(tr.gameObject, LinkBehaviour.KillOnDisable);
+                    }
 
-                if (useScale)
-                    _scaleTweener = target.DOScale(targetScaleVec3, currentState.Duration).SetEase(currentState.Ease)
-                        .SetUpdate(true);
-                if (useRotation)
-                    _rotateTweener = target.DORotate(currentState.Rotation, currentState.Duration)
-                        .SetEase(currentState.Ease).SetUpdate(true);
+                    if (useRotation)
+                    {
+                        _rotateTweener = tr.DORotate(currentState.Rotation, currentState.Duration)
+                            .SetEase(currentState.Ease)
+                            .SetUpdate(true)
+                            .SetLink(tr.gameObject, LinkBehaviour.KillOnDisable);
+                    }
 
-                await UniTask.WaitForSeconds(currentState.Duration, true);
+                    await UniTask.WaitForSeconds(currentState.Duration, true, cancellationToken: waitTokenSource.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    if (!applyToken.IsCancellationRequested && tr != null)
+                    {
+                        ApplyCompletedState(tr, currentState);
+                    }
+
+                    return;
+                }
+                finally
+                {
+                    waitTokenSource.Dispose();
+                }
+
+                if (tr != null)
+                {
+                    ApplyCompletedState(tr, currentState);
+                }
             }
             else
             {
-                if (useScale)
-                    target.localScale = new Vector3(currentState.Scale.x, currentState.Scale.y, 1);
-                if (useRotation)
-                    target.rotation = Quaternion.Euler(currentState.Rotation);
+                waitTokenSource.Dispose();
+                ApplyCompletedState(tr, currentState);
+            }
+        }
+
+        private void KillTweens()
+        {
+            _scaleTweener?.Kill();
+            _rotateTweener?.Kill();
+            _scaleTweener = null;
+            _rotateTweener = null;
+        }
+
+        private void ApplyCompletedState(Transform tr, TransformStyleData currentState)
+        {
+            if (useScale)
+            {
+                tr.localScale = new Vector3(currentState.Scale.x, currentState.Scale.y, 1);
+            }
+
+            if (useRotation)
+            {
+                tr.rotation = Quaternion.Euler(currentState.Rotation);
             }
         }
     }

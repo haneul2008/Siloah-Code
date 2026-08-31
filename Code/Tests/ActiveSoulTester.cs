@@ -1,7 +1,9 @@
+using System;
 using Code.Skills;
 using Code.Souls.Core;
 using EventSystem;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Code.Tests
 {
@@ -9,7 +11,13 @@ namespace Code.Tests
     {
         [SerializeField] private SoulDataListSO soulDataListData;
         [SerializeField] private GameEventChannelSO skillChannel;
-        
+
+        private void Update()
+        {
+            if(Keyboard.current.equalsKey.wasPressedThisFrame)
+                TestActiveSkills();
+        }
+
         [ContextMenu("Active Skill")]
         private void TestActiveSkills()
         {

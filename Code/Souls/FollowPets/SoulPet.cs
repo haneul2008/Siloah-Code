@@ -12,6 +12,7 @@ namespace Code.Souls.FollowPets
         
         private FollowTargetMovement _followMovement;
         private EntitySpriteLibrary _spriteLibrary;
+        private SoulTypeSetter _soulTypeSetter;
         
         protected override void AfterInitialize()
         {
@@ -19,9 +20,11 @@ namespace Code.Souls.FollowPets
             
             _spriteLibrary = GetModule<EntitySpriteLibrary>();
             _followMovement = GetModule<FollowTargetMovement>();
+            _soulTypeSetter = GetModule<SoulTypeSetter>();
             
             Debug.Assert(_spriteLibrary != null, "entity sprite library is null");
             Debug.Assert(_followMovement != null, "follow target movement is null");
+            Debug.Assert(_soulTypeSetter != null, "soul type setter is null");
         }
 
         public override void SetUp(SoulPetSummonContext context)
@@ -33,6 +36,7 @@ namespace Code.Souls.FollowPets
             
             _spriteLibrary.SetLibrary(context.SpriteLibraryData);
             _followMovement.SetTarget(context.Owner.transform, context.SitOffset);
+            _soulTypeSetter.SetUp(context.Type);
             
             OnPetChangedEvent?.Invoke();
         }

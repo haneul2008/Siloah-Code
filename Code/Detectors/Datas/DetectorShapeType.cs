@@ -6,5 +6,7 @@ namespace Code.Detectors.Datas
         OverlapBox,
         RaySphere,
         RayBox,
+        Ray,
+        
     }
 }

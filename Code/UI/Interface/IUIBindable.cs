@@ -6,5 +6,6 @@ namespace Code.UI.Interface
     {
         public Enum BindKey { get; }
         public void Bind(object v);
+        public void Initialize();
     }
 }

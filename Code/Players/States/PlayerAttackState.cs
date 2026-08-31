@@ -1,17 +1,17 @@
-using System;
 using Code.Combat.Attacks;
 using Code.Entities;
+using Code.Entities.FSM;
 using Code.Players.AttackSystem;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
-    public class PlayerAttackState : PlayerCanAttackState
+    public class PlayerAttackState : PlayerMovementAttackState
     {
-        private MovementAttackDataSO _currentAttackData;
         private bool _isJumpPressed;
 
-        public PlayerAttackState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 
@@ -43,22 +43,12 @@ namespace Code.Players.States
             _attackCompo.SubscribeAttackTrigger();
 
             _movement.SetCanManualMove(false);
+            _movement.StopMovement();
 
             SetFacingRight();
 
-            if (!_currentAttackData) return;
+            if (!_currentAttackData || _attackCompo.IsImmovableTargetCheck()) return;
             ApplyAttackMovement(_currentAttackData.startAttackForce);
-        }
-
-        private void ApplyAttackMovement(Vector3 force)
-        {
-            float moveDirection = _renderer.IsFacingRight ? 1f : -1f;
-
-            var movementVelocity = force;
-            movementVelocity.x *= moveDirection;
-            movementVelocity.z *= moveDirection;
-
-            _movement.AddForce(movementVelocity);
         }
 
         private void SetFacingRight()
@@ -72,7 +62,6 @@ namespace Code.Players.States
         {
             if (_movement.IsGrounded)
             {
-                // _player.ChangeState("DASH");
                 _preInputModule.AddToBuffer("DASH", 0, false);
             }
         }
@@ -82,6 +71,8 @@ namespace Code.Players.States
         private void HandleAttackSuccess()
         {
             _movement.StopMovement();
+            
+            if (!_currentAttackData || _attackCompo.IsImmovableTargetCheck()) return;
             ApplyAttackMovement(_currentAttackData.successAttackForce);
         }
 
@@ -90,19 +81,21 @@ namespace Code.Players.States
             base.Update();
 
             if (_isAttackEndTrigger)
+            {
                 AttackEnd();
+            }
+            
             if (_isTriggerCall)
                 AnimationEnd();
         }
 
-        private void AttackEnd()
+        private bool AttackEnd()
         {
             _isAttackEndTrigger = false;
 
             CheckJumpPressed();
-
-            _movement.SetUseGravity(true);
-            CheckCanNextAttack();
+            
+            return CheckCanNextAttack();
         }
 
         private void AnimationEnd()
@@ -112,7 +105,7 @@ namespace Code.Players.States
 
             if (CheckCanNextAttack()) return;
 
-            _attackCompo.ClearComboCount();
+            _attackCompo.ClearComboNumber();
             _player.ChangeState("IDLE");
         }
 
@@ -129,24 +122,32 @@ namespace Code.Players.States
         {
             if (!_attackCompo.IsLastAttackSuccess && !_movement.IsGrounded)
             {
-                _attackCompo.SetCanAttack(false);
                 _preInputModule.ClearActionBuffer();
                 return false;
             }
 
-            //콤보가 가능하다면 선입력 검사하고 리턴
+            //다음 상태가 공격인데 콤보가 이어질 수 없다면 선입력 버퍼 초기화 
             if (!_attackCompo.CurrentActionData.canContinueAttack
-                && _preInputModule.NextChangeStateName.Equals("ATTACK", StringComparison.Ordinal))
+                && _preInputModule.IsSameAsNextBuffer("ATTACK"))
             {
                 _preInputModule.ClearActionBuffer();
                 return false;
             }
-            
-            if (NextState())
+
+            var stateChangeable = _skillManagement.CurrentUseActiveSkill?.SkillData as IStateChangeable;
+
+            bool isNextAttack = _preInputModule.IsSameAsNextBuffer("ATTACK");
+            bool isNextSkill = stateChangeable != null &&
+                               _preInputModule.IsSameAsNextBuffer(stateChangeable.StateData.stateName);
+
+            if (_preInputModule.HasActionBuffer() && !isNextAttack && !isNextSkill)
             {
-                if (!_preInputModule.LastChangeStateName.Equals("ATTACK", StringComparison.Ordinal)) _attackCompo.ClearComboCount();
-                return true;
+                _attackCompo.ClearComboNumber();
             }
+
+            //다음 상태가 있다면 변경.
+            if (NextState())
+                return true;
 
             _preInputModule.ClearActionBuffer();
             return false;
@@ -154,10 +155,10 @@ namespace Code.Players.States
 
         public override void Exit()
         {
-            _movement.StopMovement();
-            _movement.SetUseGravity(true);
+            StopMovementOnHit(_attackCompo.CurrentComboType);
             _movement.SetCanManualMove(true);
 
+            _attackCompo.RefreshComboTimer();
             _attackCompo.UnSubscribeAttackTrigger();
 
             _player.PlayerInput.OnDashPressed -= HandleDashPressed;

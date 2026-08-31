@@ -61,7 +61,7 @@ namespace Code.Entities.StatSystem
             StatSO target = GetStat(stat);
             if (target == null)
             {
-                Debug.Log("타겟이 스탯이 없음");
+                // Debug.Log("타겟이 스탯이 없음");
                 return defaultValue;
             }
             target.OnValueChanged += handler;

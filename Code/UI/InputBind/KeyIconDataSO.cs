@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using EventSystem;
 using UnityEngine;
 using DeviceType = Code.Setting.DeviceType;
@@ -21,15 +20,16 @@ namespace Code.UI.InputBind
         public Dictionary<string, Sprite> KeyboardIcons;
         public Dictionary<string, Sprite> XboxIcons;
         public Dictionary<string, Sprite> PSIcons;
+        
+        public Action OnDeviceChange;
 
         public void Initialize()
         {
+            EnsureIconDictionaries();
+
             if (_isInitialized)
                 return;
 
-            KeyboardIcons = keyboardIcons.ToDictionary(k => k.keyName.ToLower(), v => v.sprite);
-            XboxIcons = xboxIcons.ToDictionary(k => k.keyName.ToLower(), v => v.sprite);
-            PSIcons = psIcons.ToDictionary(k => k.keyName.ToLower(), v => v.sprite);
             settingChannel?.AddListener<DeviceChangeEvent>(HandleDeviceChange);
             _isInitialized = true;
         }
@@ -46,6 +46,8 @@ namespace Code.UI.InputBind
         private void HandleDeviceChange(DeviceChangeEvent obj)
         {
             _deviceType = obj.DeviceType;
+            Debug.Log($"Setting device to {_deviceType}");
+            OnDeviceChange?.Invoke();
         }
 
         public Sprite GetIcon(string k)
@@ -55,23 +57,49 @@ namespace Code.UI.InputBind
 
         public Sprite GetIcon(string k, DeviceType deviceType)
         {
-            if (!_isInitialized || KeyboardIcons == null || XboxIcons == null || PSIcons == null)
-            {
-                Initialize();
-            }
-
             if (string.IsNullOrWhiteSpace(k))
                 return null;
 
+            EnsureIconDictionaries();
+
+            if (deviceType == DeviceType.None)
+                deviceType = _deviceType;
+
             k = k.ToLower();
-            var result = deviceType switch
+            var icons = deviceType switch
             {
-                DeviceType.Keyboard => KeyboardIcons.GetValueOrDefault(k),
-                DeviceType.Xbox => XboxIcons.GetValueOrDefault(k),
-                DeviceType.PS => PSIcons.GetValueOrDefault(k),
-                _ => throw new ArgumentOutOfRangeException()
+                DeviceType.Keyboard => KeyboardIcons,
+                DeviceType.Xbox => XboxIcons,
+                DeviceType.PS => PSIcons,
+                _ => null
             };
-            return result;
+
+            return icons?.GetValueOrDefault(k);
+        }
+
+        private void EnsureIconDictionaries()
+        {
+            KeyboardIcons ??= CreateIconDictionary(keyboardIcons);
+            XboxIcons ??= CreateIconDictionary(xboxIcons);
+            PSIcons ??= CreateIconDictionary(psIcons);
+        }
+
+        private static Dictionary<string, Sprite> CreateIconDictionary(List<IconData> iconData)
+        {
+            var icons = new Dictionary<string, Sprite>();
+
+            if (iconData == null)
+                return icons;
+
+            foreach (var data in iconData)
+            {
+                if (data == null || string.IsNullOrWhiteSpace(data.keyName))
+                    continue;
+
+                icons[data.keyName.ToLower()] = data.sprite;
+            }
+
+            return icons;
         }
     }
 

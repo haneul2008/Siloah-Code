@@ -29,7 +29,6 @@ namespace Code.UI.InGame.Interactions
 
         private void HandleInteractionShow(InteractionShowEvent obj)
         {
-            Debug.Log("im a bvraibefsdf");
             if (!_interactionBoxes.TryGetValue(obj.Target, out InteractionBox box))
             {
                 box = _poolManager.Pop<InteractionBox>(interactionItem);

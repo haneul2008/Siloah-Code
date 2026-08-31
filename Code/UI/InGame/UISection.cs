@@ -10,37 +10,44 @@ namespace Code.UI.InGame
     public abstract class UISection : MonoBehaviour
     {
         [SerializeField] private UIViewElement uiViewElement;
+        [SerializeField] private bool changeInteractable = false;
         public abstract Selectable FirstSelectable { get; }
         protected List<Selectable> Selectables = new List<Selectable>();
-
-        private const string FocusKey = "focus";
-
         private void Awake()
         {
             Selectables = GetComponentsInChildren<Selectable>().ToList();
-            Initialize();
+            InitializeSection();
         }
-        
-        protected virtual void Initialize(){}
+
+        protected virtual void InitializeSection()
+        {
+        }
 
         protected void AddSelectable(Selectable selectable) => Selectables.Add(selectable);
         protected void RemoveSelectable(Selectable selectable) => Selectables.Remove(selectable);
-        public virtual void InitializeView(){}
+
+        public virtual void InitializeView()
+        {
+        }
 
         public virtual async UniTask SetFocus(bool value)
         {
-            foreach (var selectable in Selectables)
+            if (changeInteractable)
             {
-                selectable.interactable = value;
+                foreach (var selectable in Selectables)
+                {
+                    selectable.interactable = value;
+                }
             }
+
             if (value)
             {
                 FirstSelectable?.Select();
-                await uiViewElement.AddState(FocusKey);
+                await uiViewElement.AddState(UIStringKeys.FocusKey);
             }
             else
             {
-                await uiViewElement.RemoveState(FocusKey);
+                await uiViewElement.RemoveState(UIStringKeys.FocusKey);
             }
         }
     }

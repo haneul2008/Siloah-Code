@@ -1,41 +1,51 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
+using Code.Battlefield;
 using Code.Combat;
+using Code.Core;
+using Code.Enemies.Core.NormalEnemies;
+using Code.Enemies.Core.Spawner;
 using GondrLib.Dependencies;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Random = UnityEngine.Random;
 
 namespace Code.Enemies.Core
 {
     [Provide]
-    public class EnemyManager : MonoBehaviour, IDependencyProvider
+    public class EnemyManager : MonoSingleton<EnemyManager>, IDependencyProvider
     {
-        [SerializeField] private float randomOffset = 0.8f;
+        [SerializeField] private List<EnemySpawnerSO> spawnerList;
+        
         [SerializeField] private PoolItemSO enemyPoolItem;
-        [SerializeField] private PoolManagerSO poolManager; 
+        [SerializeField] private PoolManagerSO poolManager;
         
         [Inject] private BattleManager _battleManager;
-
-        private List<Enemy> enemyList = new List<Enemy>();
-
-        public Enemy SpawnEnemy(EnemySpawnData spawnData)
+        [Inject] private BattlefieldManager _battleFieldManager;
+        
+        private Dictionary<EnemySpawnType, EnemySpawnerSO> _spawnerDict;
+        protected override void Awake()
         {
-            var enemy = poolManager.Pop(enemyPoolItem) as Enemy;
+            base.Awake();
+            _spawnerDict = spawnerList.ToDictionary(so => so.spawnType, so => so);
+        }
+
+        public NormalEnemy SpawnEnemy(EnemySpawnData spawnData, SpawnDirection dir = SpawnDirection.None)
+        {
+            var enemy = poolManager.Pop(enemyPoolItem) as NormalEnemy;
             
-            Vector3 offset = new Vector3(
-                Random.Range(-randomOffset, randomOffset), 0,
-                Random.Range(-randomOffset, randomOffset));
-            enemy.transform.position = spawnData.spawnPos + offset;
             enemy.gameObject.name = spawnData.enemyData.objName;
-            
+            EnemySpawnerSO spawner = _spawnerDict[spawnData.spawnType].Clone() as EnemySpawnerSO;
+            spawner.SetSpawner(enemy, dir, spawnData.spawnPos);
+            enemy.SetSpawner(spawner);
             enemy.SetUpData(spawnData.enemyData);
             enemy.SetBattleManager(_battleManager);
-
+            
+            if (spawnData.spawnType == EnemySpawnType.Create)
+                _battleFieldManager.AddBattleEnemy(enemy);
+            
             return enemy;
         }
-        
         
 #if UNITY_EDITOR
         [Header("Test")]
@@ -45,7 +55,11 @@ namespace Code.Enemies.Core
         public void TestSpawnEnemy()
         {
             for (int i = 0; i < testSpawnCount; i++)
-                SpawnEnemy(testData);
+            {
+                var enemy = SpawnEnemy(testData);
+                enemy.SetIsInBattle(true);
+
+            }
         }
 
         private void OnDrawGizmosSelected()

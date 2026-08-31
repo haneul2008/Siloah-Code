@@ -23,7 +23,7 @@ namespace Code.Detectors
             _handlers.Clear();
         }
 
-        public bool CastHandler(StatusType type, float duration)
+        public bool CastHandler(StatusPayLoad payLoad)
         {
             var contexts = Detect(detectorData);
             var detectContexts = contexts as DetectContext[] ?? contexts.ToArray();
@@ -31,19 +31,19 @@ namespace Code.Detectors
             foreach (var context in detectContexts)  
             {
                 Transform target = context.Collider.transform;
-                StatusApply(target, type, duration);
+                StatusApply(target, payLoad);
             }
 
             return detectContexts.Any();
         }
 
-        public bool StatusApply(Transform target, StatusType type, float duration)
+        public bool StatusApply(Transform target, StatusPayLoad payLoad)
         {
             if (target.TryGetComponent(out IStatusHandler statusHandler))
             {
                 if (_handlers.Contains(statusHandler)) return false;
                 
-                statusHandler.ApplyStatus(type, duration);
+                statusHandler.ApplyStatus(payLoad);
                 _handlers.Add(statusHandler);
                 
                 return true;

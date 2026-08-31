@@ -23,8 +23,6 @@ namespace Code.UI.InGame.Setting.KeySetting
         private BindItem _lastBindItem;
 
         public bool IsShowing { get; private set; }
-        private const string ShowKey = "show";
-        
         public Action OnBindingComplete;
 
         private void Awake()
@@ -37,7 +35,6 @@ namespace Code.UI.InGame.Setting.KeySetting
                 bindItem.OnBindItemClick += HandleBindingStart;
             }
 
-            input.OnCancelPressed += HandleBindingComplete;
         }
 
         private void OnDestroy()
@@ -47,7 +44,6 @@ namespace Code.UI.InGame.Setting.KeySetting
                 bindItem.OnBinding -= HandleBinding;
                 bindItem.OnBindItemClick -= HandleBindingStart;
             }
-            input.OnCancelPressed -= HandleBindingComplete;
         }
 
         private void HandleBindingStart(BindItem obj) => _lastBindItem = obj;
@@ -60,7 +56,7 @@ namespace Code.UI.InGame.Setting.KeySetting
                 bindItem.PointerHandler.interactable = !obj;
             }
 
-            if (!obj)
+            if (!obj && _lastBindItem != null)
                 _lastBindItem.PointerHandler.Select();
             else
                 empty.Select();
@@ -75,10 +71,12 @@ namespace Code.UI.InGame.Setting.KeySetting
 
         public async void Show()
         {
+            Debug.Log("Show");
             IsShowing = true;
             if (canvasGroup)
                 canvasGroup.interactable = true;
-            await element.AddState(ShowKey);
+            await element.AddState(UIStringKeys.ShowKey);
+            input.OnCancelPressed += HandleBindingComplete;
             _bindItems[0].PointerHandler.Select();
         }
 
@@ -86,8 +84,10 @@ namespace Code.UI.InGame.Setting.KeySetting
         {
             if (canvasGroup)
                 canvasGroup.interactable = false;
-            await element.RemoveState(ShowKey);
+            input.OnCancelPressed -= HandleBindingComplete;
+            await element.RemoveState(UIStringKeys.ShowKey);
             IsShowing = false;
+            Debug.Log("Hide");
         }
     }
 }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Code.Utility;
 using UnityEngine;
 
 namespace Code.Skills.Core
@@ -7,5 +8,13 @@ namespace Code.Skills.Core
     public class SkillDataListSO : ScriptableObject
     {
         public List<SkillDataSO> values = new List<SkillDataSO>();
+
+#if UNITY_EDITOR
+        [ContextMenu("Find all skill data")]
+        private void FindAllSkillData()
+        {
+            values = EditorAssetsFinder.GetAllAssetsOfType<SkillDataSO>();
+        }
+#endif
     }
 }

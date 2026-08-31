@@ -1,4 +1,6 @@
 using Code.Timelines;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
 
 namespace EventSystem
 {
@@ -6,19 +8,26 @@ namespace EventSystem
     {
         public static readonly PlayTimelineEvent PlayTimelineEvent = new PlayTimelineEvent();
         public static readonly StopTimelineEvent StopTimelineEvent = new StopTimelineEvent();
+        public static readonly EndTimelineEvent EndTimelineEvent = new EndTimelineEvent();
     }
 
     public class PlayTimelineEvent : GameEvent
     {
-        public TimelineType timelineType;
+        public TimelineAsset timelineAsset;
+        public DirectorWrapMode wrapMode;
         
-        public PlayTimelineEvent Initializer(TimelineType timelineType)
+        public PlayTimelineEvent Initializer(TimelineAsset timelineAsset,
+            DirectorWrapMode wrapMode = DirectorWrapMode.None)
         {
-            this.timelineType = timelineType;
+            this.timelineAsset = timelineAsset;
+            this.wrapMode = wrapMode;
             return this;
         }
     }
     
     public class StopTimelineEvent : GameEvent
+    { }
+    
+    public class EndTimelineEvent : GameEvent
     { }
 }

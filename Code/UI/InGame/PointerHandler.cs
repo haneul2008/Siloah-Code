@@ -10,15 +10,18 @@ namespace Code.UI.InGame
     [RequireComponent(typeof(UIViewElement))]
     public class PointerHandler : Selectable, ISubmitHandler
     {
-        [field: SerializeField] public bool CanBePressed { get; set; } = true;
+        [field: SerializeField] public bool CanBePressed { get; private set; } = true;
         private UIViewElement _viewElement;
         private bool _isFocused;
         private bool _isPressed;
         private bool _isInactive;
 
+        public bool IsFocused => _isFocused;
+
         public Action Pressed;
         public Action Focused;
         public Action Defocused;
+        public Action<bool> Activated;
 
         protected override void Awake()
         {
@@ -36,7 +39,7 @@ namespace Code.UI.InGame
                     SetPressed(false).Forget();
                     break;
                 case SelectionState.Highlighted:
-                        Select();
+                    Select();
                     break;
                 case SelectionState.Pressed:
                     if (CanBePressed)
@@ -67,13 +70,13 @@ namespace Code.UI.InGame
 
             if (focus)
             {
-                _viewElement.AddState("focus", 5).Forget();
+                _viewElement.AddState(UIStringKeys.FocusKey, 5).Forget();
                 if (withEvent)
                     Focused?.Invoke();
             }
             else
             {
-                _viewElement.RemoveState("focus").Forget();
+                _viewElement.RemoveState(UIStringKeys.FocusKey).Forget();
                 if (withEvent)
                     Defocused?.Invoke();
             }
@@ -86,13 +89,14 @@ namespace Code.UI.InGame
             if (_isInactive == shouldBeInactive) return;
             _isInactive = shouldBeInactive;
 
+            Activated?.Invoke(isInteractable);
             if (isInteractable)
             {
-                _viewElement.RemoveState("inactive").Forget();
+                _viewElement.RemoveState(UIStringKeys.InactiveKey).Forget();
             }
             else
             {
-                _viewElement.AddState("inactive", 2).Forget();
+                _viewElement.AddState(UIStringKeys.InactiveKey, 2).Forget();
             }
         }
 
@@ -106,19 +110,28 @@ namespace Code.UI.InGame
             {
                 if (withEvent)
                     Pressed?.Invoke();
-                await _viewElement.AddState("press", 7);
+                await _viewElement.AddState(UIStringKeys.PressKey, 7);
             }
             else
             {
-                await _viewElement.RemoveState("press");
+                await _viewElement.RemoveState(UIStringKeys.PressKey);
             }
         }
 
         public async void OnSubmit(BaseEventData eventData)
         {
-            if(!CanBePressed)  return;
+            if (!CanBePressed) return;
             await SetPressed(true);
             await SetPressed(false);
+        }
+
+        public void SetCanBePressed(bool canBePressed)
+        {
+            CanBePressed = canBePressed;
+            if (canBePressed)
+                _viewElement.RemoveState(UIStringKeys.DisablePressKey).Forget();
+            else
+                _viewElement.AddState(UIStringKeys.DisablePressKey).Forget();
         }
     }
 }

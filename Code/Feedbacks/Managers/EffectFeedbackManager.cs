@@ -27,7 +27,10 @@ namespace Code.Feedbacks.Managers
             
             if(evt.scale != Vector3.zero)
                 effect.transform.localScale = evt.scale;
-            effect.PlayVFX(evt.position, evt.rotation);
+            
+            if(evt.isFollowMoveParent && evt.parent != null) 
+                effect.SetParent(evt.parent);
+            effect.PlayVFX(evt.position, evt.rotation, useUnscaledTime: evt.useUnscaledTime);
         }
     }
 }

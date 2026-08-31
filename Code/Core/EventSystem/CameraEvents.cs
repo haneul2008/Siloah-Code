@@ -10,10 +10,12 @@ namespace EventSystem
     public class FollowCamChangeEvent : GameEvent
     {
         public CinemachineCamOwner cam;
+        public bool isForceTransition;
 
-        public FollowCamChangeEvent Initializer(CinemachineCamOwner cam)
+        public FollowCamChangeEvent Initializer(CinemachineCamOwner cam, bool isForceTransition = false)
         {
             this.cam = cam;
+            this.isForceTransition = isForceTransition;
             return this;
         }
     }

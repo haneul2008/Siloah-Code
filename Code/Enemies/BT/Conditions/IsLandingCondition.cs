@@ -11,7 +11,7 @@ public partial class IsLandingCondition : Condition
 
     public override bool IsTrue()
     {
-        bool isLanding = Movement.Value.VerticalVelocity <= 0 && Movement.Value.IsGrounded;
+        bool isLanding = Movement.Value.IsGrounded;
         return isLanding;
     }
 }

@@ -6,13 +6,13 @@ using UnityEngine;
 
 namespace Code.Players.Modules
 {
-    public struct BufferInputData
+    public struct StateBufferInputData
     {
         public string StateName { get; private set; }
         public float InputTime { get; private set; }
         public int Priority { get; private set; }
 
-        public BufferInputData(string stateName, float inputTime, int priority)
+        public StateBufferInputData(string stateName, float inputTime, int priority)
         {
             StateName = stateName;
             InputTime = inputTime;
@@ -30,11 +30,11 @@ namespace Code.Players.Modules
         public string NextChangeStateName => _inputBuffer.FirstOrDefault().StateName ?? string.Empty; 
 
         private Player _player;
-        private List<BufferInputData> _inputBuffer;
+        private List<StateBufferInputData> _inputBuffer;
 
         public void Initialize(ModuleOwner owner)
         {
-            _inputBuffer = new List<BufferInputData>();
+            _inputBuffer = new List<StateBufferInputData>();
             _player = owner as Player;
 
             Debug.Assert(_player != null, $"{owner.name} is not a player");
@@ -84,7 +84,7 @@ namespace Code.Players.Modules
             if (sameStateCount >= maxSameStateCount) return;
             if (isTooFast) return;
 
-            var newData = new BufferInputData(stateName, currentTime, priority);
+            var newData = new StateBufferInputData(stateName, currentTime, priority);
 
             int insertIndex = _inputBuffer.Count;
             for (int i = 0; i < _inputBuffer.Count; i++)
@@ -99,6 +99,17 @@ namespace Code.Players.Modules
             _inputBuffer.Insert(insertIndex, newData);
         }
 
+        public bool IsSameAsNextBuffer(string checkStateName) 
+            => NextChangeStateName.Equals(checkStateName, StringComparison.Ordinal);
+        
+        public bool IsSameAsLastBuffer(string checkStateName) 
+            => LastChangeStateName.Equals(checkStateName, StringComparison.Ordinal);
+
+        public bool HasActionBuffer()
+        {
+            return _inputBuffer.Count > 0;
+        }
+        
         public void ClearActionBuffer()
         {
             _inputBuffer.Clear();

@@ -1,3 +1,5 @@
+using Code.SaveSystem;
+
 namespace Code.Setting
 {
     public enum ResolutionType

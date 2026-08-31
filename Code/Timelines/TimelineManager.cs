@@ -15,16 +15,16 @@ namespace Code.Timelines
         [SerializeField] private GameEventChannelSO timelineChannel;
         [SerializeField] private PlayableDirector director;
         [Space]
-        [SerializeField] private TimelineInfoSO[] timelineInfoData;
+        [SerializeField] private TimelineAsset[] timelineInfoData;
         
-        private Dictionary<TimelineType, TimelineAsset> _timelineInfoDict;
+        private HashSet<TimelineAsset> _timelineAssetHash;
 
         private void Awake()
         {
-            _timelineInfoDict = new Dictionary<TimelineType, TimelineAsset>();
+            _timelineAssetHash = new HashSet<TimelineAsset>();
             
             foreach (var timelineInfo in timelineInfoData)
-                _timelineInfoDict.Add(timelineInfo.timelineType, timelineInfo.timelineAssets);
+                _timelineAssetHash.Add(timelineInfo);
             
             timelineChannel.AddListener<PlayTimelineEvent>(HandlePlayTimeline);
             timelineChannel.AddListener<StopTimelineEvent>(HandleStopTimeline);
@@ -38,13 +38,14 @@ namespace Code.Timelines
 
         private void HandlePlayTimeline(PlayTimelineEvent evt)
         {
-            if (_timelineInfoDict.TryGetValue(evt.timelineType, out var playableAsset) == false)
+            if (_timelineAssetHash.Contains(evt.timelineAsset) == false)
             {
-                Debug.LogError($"Invalid timeline action type");
+                Debug.LogError($"Invalid timeline action type: {evt.timelineAsset?.name}");
                 return;
             }
-            
-            director.playableAsset = playableAsset;
+
+            director.extrapolationMode = evt.wrapMode;
+            director.playableAsset = evt.timelineAsset;
             director.Play();
             
             //Timeline 실행 중일 땐 키 안 먹히도록 설정
@@ -60,11 +61,13 @@ namespace Code.Timelines
             playerInput.SetEnabled(true);
             uiInput.SetEnabled(true);
         }
-
+        
         public void OnEndTimeline()
         {
             playerInput.SetEnabled(true);
             uiInput.SetEnabled(true);
+            
+            timelineChannel.RaiseEvent(TimelineEvents.EndTimelineEvent);
         }
     }
 }

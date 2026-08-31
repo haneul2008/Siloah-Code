@@ -1,16 +1,11 @@
-using Code.Core;
+using Code.Skills.Core;
 using UnityEngine;
 
 namespace Code.Skills.Passives.Base
 {
-    public abstract class PassiveDataSO : ScriptableObject, IDisplayable
+    [CreateAssetMenu(fileName = "Passive data", menuName = "SO/Skill/PassiveData", order = 0)]
+    public class PassiveDataSO : SkillDataSO
     {
-        public Sprite Icon { get; private set; }
-        public string DisplayName { get; private set; }
-        public string Description { get; private set; }
         
-        public string passiveName;
-
-        public abstract IPassiveLogic GetLogic();
     }
 }

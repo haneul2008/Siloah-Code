@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Code.Combat;
+using Code.Combat.Attacks;
 using Code.Enemies.Core.Attack.Attacker;
 using Code.Enemies.Core.Attack.AttackerData;
+using Code.Enemies.Core.EnemyModules;
 using Code.Entities.Modules;
 using Code.Entities.StatSystem;
 using Code.Modules;
@@ -21,6 +23,8 @@ namespace Code.Enemies.Core.Attack
         private EntityAnimatorTrigger _trigger;
         private AbstractAttacker _attacker;
         private DamageModule _damageModule;
+        private EnemyMovement _movement;
+        private EnemyRenderer _renderer;
         private Enemy _enemy;
 
         private int _attackIndex;
@@ -30,6 +34,8 @@ namespace Code.Enemies.Core.Attack
             _enemy = owner as Enemy;
             _trigger = owner.GetModule<EntityAnimatorTrigger>();
             _damageModule = owner.GetModule<DamageModule>();
+            _movement = owner.GetModule<EnemyMovement>();
+            _renderer = owner.GetModule<EnemyRenderer>();
             _attackerDict = new Dictionary<AttackerType, AbstractAttacker>();
 
             foreach (AbstractAttacker attacker in GetComponentsInChildren<AbstractAttacker>())
@@ -42,6 +48,7 @@ namespace Code.Enemies.Core.Attack
         public void SetEnemyData(EnemyDataSO enemyData)
         {
             _attackerDataList = enemyData.attackerDataList;
+            _attackIndex = 0;
         }
         
         public void AfterInitialize()
@@ -56,7 +63,18 @@ namespace Code.Enemies.Core.Attack
 
         public void StartAttack()
         {
+            if (_attackerDataList == null || _attackIndex < 0 || _attackIndex >= _attackerDataList.Count)
+            {
+                Debug.LogWarning($"Invalid attack index: {_attackIndex}, Count: {_attackerDataList?.Count ?? 0}", this);
+                return;
+            }
+
             AbstactAttackerDataSO attackerData = _attackerDataList[_attackIndex];
+            if (attackerData == null)
+            {
+                Debug.LogError($"Attack data at index {_attackIndex} is missing for {_enemy?.name}.", this);
+                return;
+            }
             
             // 어태커를 찾아오기
             if (_attackerDict.TryGetValue(attackerData.AttackerType, out AbstractAttacker attacker) == false)
@@ -71,6 +89,10 @@ namespace Code.Enemies.Core.Attack
             
             // 실질적 공격
             attacker.StartAttack();
+            if (attackerData.startAttackForce != Vector3.zero)
+            {
+                ApplyAttackMovement(attackerData.startAttackForce);
+            }
             _attacker = attacker;
         }
 
@@ -87,6 +109,18 @@ namespace Code.Enemies.Core.Attack
         public void SelectAttackData(int idx)
         {
             _attackIndex = idx;
+        }
+        
+        private void ApplyAttackMovement(Vector3 force)
+        {
+            Debug.Log("적 공격, 이동");
+            
+            float moveDirection = _renderer.IsFacingRight ? 1f : -1f;
+
+            var movementVelocity = force;
+            movementVelocity.x *= moveDirection;
+
+            _movement.AddForce(movementVelocity);
         }
     }
 }

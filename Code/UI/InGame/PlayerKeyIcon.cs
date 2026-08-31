@@ -1,4 +1,5 @@
 using Code.UI.InputBind;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Code.UI.InGame
@@ -10,34 +11,43 @@ namespace Code.UI.InGame
         [SerializeField] private UIInputBindSO keyBind;
         [SerializeField] private bool isPlayer = true;
 
-        private string _key;
+        private string _realKey;
 
         private void OnEnable()
         {
-            if (isPlayer)
-                _key = keyBind.GetPlayerKey(key, idx);
-            else
-                _key = keyBind.GetUIKey(key, idx);
-            SetIcon(_key);
+            SetKeyIcon();
         }
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             keyBind.OnKeyChanged += HandleKeyChange;
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             keyBind.OnKeyChanged -= HandleKeyChange;
         }
 
         private void HandleKeyChange()
         {
+            SetKeyIcon();
+        }
+
+        public void SetKey(string k)
+        {
+            key = k;
+            SetKeyIcon();
+        }
+
+        private void SetKeyIcon()
+        {
             if (isPlayer)
-                _key = keyBind.GetPlayerKey(key, idx);
+                _realKey = keyBind.GetPlayerKey(key, idx);
             else
-                _key = keyBind.GetUIKey(key, idx);
-            SetIcon(_key);
+                _realKey = keyBind.GetUIKey(key, idx);
+            SetIcon(_realKey);
         }
     }
 }

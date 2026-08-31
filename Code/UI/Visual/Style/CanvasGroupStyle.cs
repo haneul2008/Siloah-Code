@@ -11,18 +11,59 @@ namespace Code.UI.Visual.Style
 
         protected override async UniTask ApplyStyle(CanvasGroupStyleData currentState)
         {
-            if (target == null) return;
+            var canvasGroup = target;
+            if (canvasGroup == null) return;
+            var applyToken = ApplyCancellationToken;
+            var disableToken = DisableCancellationToken;
 
             _alphaTweener?.Kill();
+            _alphaTweener = null;
             if (_isInitialized && currentState.Duration > 0f)
             {
-                _alphaTweener = DOVirtual.Float(target.alpha, currentState.Alpha, currentState.Duration, value => target.alpha = value)
-                    .SetEase(currentState.Ease)
-                    .SetUpdate(true);
-                await _alphaTweener.AsyncWaitForCompletion().AsUniTask();
+                try
+                {
+                    _alphaTweener = DOVirtual.Float(canvasGroup.alpha, currentState.Alpha, currentState.Duration, value =>
+                        {
+                            if (canvasGroup != null)
+                            {
+                                canvasGroup.alpha = value;
+                            }
+                        })
+                        .SetEase(currentState.Ease)
+                        .SetUpdate(true)
+                        .SetLink(canvasGroup.gameObject, LinkBehaviour.KillOnDisable);
+                    await _alphaTweener.AsyncWaitForCompletion().AsUniTask().AttachExternalCancellation(applyToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    _alphaTweener?.Kill();
+                    if (!applyToken.IsCancellationRequested && canvasGroup != null)
+                    {
+                        canvasGroup.alpha = currentState.Alpha;
+                    }
+
+                    return;
+                }
             }
 
-            target.alpha = currentState.Alpha;
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = currentState.Alpha;
+            }
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            _alphaTweener?.Kill();
+            _alphaTweener = null;
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            _alphaTweener?.Kill();
+            _alphaTweener = null;
         }
     }
 

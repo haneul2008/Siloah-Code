@@ -5,6 +5,7 @@ using Code.Combat.Attacks;
 using Code.Contexts.Combats;
 using Code.Detectors;
 using Code.Detectors.Datas;
+using Code.Entities;
 using Code.Entities.Modules;
 using Code.Entities.StatSystem;
 using UnityEngine;
@@ -16,13 +17,13 @@ namespace Code.Players.AttackSystem
         [field: SerializeField] public AttackComboDataSO AttackComboData { get; private set; } //인덱스가 콤보 순서
         [SerializeField] private DamageCaster damageCaster;
 
-        private Player _owner;
+        private Entity _owner;
         private EntityRenderer _entityRenderer;
         private DamageModule _damageModule;
 
-        public void Initialize(Player player)
+        public void Initialize(Entity owner)
         {
-            _owner = player;
+            _owner = owner;
             _entityRenderer = _owner.GetModule<EntityRenderer>();
             _damageModule = _owner.GetModule<DamageModule>();
 
@@ -31,21 +32,47 @@ namespace Code.Players.AttackSystem
         }
 
         public bool ComboAttack(int comboIdx, StatSO damageStat, out AttackActionDataSO actionData,
-            out HashSet<IDamageable> hits)
+            out HashSet<IDamageable> hits, out Dictionary<IDamageable, Vector3> hitPoints, out bool isCritical)
         {
             if (comboIdx < 0 || comboIdx >= AttackComboData.MaxComboCount)
             {
                 Debug.LogWarning($"index: {comboIdx} is out of range");
                 actionData = null;
                 hits = null;
+                hitPoints = null;
+                isCritical = false;
                 return false;
             }
 
             actionData = AttackComboData[comboIdx];
             var damageContext = CreateDamageContext(damageStat, actionData.attackData);
 
+            if (damageContext == null)
+            {
+#if UNITY_EDITOR
+                Debug.LogWarning("Owner is not attacker or attackable");
+#endif
+                hits = null;
+                hitPoints = null;
+                isCritical = false;
+                return false;
+            }
+
+            isCritical = damageContext.IsCritical;
+            
+            bool isHit = damageCaster.CastDamage(actionData.casterData, damageContext, out hits);
+            hitPoints = new Dictionary<IDamageable, Vector3>();
+            foreach (IDamageable hit in hits)
+            {
+                if (damageCaster.TryGetHitPoint(hit, out Vector3 hitPoint))
+                    hitPoints[hit] = hitPoint;
+            }
+            return isHit;
+        }
+        
+        public void InitializeCastDamage()
+        {
             damageCaster.StartCasting();
-            return damageCaster.CastDamage(actionData.casterData, damageContext, out hits);
         }
 
         public AttackDataSO GetCurrentAttackComboData(int comboIdx)
@@ -63,13 +90,19 @@ namespace Code.Players.AttackSystem
         private DamageContext CreateDamageContext(StatSO damageStat, AttackDataSO attackData)
         {
             float lookAtXDir = _entityRenderer.IsFacingRight ? 1 : -1;
-            
-            var context = _damageModule.CalculateDamage(
-                damageStat, attackData,
-                _owner, _owner,
-                out bool isCritical, true, lookAtXDir
-            );
 
+            DamageContext context = null;
+            
+            if (_owner.TryGetComponent(out IAttackSource attackSource) 
+                && _owner.TryGetComponent(out IAttackable attackable))
+            {
+                context = _damageModule.GetDamageContext(
+                    damageStat, attackData,
+                    attackSource, attackable,
+                    out _, true, lookAtXDir
+                );
+            }
+            
             return context;
         }
 

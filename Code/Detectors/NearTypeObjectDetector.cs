@@ -22,7 +22,7 @@ namespace Code.Detectors
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-                    closestTarget = target;
+                    closestTarget = target; 
                 }
             }
 

@@ -5,14 +5,14 @@ using Unity.Behavior;
 using UnityEngine;
 
 [Serializable, Unity.Properties.GeneratePropertyBag]
-[Condition(name: "IsInAttackLine", story: "[Target] is in [Self] line [Distance]", category: "Conditions", id: "ee14ea0358e3abd4f92a6f51e0e29775")]
+[Condition(name: "IsInAttackLine", story: "[Target] is in [Self] line [Distance] [YZOffset]", category: "Conditions", id: "ee14ea0358e3abd4f92a6f51e0e29775")]
 public partial class IsInAttackLineCondition : Condition
 {
     [SerializeReference] public BlackboardVariable<Entity> Target;
     [SerializeReference] public BlackboardVariable<Enemy> Self;
     [SerializeReference] public BlackboardVariable<float> Distance;
+    [SerializeReference] public BlackboardVariable<float> YZOffset;
 
-    private const float YZOffset = 0.25f;
     private const float XOffset = 0.1f;
 
     public override bool IsTrue()

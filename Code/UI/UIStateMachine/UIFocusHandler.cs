@@ -58,6 +58,7 @@ namespace Code.UI.UIStateMachine
 
         private void HandleInputEnabled(SetUIInputEnableEvent obj)
         {
+            if (inputModule == null) return;
             inputModule.enabled = obj.Enabled;
         }
 
@@ -78,6 +79,9 @@ namespace Code.UI.UIStateMachine
                 var currentSelectedGameObject = eventSystem.currentSelectedGameObject;
                 var lastFocusedObject = LastFocusedObject;
 
+                if (currentSelectedGameObject != null && !currentSelectedGameObject.activeInHierarchy)
+                    currentSelectedGameObject = null;
+
                 if (currentSelectedGameObject != null)
                 {
                     if (!lastFocusedObject || currentSelectedGameObject != lastFocusedObject.gameObject)
@@ -85,7 +89,11 @@ namespace Code.UI.UIStateMachine
                 }
 
                 if (currentSelectedGameObject == null || !LastFocusedObject)
-                    LastFocusedObject = _selectableState.DefaultFocusable;
+                {
+                    var defaultFocusable = _selectableState.DefaultFocusable;
+                    if (defaultFocusable != null && defaultFocusable.gameObject.activeInHierarchy)
+                        LastFocusedObject = defaultFocusable;
+                }
 
                 if (LastFocusedObject)
                     LastFocusedObject.Select();
@@ -103,9 +111,24 @@ namespace Code.UI.UIStateMachine
                 _isFocusNeeded = true;
                 _selectableState = focusableState;
 
-                LastFocusedObject = focusableState.DefaultFocusable;
+                var defaultFocusable = focusableState.DefaultFocusable;
+                if (defaultFocusable != null && defaultFocusable.gameObject.activeInHierarchy)
+                {
+                    defaultFocusable.Select();
+                    LastFocusedObject = defaultFocusable;
+                }
+                else
+                {
+                    LastFocusedObject = null;
+                }
             }
-            else _isFocusNeeded = false;
+            else
+            {
+                if (eventSystem != null)
+                    eventSystem.SetSelectedGameObject(null);
+                LastFocusedObject = null;
+                _isFocusNeeded = false;
+            }
         }
     }
 }

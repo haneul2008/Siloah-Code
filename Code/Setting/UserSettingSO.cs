@@ -1,5 +1,5 @@
 using System.IO;
-using Cysharp.Threading.Tasks;
+using Code.SaveSystem;
 using EventSystem;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -7,28 +7,34 @@ using UnityEngine.Localization.Settings;
 namespace Code.Setting
 {
     [CreateAssetMenu(fileName = "PlayerSettingSO", menuName = "SO/Setting/PlayerSettingSO")]
-    public class UserSettingSO : ScriptableObject
+    public class UserSettingSO : SaveableBaseSO
     {
+        private const string DefaultUserDataFileName = "UserData";
+
         [SerializeField] private GameEventChannelSO settingChannel;
-        [SerializeField] private string folderName;
         public UserData userData;
         public VolumeData volumeData;
         public DisplayData displayData;
 
-        public string Path => System.IO.Path.Combine(Application.persistentDataPath, folderName);
-        public const string JsonKey = ".json";
-        public string GetPath(string fileName) => System.IO.Path.Combine(Path, $"{fileName}{JsonKey}");
-
         public void Initialize()
         {
-            LoadSaveFile();
+            LoadFile();
+            ApplyLanguageToLocalization(userData.language);
             settingChannel.RaiseEvent(SettingEvents.OnDeviceChangeEvent.Initializer(userData.deviceType));
             settingChannel.RaiseEvent(SettingEvents.OnLanguageChangeEvent.Initializer(userData.language));
         }
 
-        private void LoadSaveFile()
+        public override void LoadFile()
         {
-            userData.Load(GetPath(userData.FileName));
+            var userDataLoadPath = GetUserDataLoadPath();
+            var usedLegacyUserDataPath = IsLegacyUserDataPath(userDataLoadPath);
+
+            userData.Load(userDataLoadPath);
+            if (usedLegacyUserDataPath)
+            {
+                userData.Save(GetUserDataSavePath());
+            }
+
             volumeData.Load(GetPath(volumeData.FileName));
             displayData.Load(GetPath(displayData.FileName));
         }
@@ -38,18 +44,11 @@ namespace Code.Setting
         }
 
 
-        public async void SetLanguage(LanguageType language)
+        public void SetLanguage(LanguageType language)
         {
             userData.SetLanguage(language);
-            userData.Save(GetPath(userData.FileName));
-
-            await LocalizationSettings.InitializationOperation.Task;
-            
-            var locale = LocalizationSettings.AvailableLocales.GetLocale(language.ToString());
-            if(locale != null)
-                LocalizationSettings.SelectedLocale = locale;
-            else
-                Debug.LogWarning($"[PlayerSettingSo] Language {language} not supported");
+            userData.Save(GetUserDataSavePath());
+            ApplyLanguageToLocalization(language);
 
             settingChannel.RaiseEvent(SettingEvents.OnLanguageChangeEvent.Initializer(userData.language));
         }
@@ -73,18 +72,66 @@ namespace Code.Setting
             displayData.Save(GetPath(displayData.FileName));
         }
 
+        [ContextMenu("SaveFile")]
+        public override void SaveFile()
+        {
+            userData.Save(GetUserDataSavePath());
+            volumeData.Save(GetPath(volumeData.FileName));
+        }
+
+        private string GetUserDataSavePath()
+        {
+            var fileName = string.IsNullOrWhiteSpace(userData.FileName) ? DefaultUserDataFileName : userData.FileName;
+            return GetPath(fileName);
+        }
+
+        private string GetUserDataLoadPath()
+        {
+            var savePath = GetUserDataSavePath();
+            if (File.Exists(savePath))
+                return savePath;
+
+            var legacyPath = GetPath(userData.FileName);
+            if (IsLegacyUserDataPath(legacyPath) && File.Exists(legacyPath))
+                return legacyPath;
+
+            return savePath;
+        }
+
+        private bool IsLegacyUserDataPath(string path)
+        {
+            return string.IsNullOrWhiteSpace(userData.FileName) && path == GetPath();
+        }
+
+        private static void ApplyLanguageToLocalization(LanguageType language)
+        {
+            LocalizationSettings.InitializationOperation.WaitForCompletion();
+
+            var locale = LocalizationSettings.AvailableLocales.GetLocale(language.ToString());
+            if (locale == null)
+            {
+                Debug.LogWarning($"[PlayerSettingSo] Language {language} not supported");
+                if (LocalizationSettings.AvailableLocales != null)
+                {
+                    locale = LocalizationSettings.AvailableLocales.GetLocale(LanguageType.ko.ToString())
+                          ?? LocalizationSettings.AvailableLocales.GetLocale(LanguageType.en.ToString());
+                }
+            }
+
+            if (locale == null)
+            {
+                Debug.LogError("[PlayerSettingSo] No locale is available to assign as SelectedLocale");
+                return;
+            }
+
+            LocalizationSettings.SelectedLocale = locale;
+        }
+        
 #if UNITY_EDITOR
         [ContextMenu("UpdateDevice")]
         public void UpdateDevice()
         {
             settingChannel.RaiseEvent(SettingEvents.OnDeviceChangeEvent.Initializer(userData.deviceType));
-        }
-
-        [ContextMenu("SaveFile")]
-        public void SaveFile()
-        {
-            userData.Save(GetPath(userData.FileName));
-            volumeData.Save(GetPath(volumeData.FileName));
         }
 
         [ContextMenu("Reset Jsons")]

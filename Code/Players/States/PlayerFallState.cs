@@ -1,10 +1,11 @@
 using Code.Entities;
+using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
     public class PlayerFallState : PlayerAirState
     {
-        public PlayerFallState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerFallState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 
@@ -12,6 +13,8 @@ namespace Code.Players.States
         {
             base.Enter();
             _player.PlayerInput.OnDashPressed += HandleDashPressed;
+            
+            _movement.SetSpeedMultiplier(_movement.MoveSpeedMultiplier * 0.85f);
         }
 
         public override void Update()
@@ -23,7 +26,13 @@ namespace Code.Players.States
             if (NextState()) return;
             _player.ChangeState("LANDING");
         }
-        
+
+        protected override void HandleAttackPressed()
+        {
+            base.HandleAttackPressed();
+            NextState();
+        }
+
         private void HandleDashPressed()
         {
             _preInputModule.AddToBuffer("DASH", 2, false);
@@ -31,6 +40,7 @@ namespace Code.Players.States
         
         public override void Exit()
         {
+            _movement.SetSpeedMultiplier();
             _preInputModule.ClearActionBuffer();
             
             _player.PlayerInput.OnDashPressed -= HandleDashPressed;

@@ -4,35 +4,55 @@ namespace Code.Effects
 {
     public class PlayParticleVFX : MonoBehaviour, IPlayableVFX
     {
-        [field:SerializeField] public string VFXName { get; private set; }
-        [SerializeField] private bool isOnPosition;
-        [SerializeField] private bool lockRotation;
-        
-        private ParticleSystem _particle;
+        [field: SerializeField] public string VFXName { get; private set; }
+        [SerializeField] protected bool isOnPosition;
+        [SerializeField] protected bool lockRotation;
+        [SerializeField] private bool isStopAndClear = true;
 
-        protected void Awake()
+        protected ParticleSystem _particle;
+
+        protected virtual void Awake()
         {
             _particle = GetComponent<ParticleSystem>();
         }
 
-        public void PlayVFX(Vector3 position, Quaternion rotation)
+        public virtual void PlayVFX(Vector3 position, Quaternion rotation)
         {
-            if(isOnPosition == false)
+            if (isOnPosition == false)
                 transform.position = position;
-            if(lockRotation == false)
+            if (lockRotation == false)
                 transform.rotation = rotation;
 
-            _particle.Play(true);
+            _particle?.Play(true);
         }
 
-        public void StopVFX()
+        public void SetUseUnscaledTime(bool useUnscaledTime)
         {
-            _particle.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (_particle == null)
+                _particle = GetComponent<ParticleSystem>();
+
+            if (_particle == null)
+                return;
+
+            ParticleSystem.MainModule main = _particle.main;
+            main.useUnscaledTime = useUnscaledTime;
         }
-        
+
+        public virtual void StopVFX()
+        {
+            if (_particle == null)
+                print(_particle.name);
+
+            ParticleSystemStopBehavior stopBehavior = isStopAndClear
+                ? ParticleSystemStopBehavior.StopEmittingAndClear
+                : ParticleSystemStopBehavior.StopEmitting;
+            
+            _particle?.Stop(true, stopBehavior);
+        }
+
         public void SoftStopVFX()
         {
-            _particle.Stop(true);
+            _particle?.Stop(true);
         }
 
         private void OnValidate()

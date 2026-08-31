@@ -1,24 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using EventSystem;
 using UnityEngine;
 
 namespace Code.UI.UIStateMachine
 {
-    public enum UIStateType
-    {
-        None = -1,
-        Title,
-        Setting,
-        Pause,
-        Menu,
-        MainHud,
-        SoulEquip = 100,
-        StatUpgrade,
-        Map,
-        TempEnd
-    }
-
     public abstract class UIStateMachine<T, TEvt> : MonoBehaviour where T : IUIState where TEvt : UIChangeEvent
     {
         [SerializeField] protected UIStateType initialStateType = UIStateType.None;
@@ -28,10 +15,16 @@ namespace Code.UI.UIStateMachine
         protected T PreviousState;
         public T CurrentState { get; protected set; }
         protected UIStateType CurrentStateType;
-
-
+        
+        private bool _initialized = false;
         protected virtual void Start()
         {
+            Initialize();
+        }
+
+        private void Initialize()
+        {
+            if(_initialized) return;
             uiEventChannel.AddListener<TEvt>(HandleUIStateChangeEvent);
 
             var states = GetComponentsInChildren<T>(true);
@@ -50,28 +43,27 @@ namespace Code.UI.UIStateMachine
                 }
 
                 StateDictionary.Add(state.StateType, state);
+                state.OnExit().Forget();
+                state.GameObject.SetActive(false);
             }
+            
+            _initialized = true;
         }
 
-        protected void InitializeStates()
+        protected async UniTask InitializeStates()
         {
-            foreach (var state in StateDictionary.Values)
+            if(!_initialized) Initialize();
+            if (!StateDictionary.TryGetValue(initialStateType, out var state))
             {
-                if (state.StateType == initialStateType)
-                {
-                    state.GameObject.SetActive(true);
-                    CurrentState = state;
-                    CurrentStateType = state.StateType;
-                    state.OnEnter().Forget();
-                    PreviousState = state;
-                    uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEndedEvent.Initializer(state));
-                }
-                else
-                {
-                    state.OnExit().Forget();
-                    state.GameObject.SetActive(false);
-                }
+                Debug.Log($"There is no state for {initialStateType}");
+                return;
             }
+            state.GameObject.SetActive(true);
+            CurrentState = state;
+            CurrentStateType = state.StateType;
+            PreviousState = state;
+            await state.OnEnter();
+            uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEndedEvent.Initializer(state));
         }
 
         private void OnDestroy()
@@ -93,8 +85,7 @@ namespace Code.UI.UIStateMachine
             {
                 if (CurrentState != null && CurrentState.StateType != newStateType)
                 {
-                    HandleExitState(CurrentState);
-                    await CurrentState.OnExit();
+                    await HandleExitState(CurrentState);
                 }
 
                 if (CurrentState == null || newStateType != CurrentState.StateType)
@@ -103,8 +94,7 @@ namespace Code.UI.UIStateMachine
                     PreviousState = CurrentState;
                     CurrentState = newState;
                     CurrentStateType = newStateType;
-                    await newState.OnEnter();
-                    HandleNewState(newState);
+                    await HandleNewState(newState);
                     uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEndedEvent.Initializer(newState));
                 }
 
@@ -123,11 +113,15 @@ namespace Code.UI.UIStateMachine
                 IsChangingState = false;
             }
         }
-        protected virtual void HandleExitState(T prevState)
+
+        protected async virtual UniTask HandleExitState(T prevState)
         {
-        }        
-        protected virtual void HandleNewState(T newState)
+            await CurrentState.OnExit();
+        }
+
+        protected async virtual UniTask HandleNewState(T newState)
         {
+            await newState.OnEnter();
         }
     }
 }

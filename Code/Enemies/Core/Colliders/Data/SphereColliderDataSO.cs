@@ -7,5 +7,10 @@ namespace Code.Enemies.Core.Colliders.Data
     {
         public float centerPosY;
         public float radius;
+        
+        public override float GetHorSize()
+        {
+            return radius * 2;
+        }
     }
 }

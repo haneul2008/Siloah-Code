@@ -1,15 +1,16 @@
 using Code.Entities;
 using Code.Players.Modules;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
-    public abstract class PlayerCanPreInputState : PlayerState
+    public abstract class PlayerCanPreInputState : PlayerCanMoveState
     {
         protected PlayerPreInputModule _preInputModule;
         protected bool _isAttackEndTrigger;
         
-        protected PlayerCanPreInputState(Entity entity, int animationHash) : base(entity, animationHash)
+        protected PlayerCanPreInputState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
             _preInputModule = entity.GetModule<PlayerPreInputModule>();
             Debug.Assert(_preInputModule != null, $"Pre-Input module is not found: {entity.name}");

@@ -1,10 +1,11 @@
 using Code.Entities;
+using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
     public class PlayerLandingState : PlayerWaitForAnimationEndState
     {
-        public PlayerLandingState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerLandingState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 

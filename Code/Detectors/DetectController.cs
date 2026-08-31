@@ -13,7 +13,7 @@ namespace Code.Detectors
     {
         protected virtual void Awake() { }
 
-        public void SetDetectorTransform(DetectorDataSO detectorData)
+        private void SetDetectorTransform(DetectorDataSO detectorData)
         {
             transform.localPosition = detectorData.localPosition;
             transform.localRotation = Quaternion.Euler(detectorData.localRotation);
@@ -30,7 +30,13 @@ namespace Code.Detectors
         [Tooltip("오른쪽을 보고 있다는 기준(Rotation 적용 안된)"), SerializeField]
         private DetectorDataSO testDetectorData;
 
-        private void OnDrawGizmos()
+        [ContextMenu("TestSetDetector")]
+        public void TestSetDetector()
+        {
+            SetDetectorTransform(testDetectorData);
+        }
+        
+        private void OnDrawGizmosSelected()
         {
             if (!testDetectorData || UnityEditor.EditorApplication.isPlaying) return;
 
@@ -53,6 +59,10 @@ namespace Code.Detectors
                 case DetectorShapeType.RayBox:
                     Gizmos.color = Color.yellow;
                     Gizmos.DrawWireCube(position, testDetectorData.boxSize);
+                    break;
+                case DetectorShapeType.Ray:
+                    Gizmos.color = Color.blue;
+                    Gizmos.DrawRay(position, testDetectorData.direction * testDetectorData.distance);
                     break;
             }
         }

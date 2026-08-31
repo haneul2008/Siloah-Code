@@ -21,12 +21,13 @@ namespace Code.UI.InGame.Setting
         
         public Selectable ApplyButton => applyButton;
 
-        private void Awake()
+
+        public void Initialize()
         {
             applyButton.Pressed += HandleApply;
             revertButton.Pressed += HandleRevert;
         }
-
+        
         private void OnDestroy()
         {
             applyButton.Pressed -= HandleApply;
@@ -35,6 +36,7 @@ namespace Code.UI.InGame.Setting
 
         private void HandleApply()
         {
+            Debug.Log("huh");
             OnApplySetting?.Invoke(fullScreenToggle.isOn, resolutionDropdown.Value);
         }
 

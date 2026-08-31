@@ -1,4 +1,6 @@
+using Code.Contexts.Combats;
 using Code.Modules;
+using Code.Utility;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -9,13 +11,14 @@ namespace Code.Combat
         public bool CanDamageable { get; set; } = true;
 
         public UnityEvent<int> OnHealEvent;
-        public UnityEvent<int> OnHitEvent;
+        public UnityEvent<IDamageContext, int> OnHitEvent;
         public UnityEvent<int, int> OnHealthChangeEvent;
         public UnityEvent OnDeadEvent;
 
         [field: SerializeField] public int MaxHealth { get; protected set; } = 100;
 
         private int _currentHealth;
+
         public int CurrentHealth
         {
             get => _currentHealth;
@@ -23,32 +26,36 @@ namespace Code.Combat
             {
                 _currentHealth = Mathf.Clamp(value, 0, MaxHealth);
                 OnHealthChangeEvent?.Invoke(_currentHealth, MaxHealth);
+                
+                if(_currentHealth <= 0) 
+                    OnDeadEvent?.Invoke();
             }
         }
-        
+
         protected ModuleOwner _owner;
-        
-        public void Initialize(ModuleOwner owner)
+        protected IDamageable _damageable;
+
+        public virtual void Initialize(ModuleOwner owner)
         {
             _owner = owner;
+            _damageable = owner as IDamageable;
+            Debug.Assert(_damageable != null, $"Owner is not damageable : {owner}");
             SetUpHealth(MaxHealth);
         }
 
-        public void TakeDamage(int damage)
+        public void TakeDamage(IDamageContext context)
         {
-            if(CanDamageable == false) return;
+            if (CanDamageable == false) return;
 
-            CurrentHealth -= damage;
-            OnHitEvent?.Invoke(damage);
-            
-            if(CurrentHealth <= 0)
-                OnDeadEvent?.Invoke();
+            int finalDamage = CombatUtility.CalculateDamage(context, _damageable);
+            CurrentHealth -= finalDamage;
+            OnHitEvent?.Invoke(context, finalDamage);
         }
 
-        public void Heal(int heal)
+        public void AddHealth(int amount)
         {
-            CurrentHealth += heal; 
-            OnHealEvent?.Invoke(heal);
+            CurrentHealth += amount;
+            OnHealEvent?.Invoke(amount);
         }
 
         public void SetUpHealth(int maxHealth)

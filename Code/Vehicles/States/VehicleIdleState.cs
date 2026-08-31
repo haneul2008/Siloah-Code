@@ -1,0 +1,33 @@
+using Code.Entities;
+using Code.Utility.Properties;
+using UnityEngine;
+
+namespace Code.Vehicles.States
+{
+    public class VehicleIdleState : VehicleCanAttackState
+    {
+        public VehicleIdleState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        {
+        }
+        
+        public override void Enter()
+        {
+            base.Enter();
+            _movement.StopMovement();
+            
+            CheckMoveState();
+        }
+
+        public override void FixedUpdate()
+        {
+            base.FixedUpdate();
+            CheckMoveState();
+        }
+        
+        private void CheckMoveState()
+        {
+            if (_owner.PlayerInput.MovementKey != Vector2.zero)
+                _owner.ChangeState("MOVE");
+        }
+    }
+}

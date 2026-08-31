@@ -13,5 +13,7 @@ namespace Code.Enemies.Core
         AIRBONE = 6,
         WAKEUP = 7,
         DEAD = 8,
+        STATUS = 9,
+        SPAWN = 10,
     }
 }

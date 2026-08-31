@@ -1,6 +1,9 @@
+using System;
 using EventSystem;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
 
 namespace Code.Timelines
 {
@@ -9,12 +12,24 @@ namespace Code.Timelines
         public UnityEvent OnStartTimelineEvent;
         
         [SerializeField] private GameEventChannelSO timelineChannel;
-        [SerializeField] private TimelineType timelineType;
+        [SerializeField] private TimelineAsset timelineAsset;
+        [Space]
+        [SerializeField] private DirectorWrapMode wrapMode = DirectorWrapMode.None;
+        [SerializeField] private float delay;
         
-        public void SendPlayTimelineSignal()
+        public async void SendPlayTimelineSignal()
         {
-            var evt = TimelineEvents.PlayTimelineEvent.Initializer(timelineType);
-            timelineChannel.RaiseEvent(evt);
+            try
+            {
+                await Awaitable.WaitForSecondsAsync(delay);
+            
+                var evt = TimelineEvents.PlayTimelineEvent.Initializer(timelineAsset, wrapMode);
+                timelineChannel.RaiseEvent(evt);
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
         }
     }
 }

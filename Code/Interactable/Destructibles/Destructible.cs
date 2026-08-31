@@ -11,7 +11,7 @@ namespace Code.Interactable.Destructibles
         public bool IsDead { get; set; }
         
         public UnityEvent<int> OnHitEvent;
-        public UnityEvent OnDeadEvent;
+        public UnityEvent<Destructible> OnDeadEvent;
         
         private HealthModule _healthModule;
 
@@ -31,26 +31,26 @@ namespace Code.Interactable.Destructibles
             _healthModule.OnHitEvent.AddListener(HandleHitEvent);
         }
 
-        private void HandleHitEvent(int damage)
+        protected virtual void HandleHitEvent(IDamageContext damageContext, int finalDamage)
         {
-            OnHitEvent?.Invoke(damage);
+            OnHitEvent?.Invoke(finalDamage);
         }
 
-        private void HandleDeathEvent()
+        protected virtual void HandleDeathEvent()
         {
             if (IsDead) return;
             IsDead = true;
             
-            OnDeadEvent?.Invoke();
+            OnDeadEvent?.Invoke(this);
             gameObject.SetActive(false);
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             _healthModule.OnDeadEvent.RemoveListener(HandleDeathEvent);
             _healthModule.OnHitEvent.RemoveListener(HandleHitEvent);
         }
 
-        public void TakeDamage(DamageContext context) => _healthModule?.TakeDamage(context.Damage);
+        public void TakeDamage(IDamageContext context) => _healthModule?.TakeDamage(context);
     }
 }

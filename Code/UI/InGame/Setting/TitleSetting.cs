@@ -11,25 +11,30 @@ namespace Code.UI.InGame.Setting
         public UIStateType StateType => UIStateType.Setting;
         public GameObject GameObject => gameObject;
         public bool DoesStop => true;
-
-        private const string HideKey = "hide";
-
+        public bool OffPlayerInput => true;
         private bool _subElementFocused;
 
         public async UniTask OnEnter()
         {
             canvas.enabled = true;
             OnRevertScreen?.Invoke();
-            await element.RemoveState(HideKey);
+            await element.RemoveState(UIStringKeys.HideKey);
             IsCanceling = false;
+            InitializeEvents();
             uiInput.OnCancelPressed += HandleCancel;
         }
 
         public async UniTask OnExit()
         {
             uiInput.OnCancelPressed -= HandleCancel;
-            await element.AddState(HideKey);
+            DisposeEvents();
+            await element.AddState(UIStringKeys.HideKey);
             canvas.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            uiInput.OnCancelPressed -= HandleCancel;
         }
 
         private void HandleCancel()

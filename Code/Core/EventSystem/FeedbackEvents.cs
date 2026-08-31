@@ -24,12 +24,17 @@ namespace EventSystem
         public int damage;
         public Vector3 position;
         public bool isCritical;
+        public bool isPower;
+        public bool isKill;
 
-        public DamageTextFeedbackEvent Initializer(int amount, Vector3 pos, bool critical = false)
+        public DamageTextFeedbackEvent Initializer(
+            int amount, Vector3 pos, bool critical = false, bool power = false, bool kill = false)
         {
             damage = amount;
             position = pos;
             isCritical = critical;
+            isPower = power;
+            isKill = kill;
             return this;
         }
     }
@@ -40,13 +45,26 @@ namespace EventSystem
         public Vector3 position;
         public Quaternion rotation;
         public Vector3 scale;
+        public bool isFollowMoveParent;
+        public Transform parent;
+        public bool useUnscaledTime;
         
-        public EffectFeedbackEvent Initializer(PoolItemSO item, Vector3 pos, Quaternion rot, Vector3 size = new())
+        public EffectFeedbackEvent Initializer(
+            PoolItemSO item,
+            Vector3 pos,
+            Quaternion rot,
+            Vector3 size = new(),
+            bool useParent = false,
+            Transform parentTrm = null,
+            bool unscaledTime = false)
         {
             effectPoolItem = item;
             position = pos;
             rotation = rot;
             scale = size;
+            isFollowMoveParent = useParent;
+            parent = parentTrm;
+            useUnscaledTime = unscaledTime;
             return this;
         }
     }
@@ -54,10 +72,12 @@ namespace EventSystem
     public class ImpulseFeedbackEvent : GameEvent
     {
         public ImpulseFeedbackDataSO impulseData;
+        public Vector3 impulseDirection;
         
-        public ImpulseFeedbackEvent Initializer(ImpulseFeedbackDataSO data)
+        public ImpulseFeedbackEvent Initializer(ImpulseFeedbackDataSO data, Vector3 direction = default)
         {
             impulseData = data;
+            impulseDirection = direction;
             return this;
         }
     }

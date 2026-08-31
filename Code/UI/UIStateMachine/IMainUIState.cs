@@ -6,5 +6,6 @@ namespace Code.UI.UIStateMachine
     public interface IMainUIState : IUIState
     {
         bool DoesStop { get; }
+        bool OffPlayerInput { get; }
     }
 }

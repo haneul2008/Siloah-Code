@@ -12,7 +12,7 @@ namespace Code.Statuses
     {
         STUN,
         SLOW,
-        FEAR,
-        DEVIL_MARK
+        IGNITE,
+        BURN
     }
 }

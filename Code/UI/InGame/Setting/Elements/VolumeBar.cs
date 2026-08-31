@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Generic;
 using Code.Setting;
 using Code.UI.InGame.CustomElements;
-using Code.UI.InGame.Models;
-using Code.UI.Interface;
 using Code.UI.Visual;
 using Cysharp.Threading.Tasks;
 using TMPro;
@@ -18,42 +15,48 @@ namespace Code.UI.InGame.Setting.Elements
         [SerializeField] private TextMeshProUGUI valueText;
         [SerializeField] private PointerHandler pointerHandler;
         [SerializeField] private UIViewElement element;
-        
+
         public Action<VolumeType, float> OnValueChanged;
         public Action<bool> OnSubElementFocus { get; set; }
-        public const string SubFocusKey = "sub-focus";
+
 
         protected void Awake()
         {
             pointerHandler.Pressed += HandlePressed;
             slider.OnDefocus += HandleSliderDefocus;
+            slider.OnCancelFocus += HandleCancel;
             slider.onValueChanged.AddListener(HandleValueChange);
         }
 
         protected void OnDestroy()
         {
             pointerHandler.Pressed -= HandlePressed;
+            slider.OnCancelFocus -= HandleCancel;
             slider.OnDefocus -= HandleSliderDefocus;
             slider.onValueChanged.RemoveListener(HandleValueChange);
         }
 
-        private void HandleSliderDefocus()
+        private void HandleCancel()
         {
             pointerHandler.Select();
-            element.RemoveState(SubFocusKey).Forget();
+        }
+
+        private void HandleSliderDefocus()
+        {
+            element.RemoveState(UIStringKeys.SubFocusKey).Forget();
             OnSubElementFocus?.Invoke(false);
         }
 
         private void HandlePressed()
         {
             slider.Select();
-            element.AddState(SubFocusKey).Forget();
+            element.AddState(UIStringKeys.SubFocusKey, 10).Forget();
             OnSubElementFocus?.Invoke(true);
         }
 
         private void HandleValueChange(float v)
         {
-            OnValueChanged?.Invoke(volumeType, v/slider.maxValue);
+            OnValueChanged?.Invoke(volumeType, v / slider.maxValue);
             valueText.text = ((Mathf.RoundToInt(v) * 10).ToString());
         }
 

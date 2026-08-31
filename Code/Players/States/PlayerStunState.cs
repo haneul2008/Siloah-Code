@@ -1,11 +1,12 @@
 using Code.Entities;
+using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
     public class PlayerStunState : PlayerState
     {
         
-        public PlayerStunState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerStunState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 

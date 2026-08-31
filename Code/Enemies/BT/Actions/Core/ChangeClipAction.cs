@@ -1,5 +1,4 @@
 using System;
-using Code.Entities;
 using Code.Entities.Modules;
 using Unity.Behavior;
 using Unity.Properties;
@@ -18,8 +17,7 @@ public partial class ChangeClipAction : Action
     {
         int oldHash = Animator.StringToHash(OldClip.Value);
         int newHash = Animator.StringToHash(NewClip.Value);
-        MainAnimator.Value.SetParam(oldHash, false);
-        MainAnimator.Value.SetParam(newHash, true);
+        MainAnimator.Value.ChangeParam(oldHash, newHash);
         
         OldClip.Value = NewClip.Value;
         return Status.Success;

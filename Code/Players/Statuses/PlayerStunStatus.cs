@@ -9,16 +9,22 @@ namespace Code.Players.Statuses
         
         public override void Initialize(ModuleOwner owner)
         {
+            base.Initialize(owner);
+            
             _player = owner as Player;
         }
 
-        public override void Apply(float duration)
+        public override void Apply(StatusPayLoad payLoad)
         {
+            base.Apply(payLoad);
+            
             _player.ChangeState("STUN");
         }
 
         public override void End()
         {
+            base.End();
+            
             _player.ChangeState("IDLE");
         }
     }

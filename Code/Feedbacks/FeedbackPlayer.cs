@@ -6,11 +6,16 @@ namespace Feedbacks
 {
     public class FeedbackPlayer : MonoBehaviour
     {
+        [SerializeField] private bool includeChildren;
+        
         private List<Feedback> _feedbackToPlay; 
 
         private void Awake()
         {
-            _feedbackToPlay = GetComponents<Feedback>().ToList();
+            if(includeChildren)
+                _feedbackToPlay = GetComponentsInChildren<Feedback>().ToList();
+            else
+                _feedbackToPlay = GetComponents<Feedback>().ToList();
         }
 
         public void PlayFeedbacks()

@@ -15,9 +15,9 @@ namespace Code.Skills.PlayerSkills.DashSkills
         private int _dashLayer;
         private int _defaultLayer;
         
-        public override void InitializeSkill(ModuleOwner owner)
+        public override void InitializeSkill(ModuleOwner owner, SkillDataSO skillData)
         {
-            base.InitializeSkill(owner);
+            base.InitializeSkill(owner, skillData);
             
             _defaultLayer = _entity.gameObject.layer;
             _dashLayer = LayerMask.NameToLayer("DashState");
@@ -31,8 +31,6 @@ namespace Code.Skills.PlayerSkills.DashSkills
 
         protected override void ExecuteSkill()
         {
-            base.ExecuteSkill();
-            
             if(_dashCoroutine != null) StopCoroutine(_dashCoroutine);
             _dashCoroutine = StartCoroutine(DashCoroutine());
         }
@@ -59,11 +57,15 @@ namespace Code.Skills.PlayerSkills.DashSkills
             
             while (startTime + _castedData.dashDuration > Time.time)
             {
+                float t = (Time.time - startTime) / _castedData.dashDuration;
+                float speed = _castedData.dashSpeed * _castedData.dashSpeedCurve.Evaluate(t);
+                _movement.SetSpeedMultiplier(speed);
                 ApplySkillEffect();
                 yield return null;
             }
             
             DashEnd();
+            OnSkillEndEvent?.Invoke(this);
         }
 
         private void DashEnd()
@@ -72,14 +74,9 @@ namespace Code.Skills.PlayerSkills.DashSkills
             
             _movement.StopMovement();
             _movement.SetSpeedMultiplier();
-            
-            OnSkillEndEvent?.Invoke();
         }
 
-        protected virtual void ApplySkillEffect()
-        {
-            
-        }
+        protected virtual void ApplySkillEffect() { }
 
         private void SetLayer(int layer)
         {

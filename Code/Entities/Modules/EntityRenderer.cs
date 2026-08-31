@@ -12,12 +12,14 @@ namespace Code.Entities.Modules
 {
     public class EntityRenderer : MonoBehaviour, IModule
     {
-        [SerializeField] protected SpriteRenderer visual;
+        [field:SerializeField] public bool IsFacingRight { get; private set; }
+        
+        public SpriteRenderer visual;
+        
         [SerializeField] private bool isLookRight;
         
         private Tween _fadeTween;
         
-        public bool IsFacingRight { get; private set; }
         public ModuleOwner Owner { get; private set; }
         public Material Material { get; private set; }
 
@@ -33,19 +35,19 @@ namespace Code.Entities.Modules
             set => visual.sprite = value;
         }
         
-        public void Initialize(ModuleOwner owner)
+        public virtual void Initialize(ModuleOwner owner)
         {
             Owner = owner;
             Material = visual.material;
             IsFacingRight = isLookRight;
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             _fadeTween?.Kill();
         }
 
-        public void SetFacingRight(bool isRight)
+        public virtual void SetFacingRight(bool isRight)
         {
             float currentYAngle = Owner.transform.eulerAngles.y;
             float targetYAngle = isRight == isLookRight ? 0 : 180; // 기본 스프라이트가 오른쪽을 보고 있냐에 따라 비교 값 계산
@@ -57,7 +59,7 @@ namespace Code.Entities.Modules
             }
         }
 
-        public void CreateAfterImage(PoolItemSO item, AfterImageContext context, bool useCurrentSprite = false, bool useCurrentFlip = false)
+        public virtual void CreateAfterImage(PoolItemSO item, AfterImageContext context, bool useCurrentSprite = false, bool useCurrentFlip = false)
         {
             if(useCurrentSprite)
                 context.Sprite = visual.sprite;
@@ -69,13 +71,13 @@ namespace Code.Entities.Modules
             afterImage.SetUp(context);
         }
 
-        public void Fade(float endValue, float duration, Action onComplete = null)
+        public virtual void Fade(float endValue, float duration, Action onComplete = null)
         {
             _fadeTween?.Complete();
             _fadeTween = visual.DOFade(endValue, duration).OnComplete(() => onComplete?.Invoke());
         }
         
-        public async Task StartDestroyEffect()
+        public virtual async Task StartDestroyEffect()
         {
             await Awaitable.WaitForSecondsAsync(0.4f);
             

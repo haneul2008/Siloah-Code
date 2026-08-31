@@ -79,7 +79,7 @@ namespace Code.Interactable
         private void SetSelectItem(IInteractable target, bool isSelect)
         {
             GameEvent evt = isSelect 
-                ? UIEvents.InteractionShowEvent.Initializer(interactUIText, target.Transform, 0.8f) 
+                ? UIEvents.InteractionShowEvent.Initializer(interactUIText, target.Transform, target.InteractionUIOffsetYPos) 
                 : UIEvents.InteractionHideEvent.Initializer(target.Transform);
             
             uiChannel.RaiseEvent(evt);

@@ -14,6 +14,8 @@ namespace Code.UI.InputBind
         Info,
         TabLeft,
         TabRight,
+        Pause,
+        Menu
     }
 
 
@@ -37,15 +39,15 @@ namespace Code.UI.InputBind
 
         public Action OnKeyChanged;
 
-        public void Initialize()
+        public bool Initialize()
         {
-            if (_isInitialized)
-                return;
+            if (_isInitialized || _input != null)
+                return true;
 
             if (!inputAsset)
             {
                 Debug.Log($"Is input asset null : {inputAsset == null}");
-                return;
+                return false;
             }
 
             InputBindingOverrideStore.Register(inputAsset);
@@ -62,6 +64,7 @@ namespace Code.UI.InputBind
 
             _isInitialized = true;
             UpdateInputDict();
+            return true;
         }
 
         public void Dispose()
@@ -141,7 +144,7 @@ namespace Code.UI.InputBind
         {
             if (_input == null)
             {
-                Initialize();
+                if (!Initialize()) return "Initialize Failed";
             }
 
             string realKey = key;
@@ -165,7 +168,8 @@ namespace Code.UI.InputBind
         {
             if (_input == null)
             {
-                Initialize();
+                if (!Initialize())
+                    return "Initialize Failed";
             }
 
             string realKey = key;
@@ -186,10 +190,7 @@ namespace Code.UI.InputBind
 
         public string GetPlayerKey(string key, DeviceType deviceType, int index = -1)
         {
-            if (_input == null)
-            {
-                Initialize();
-            }
+            if (_input == null) Initialize();
 
             string realKey = key;
             if (index > -1) realKey += UIInputBindingGroups.IndexDivider + index;
@@ -197,9 +198,7 @@ namespace Code.UI.InputBind
             if (inputKeys.TryGetValue(realKey, out string result)) return result;
 
             if (!_input.TryGetValue(key, out var act))
-            {
                 act = GetOrCreateAction(_playerInputMap, key);
-            }
 
             var txt = UIInputBindingTextResolver.GetBindingText(act, GetBindingGroup(deviceType), index);
             inputKeys[realKey] = txt;
@@ -348,6 +347,7 @@ namespace Code.UI.InputBind
             IsRebinding = false;
             if (action != null)
             {
+                Debug.Log("GAHHHHHHHHHHHHHHHHHHH!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 RefreshBindingCache(actionName, action, bindingDisplayIndex);
             }
         }
@@ -547,6 +547,12 @@ namespace Code.UI.InputBind
         public void GetTargetKey()
         {
             Debug.Log(GetUIKey(inputType));
+        }
+
+        [ContextMenu("ResetKeys")]
+        public void ResetKeys()
+        {
+            InputBindingOverrideStore.ResetAll();
         }
 #endif
     }

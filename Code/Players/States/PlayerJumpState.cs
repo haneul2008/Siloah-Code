@@ -1,23 +1,30 @@
 using Code.Entities;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
     public class PlayerJumpState : PlayerAirState
     {
-        private const float waitForTime = 0.1f;
+        private const float _WaitForKeyInputTime = 0.1f;
         private float _startTime;
         
-        public PlayerJumpState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerJumpState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 
         public override void Enter()
         {
             base.Enter();
+            
+            _player.PlayerInput.OnJumpReleased += HandleJumpReleased;
+
             _startTime = Time.time;
+            
+            _movement.SetSpeedMultiplier(_movement.MoveSpeedMultiplier * 0.9f);
             _movement.Jump();
-            _movement.SetSpeedMultiplier(0.9f);
+            
+            if(!_player.PlayerInput.IsJumpPressed) HandleJumpReleased();
         }
 
         public override void Update()
@@ -29,16 +36,21 @@ namespace Code.Players.States
                 _player.ChangeState("FALL");
             }
             
-            if (Time.time - _startTime < waitForTime) return;
-
-            NextState();
+            if (Time.time - _startTime < _WaitForKeyInputTime) return;
+            
+            if(NextState()) _movement.SetSpeedMultiplier();
             _preInputModule.ClearActionBuffer();
+        }
+        
+        private void HandleJumpReleased()
+        {
+            _movement.SetGravityMultiplier(1.9f);
         }
 
         public override void Exit()
         {
-            _movement.SetSpeedMultiplier();
-            
+            _movement.SetGravityMultiplier();
+            _player.PlayerInput.OnJumpReleased -= HandleJumpReleased;
             base.Exit();
         }
     }

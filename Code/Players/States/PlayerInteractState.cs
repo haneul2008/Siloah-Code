@@ -1,16 +1,17 @@
 using Code.Entities;
 using Code.Entities.Modules;
 using Code.Interactable;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
-    public class PlayerInteractState : PlayerState
+    public class PlayerInteractState : PlayerCanInvincibilityState
     {
         private EntityRenderer _renderer;
         private Interactor _interactor;
 
-        public PlayerInteractState(Entity entity, int animationHash) : base(entity, animationHash)
+        public PlayerInteractState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
             _interactor = entity.GetModule<Interactor>();
             _renderer = entity.GetModule<EntityRenderer>();
@@ -31,6 +32,9 @@ namespace Code.Players.States
 
             _renderer.SetFacingRight(curInteractable.Transform.position.x > _player.transform.position.x);
             _movement.SetCanManualMove(false);
+            _movement.StopMovement();
+            
+            SetLayer(_GhostLayer);
         }
 
         public override void Update()
@@ -43,6 +47,8 @@ namespace Code.Players.States
 
         public override void Exit()
         {
+            SetLayer(_PlayerLayer);
+            
             _movement.SetCanManualMove(true);
             base.Exit();
         }

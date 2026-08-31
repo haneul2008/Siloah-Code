@@ -1,22 +1,17 @@
-using System;
-using Code.Skills;
 using Code.Skills.Core;
-using Code.UI.InGame.Models;
-using Code.UI.Interface;
+using Code.UI.InGame.SkillItems;
+using TMPro;
+using UnityEngine;
 
 namespace Code.UI.InGame.Menu.SoulEquip
 {
-    public class SkillDesc : ItemDesc, IUIBindable
+    public class SkillDesc : SkillDisplayItem
     {
-        public Enum BindKey => SoulUIProperty.FocusedSkill;
-
-        public void Bind(object v)
+        [SerializeField] private TextMeshProUGUI desc;
+        public override void SetSkill(SkillKeyMatchData skillData)
         {
-            if(v is not SkillDataSO info)  return;
-            if (info != null)
-                SetInfo(info.Icon, info.DisplayName, info.Description);
-            else
-                SetInfo(null, string.Empty, string.Empty);
+            base.SetSkill(skillData);
+            if(skillData != null) desc.text = skillData.skillData.Description;
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Code.Setting
                     break;
                 case ResolutionType.r1920x1200:
                     width = 1920;
-                    height = 1280;
+                    height = 1200;
                     break;
                 case ResolutionType.r2560x1080:
                     width = 2560;

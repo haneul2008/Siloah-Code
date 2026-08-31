@@ -1,4 +1,3 @@
-using Code.Entities;
 using Code.Entities.Modules;
 using System;
 using Unity.Behavior;
@@ -11,12 +10,15 @@ using Unity.Properties;
 public partial class RotateToTargetAction : Action
 {
     [SerializeReference] public BlackboardVariable<EntityRenderer> Renderer;
-    [SerializeReference] public BlackboardVariable<Entity> Target;
+    [SerializeReference] public BlackboardVariable<Transform> Target;
+    [SerializeReference] public BlackboardVariable<bool> IsReversal;
 
     protected override Status OnStart()
     {
-        bool isRight = Target.Value.transform.position.x > Renderer.Value.Owner.transform.position.x;
-        Renderer.Value.SetFacingRight(isRight);
+        Debug.Assert(Target.Value != null, "Target is null");
+        
+        bool isRight = Target.Value.position.x > Renderer.Value.Owner.transform.position.x;
+        Renderer.Value.SetFacingRight(IsReversal.Value ? !isRight : isRight);
         return Status.Success;
     }
 }

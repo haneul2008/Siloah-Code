@@ -1,0 +1,39 @@
+using Code.Entities;
+using Code.Utility.Properties;
+using UnityEngine;
+
+namespace Code.Vehicles.States
+{
+    public class VehicleRunAwayState : VehicleState
+    {
+        private Vector2 _moveDir;
+        private readonly int _GhostLayer;
+        
+        public VehicleRunAwayState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        {
+            _GhostLayer = LayerMask.NameToLayer("Ghost");
+        }
+
+        public override void Enter()
+        {
+            base.Enter();
+
+            _movement.StopMovement();
+
+            _entity.gameObject.layer = _GhostLayer;
+            
+            int dir = Random.Range(-1, 1);
+            dir = (dir == 0) ? 1 : -1;
+            _moveDir = Vector2.right * dir;
+        }
+
+        public override void Update()
+        {
+            base.Update();
+            _movement.SetMoveDirection(_moveDir);
+            
+            if(Mathf.Abs(_moveDir.x) > 0)
+                _renderer.SetFacingRight(_moveDir.x > 0);
+        }
+    }
+}

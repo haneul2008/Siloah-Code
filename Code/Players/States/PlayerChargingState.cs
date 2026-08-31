@@ -1,27 +1,17 @@
 using Code.Entities;
-using Code.Players.Modules;
+using Code.Players.States.PlayerSkillStates;
 using Code.Skills.Core;
+using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
-    public class PlayerChargingState : PlayerState
+    public class PlayerChargingState : PlayerCanUseSkillState
     {
         private readonly int _chargingEndTrigger = Animator.StringToHash("CHARGING_END");
-        private PlayerSkillManagement _skillManagement;
         
-        public PlayerChargingState(Entity entity, int animationHash) : base(entity, animationHash)
-        {
-            _skillManagement = entity.GetModule<PlayerSkillManagement>();
-            Debug.Assert(_skillManagement != null, "state variable: skill management is null");
-        }
-
-        public override void Enter()
-        {
-            base.Enter();
-            
-            _player.PlayerInput.OnSkillPressed += HandleSkillReleased;
-        }
+        public PlayerChargingState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        { }
 
         public override void Update()
         {
@@ -31,22 +21,21 @@ namespace Code.Players.States
                 _player.ChangeState("IDLE");
         }
 
-        private void HandleSkillReleased(int idx, bool isPressed)
+        protected override void UseActiveSkill(SkillKeyType keyType, bool isPressed = true)
         {
             if (isPressed) return;
-            
-            var skill = _skillManagement.GetSkill((SkillKeyType)idx);
+            if (keyType == SkillKeyType.PASSIVE_SKILL
+                || keyType == SkillKeyType.SWITCH_PASSIVE_SKILL
+                || SkillKeyType.SKILL_END == keyType)
+                return;
+
+            var skill = _skillManagement.GetEquipSkill<Skill>(keyType);
             if (skill is IChargeable { IsCharging: true } chargeable)
             {
+                _skillManagement.TryUseSkill(skill);
                 chargeable.ReleaseCharging();
                 _entityAnimator.SetParam(_chargingEndTrigger);
             }
-        }
-
-        public override void Exit()
-        {
-            _player.PlayerInput.OnSkillPressed -= HandleSkillReleased;
-            base.Exit();
         }
     }
 }

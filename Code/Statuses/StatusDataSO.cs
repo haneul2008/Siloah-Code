@@ -9,5 +9,6 @@ namespace Code.Statuses
         public int priority; //stack type이 non stackable일때만 적용됨 (cc기만 우선순위 판별)
         public StatusStackType stackType;
         public StatusType statusType;
+        [SerializeReference, SubclassSelector] public IFactory<Status> factory;
     }
 }

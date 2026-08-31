@@ -1,5 +1,3 @@
-using System;
-using Cysharp.Threading.Tasks;
 using EventSystem;
 using UnityEngine;
 using UnityEngine.Events;
@@ -15,16 +13,9 @@ namespace Code.Interactable
         public UnityEvent OnTeleport;
         
         
-        public async void HandleTeleport(Collider other)
-        {
-            try
-            {
-                uiEventChannel.RaiseEvent(UIEvents.UIFadeInOutEvent.Initializer(()=>Teleport(other.transform)));
-            }
-            catch (Exception e)
-            {
-                Debug.Log(e);
-            }
+        public void HandleTeleport(Collider other)
+        { 
+            uiEventChannel.RaiseEvent(UIEvents.UIFadeInOutEvent.Initializer(()=>Teleport(other.transform), false, 0.1f));
         }
 
         private void Teleport(Transform target)

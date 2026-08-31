@@ -12,17 +12,38 @@ namespace Code.UI.Visual.Style
 
         protected override async UniTask ApplyStyle(GraphicStyleData currentState)
         {
-            if (target == null) return;
+            var graphic = target;
+            if (graphic == null) return;
+            var applyToken = ApplyCancellationToken;
+            var disableToken = DisableCancellationToken;
 
             _colorTweener?.Kill();
             if (_isInitialized && currentState.Duration > 0f)
             {
-                _colorTweener = target.DOColor(currentState.Color, currentState.Duration)
-                    .SetEase(currentState.Ease)
-                    .SetUpdate(true);
-                await _colorTweener.AsyncWaitForCompletion().AsUniTask();
+                try
+                {
+                    _colorTweener = graphic.DOColor(currentState.Color, currentState.Duration)
+                        .SetEase(currentState.Ease)
+                        .SetUpdate(true)
+                        .SetLink(graphic.gameObject, LinkBehaviour.KillOnDisable);
+                    await _colorTweener.AsyncWaitForCompletion().AsUniTask().AttachExternalCancellation(applyToken);
+                }
+                catch (OperationCanceledException)
+                {
+                    _colorTweener?.Kill();
+                    if (!applyToken.IsCancellationRequested && graphic != null)
+                    {
+                        graphic.color = currentState.Color;
+                    }
+
+                    return;
+                }
             }
-            target.color = currentState.Color;
+
+            if (graphic != null)
+            {
+                graphic.color = currentState.Color;
+            }
         }
     }
     [Serializable]

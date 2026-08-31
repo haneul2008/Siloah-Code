@@ -1,9 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using Code.Modules;
 using Code.Skills.Core;
 using Code.Souls.Core;
 using EventSystem;
-using GondrLib.Dependencies;
 using UnityEngine;
 
 namespace Code.Players.Modules
@@ -13,46 +13,41 @@ namespace Code.Players.Modules
         [SerializeField] private GameEventChannelSO skillChannel;
         [SerializeField] private SkillDataSO defaultDashData;
         [SerializeField] private List<SkillDataSO> dashSkillDataList;
-        
-        public Skill CurrentActiveDashSkill { get; private set; }
-        [Inject] private SkillManager _skillManager;
-        private Dictionary<SoulType, Skill> _dashTypeDict;
-        
+
+        private PlayerSkillManagement _skillManagement;
+        private Dictionary<SoulType, SkillDataSO> _dashTypeDict;
+
         public void Initialize(ModuleOwner owner)
         {
-            _dashTypeDict = new Dictionary<SoulType, Skill>();
-            
-            foreach (var skillData in dashSkillDataList)
-            {
-                var skill = _skillManager.GetSkill(skillData, owner, transform);
-                _dashTypeDict.TryAdd(skillData.soulType, skill);
-            }
+            _dashTypeDict = dashSkillDataList.ToDictionary(data => data.soulType);
+            _dashTypeDict.Add(SoulType.NONE, defaultDashData);
 
-            if (!_dashTypeDict.ContainsKey(SoulType.None))
-            {
-                var skill = _skillManager.GetSkill(defaultDashData, owner, transform);
-                _dashTypeDict.Add(SoulType.None, skill);
-            }
-            
-            CurrentActiveDashSkill = GetDashAsType(SoulType.None);
+            _skillManagement = owner.GetModule<PlayerSkillManagement>();
+            Debug.Assert(_skillManagement != null, "skillManagement is not found");
         }
-        
+
         public void AfterInitialize()
         {
-            skillChannel.AddListener<PlayerSoulChangeEvent>(HandleSoulChange);
+            //skillChannel.AddListener<PlayerSoulChangeEvent>(HandleSoulChange);
+            
+            _skillManagement.ChangeEquipSkill(
+                SkillKeyType.DASH, GetDashAsType(SoulType.NONE)
+            );
         }
 
         private void OnDestroy()
         {
-            skillChannel.RemoveListener<PlayerSoulChangeEvent>(HandleSoulChange);
+            //skillChannel.RemoveListener<PlayerSoulChangeEvent>(HandleSoulChange);
         }
 
         private void HandleSoulChange(PlayerSoulChangeEvent evt)
         {
-            CurrentActiveDashSkill = GetDashAsType(evt.targetSoul.soulType);
+            _skillManagement.ChangeEquipSkill(
+                SkillKeyType.DASH, GetDashAsType(evt.targetSoul.soulType)
+            );
         }
 
-        public Skill GetDashAsType(SoulType type)
+        public SkillDataSO GetDashAsType(SoulType type)
         {
             return _dashTypeDict.GetValueOrDefault(type);
         }

@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Code.Modules;
 using UnityEngine;
 
 namespace Code.Entities.FSM
 {
-    public class EntityStateMachine
+    public class EntityStateMachine : IModule
     {
         public bool CanStateChangeable { get; set; } = true;
         public EntityState CurrentState { get; private set; }
@@ -13,22 +14,26 @@ namespace Code.Entities.FSM
         private EntityState _prevState;
 
         private Dictionary<string, EntityState> _states;
-        private Entity _owner;
+        private Dictionary<string, StateDataSO> _stateDatas;
 
         public EntityStateMachine(Entity entity, StateDataSO[] stateList)
         {
             _states = new Dictionary<string, EntityState>();
-            _owner = entity;
+            _stateDatas = new Dictionary<string, StateDataSO>();
             
             foreach (StateDataSO state in stateList)
             {
                 Type type = Type.GetType(state.className);
                 Debug.Assert(type != null, $"Finding type is null : {state.className}");
-                EntityState entityState = Activator.CreateInstance(type, entity, state.animationHash)
+                EntityState entityState = Activator.CreateInstance(type, entity, state.animationParam)
                                         as EntityState;
                 _states.Add(state.stateName, entityState);
+                _stateDatas.Add(state.stateName, state);
             }
         }
+        
+        public void Initialize(ModuleOwner owner)
+        { }
 
         public void ChangeState(string newStateName, bool isForce = false)
         {
@@ -68,5 +73,7 @@ namespace Code.Entities.FSM
         {
             return CurrentStateName.Equals(stateName, StringComparison.Ordinal);
         }
+        
+        public bool IsValidState(string stateName) => _states.ContainsKey(stateName);
     }
 }

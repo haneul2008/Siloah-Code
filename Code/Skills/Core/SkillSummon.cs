@@ -1,16 +1,18 @@
 using Code.Combat;
+using Code.Combat.Attacks;
 using Code.Contexts.Combats;
 using Code.Contexts.Summons;
 using Code.Entities.StatSystem;
 using Code.Modules;
 using Code.Summons;
 using Code.Summons.Base;
+using UnityEngine;
 
 namespace Code.Skills.Core
 {
-    public abstract class SkillSummon<TContext, TData> : Summon<TContext> where TContext : SkillSummonContext where TData : SkillDataSO
+    public abstract class SkillSummon<TContext, TData> : Summon<TContext> where TContext : SkillSummonContext where TData : ActiveSkillDataSO
     {
-        protected Skill _skill;
+        protected IAttackSource _attackSource;
         protected TData _castedData;
         protected DamageContext _damageContext;
 
@@ -18,9 +20,13 @@ namespace Code.Skills.Core
         {
             base.SetUp(context);
             
-            _skill = context.Skill;
-            _castedData = _skill.SkillData as TData;
+            _attackSource = context.AttackSource;
+            _castedData = context.SkillData as TData;
+            Debug.Assert(_castedData != null, $"casted data is null : {context.SkillData}");
             _damageContext = context.DamageContext;
         }
     }
+    
+    public abstract class SkillSummon<TData> : SkillSummon<SkillSummonContext, TData> where TData : ActiveSkillDataSO
+    {}
 }

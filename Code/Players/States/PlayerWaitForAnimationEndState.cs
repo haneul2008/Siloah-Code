@@ -1,10 +1,11 @@
 using Code.Entities;
+using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
-    public abstract class PlayerWaitForAnimationEndState : PlayerState
+    public abstract class PlayerWaitForAnimationEndState : PlayerCanInvincibilityState
     {
-        protected PlayerWaitForAnimationEndState(Entity entity, int animationHash) : base(entity, animationHash)
+        protected PlayerWaitForAnimationEndState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
         {
         }
 

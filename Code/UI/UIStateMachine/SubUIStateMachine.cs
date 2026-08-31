@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using EventSystem;
 using UnityEngine;
@@ -9,20 +10,22 @@ namespace Code.UI.UIStateMachine
         public GameObject GameObject => gameObject;
         public abstract UIStateType StateType { get; }
         public abstract bool DoesStop { get; }
+        public abstract bool OffPlayerInput { get; }
 
         public virtual UniTask OnEnter()
         {
-            InitializeStates();
-            return UniTask.CompletedTask;
+            return InitializeStates();
         }
 
         public virtual async UniTask OnExit()
         {
+            List<UniTask> tasks = new List<UniTask>();
             foreach (var state in StateDictionary.Values)
             {
-                state.OnExit().Forget();
+                tasks.Add(state.OnExit());
             }
-            await UniTask.CompletedTask;
+
+            await UniTask.WhenAll(tasks);
         }
     }
 }

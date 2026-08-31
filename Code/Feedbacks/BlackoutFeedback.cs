@@ -14,12 +14,12 @@ namespace Feedbacks
         [SerializeField] private SpriteRenderer targetRenderer;
         [SerializeField] private float duration;
         
-        private Material _mat;
+        private MaterialPropertyBlock _propertyBlock;
         private Tween _blinkTween;
 
         private void Awake()
         {
-            _mat = targetRenderer.material;
+            _propertyBlock = new MaterialPropertyBlock();
         }
 
         public override void PlayFeedback()
@@ -29,8 +29,8 @@ namespace Feedbacks
             _blinkTween = DOTween.To(() => Color.white, SetColor, new Color(0.55f,0.55f,0.55f), duration);
         }
         
-        private void SetDead(int value) => propertyManager.SetProperty(_mat, isDeadProperty, value);
-        private void SetColor(Color value) => propertyManager.SetProperty(_mat, deadColorProperty, value);
+        private void SetDead(int value) => propertyManager.SetProperty(targetRenderer, _propertyBlock, isDeadProperty, value);
+        private void SetColor(Color value) => propertyManager.SetProperty(targetRenderer, _propertyBlock, deadColorProperty, value);
 
         public override void StopFeedback()
         {

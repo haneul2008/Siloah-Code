@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-using Code.Setting;
+using UnityEngine;
+using DeviceType = Code.Setting.DeviceType;
 
 namespace Code.UI.InputBind
 {
@@ -28,6 +29,7 @@ namespace Code.UI.InputBind
 
         public void Update(string key, string keyboardValue, string gamepadValue)
         {
+            // Debug.Log($"kEY: {key}, keyboardValue: {keyboardValue}, gamepadValue: {gamepadValue}");
             _keyboardInputKeys[key] = keyboardValue;
             _gamepadInputKeys[key] = gamepadValue;
         }

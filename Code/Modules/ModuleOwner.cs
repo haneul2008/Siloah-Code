@@ -17,8 +17,13 @@ namespace Code.Modules
 
         public virtual void Initialize()
         {
-            _moduleDict = GetComponentsInChildren<IModule>().ToDictionary(module => module.GetType());
+            AddModules();
             _moduleDict.Values.ToList().ForEach(module => module.Initialize(this));
+        }
+
+        protected virtual void AddModules()
+        {
+            _moduleDict = GetComponentsInChildren<IModule>().ToDictionary(module => module.GetType());
         }
         
         protected virtual void AfterInitialize()

@@ -15,6 +15,9 @@ namespace Code.UI.InGame.Menu
         [SerializeField] private Canvas canvas;
         [SerializeField] private UIInputSO uiInput;
         [SerializeField] private GameEventChannelSO uiChannel;
+        [SerializeField] private MenuTabList menuTabList;
+
+        private int _currentIndex = 0;
 
         public Selectable DefaultFocusable => CurrentState is not ISelectableState focusableState
             ? null
@@ -22,26 +25,42 @@ namespace Code.UI.InGame.Menu
 
         public override UIStateType StateType => UIStateType.Menu;
         public override bool DoesStop => true;
-        private const string HideKey = "hide";
+        public override bool OffPlayerInput => true;
 
         public override async UniTask OnEnter()
         {
             await base.OnEnter();
             canvas.enabled = true;
             // uiChannel.RaiseEvent(UIEvents.SubUIChangeEvent.Initializer(UIStateType.SkillEquip));
-
-            await canvasElement.RemoveState(HideKey);
+            await canvasElement.RemoveState(UIStringKeys.HideKey);
             uiChannel.AddListener<SubUICancelEvent>(HandleSubUICancel);
             uiInput.OnMenuPressed += HandleTabPressed;
+            if (menuTabList.TabList.Count > 1)
+                uiInput.OnTabMovePressed += HandleTabMove;
         }
 
         public override async UniTask OnExit()
         {
             uiChannel.RemoveListener<SubUICancelEvent>(HandleSubUICancel);
             uiInput.OnMenuPressed -= HandleTabPressed;
+            if (menuTabList.TabList.Count > 1)
+                uiInput.OnTabMovePressed -= HandleTabMove;
             await base.OnExit();
-            await canvasElement.AddState(HideKey);
+            await canvasElement.AddState(UIStringKeys.HideKey);
             canvas.enabled = false;
+        }
+
+        private void HandleTabMove(int obj)
+        {
+            if (IsChangingState) return;
+            TabMove((_currentIndex + obj + menuTabList.TabList.Count) % menuTabList.TabList.Count);
+        }
+
+        private void TabMove(int newIndex)
+        {
+            Debug.Log($"New Index : {newIndex}");
+            _currentIndex = newIndex;
+            uiChannel.RaiseEvent(UIEvents.SubUIChangeEvent.Initializer(menuTabList.TabList[newIndex]));
         }
 
         private void HandleTabPressed()

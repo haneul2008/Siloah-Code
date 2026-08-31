@@ -22,13 +22,23 @@ namespace Code.Utility.CinemachineExtension
             CinemachineVirtualCameraBase vcam,
             CinemachineCore.Stage stage, ref CameraState state, float deltaTime)
         {
-            if (stage == CinemachineCore.Stage.Body)
+            if (enabled && stage == CinemachineCore.Stage.Finalize)
             {
-                Vector3 pos = state.RawPosition;
+                Vector3 pos = state.GetCorrectedPosition();
+                
                 if(useFixedXPosition) pos.x = fixedXPosition;
                 if(useFixedYPosition) pos.y = fixedYPosition;
                 if(useFixedZPosition) pos.z = fixedZPosition;
+                
                 state.RawPosition = pos;
+                Vector3 corPos = state.PositionCorrection;
+                
+                /*if(useFixedXPosition) corPos.x = 0;
+                if(useFixedYPosition) corPos.y = 0;
+                if(useFixedZPosition) corPos.z = 0;*/
+
+                state.PositionCorrection = Vector3.zero;
+
             }
         }
     }

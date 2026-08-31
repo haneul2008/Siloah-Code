@@ -14,12 +14,13 @@ namespace Code.UI.InGame.Setting
         private Dictionary<VolumeType, VolumeBar> _volumeBars;
         public Action<VolumeType, float> OnValueChanged;
 
+        private bool _initialized;
+
         public Enum BindKey => SettingUIProperty.VolumeValues;
 
         public void Bind(object v)
         {
             if (v is not Dictionary<VolumeType, float> value) return;
-
             foreach (var volumeBar in value)
             {
                 if (_volumeBars.TryGetValue(volumeBar.Key, out var volumeBarValue))
@@ -27,13 +28,16 @@ namespace Code.UI.InGame.Setting
             }
         }
 
-        private void Awake()
+        public void Initialize()
         {
+            if (_initialized) return;
             _volumeBars = GetComponentsInChildren<VolumeBar>().ToDictionary(x => x.volumeType);
             foreach (var volumeBar in _volumeBars.Values)
             {
                 volumeBar.OnValueChanged += HandleValueChange;
             }
+
+            _initialized = true;
         }
 
         private void OnDestroy()

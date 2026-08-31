@@ -1,4 +1,5 @@
 using System;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Code.UI
@@ -6,7 +7,7 @@ namespace Code.UI
     public abstract class PresenterBase : MonoBehaviour
     {
         public abstract Type ModelType { get; }
-        public abstract void Initialize(ModelBase m);
+        public abstract UniTask Initialize(ModelBase m);
     }
 
     public abstract class PresenterBase<TModel, TView> : PresenterBase where TModel : ModelBase where TView : ViewBase
@@ -18,7 +19,7 @@ namespace Code.UI
         private bool _isInitialized = false;
         private bool _isInitializing = false;
 
-        public override async void Initialize(ModelBase m)
+        public override async UniTask Initialize(ModelBase m)
         {
             if (_isInitialized || _isInitializing)
                 return;
@@ -37,6 +38,7 @@ namespace Code.UI
 
             model.OnPropertyValueChanged += OnModelPropertyChanged;
 
+            await UniTask.WaitForEndOfFrame();
             await model.InvokeInitialValues();
             _isInitializing  = false;
             _isInitialized = true;

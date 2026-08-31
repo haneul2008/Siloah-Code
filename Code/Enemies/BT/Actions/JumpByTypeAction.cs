@@ -1,6 +1,7 @@
 using Code.Entities.Modules;
 using System;
 using Code.Enemies.Core;
+using Code.Enemies.Core.NormalEnemies;
 using Code.Entities;
 using Unity.Behavior;
 using UnityEngine;
@@ -21,6 +22,12 @@ public partial class JumpByTypeAction : Action
 
     protected override Status OnStart()
     {
+        if (Self.Value is NormalEnemy enemy && enemy.IsInBattle == false)
+        {
+            Movement.Value.Jump();
+            return Status.Success;
+        }
+        
         switch (JumpType.Value)
         {
             case JumpDirType.NoneDir:
