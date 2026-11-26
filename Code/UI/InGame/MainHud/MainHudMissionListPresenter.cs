@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Code.Missions;
+using Code.Missions.MissionLogics;
 using Code.UI;
 using Code.UI.InGame.Models;
 using Cysharp.Threading.Tasks;
@@ -24,6 +25,7 @@ namespace Code.UI.InGame.MainHud
 
             if (propertyName is not MissionUIProperty.ActiveMissions &&
                 propertyName is not MissionUIProperty.MissionStates &&
+                propertyName is not MissionUIProperty.MissionObjectiveDescriptions &&
                 propertyName is not MissionUIProperty.MissionProgressDescriptions &&
                 propertyName is not MissionUIProperty.CurrentStageData)
             {
@@ -65,8 +67,9 @@ namespace Code.UI.InGame.MainHud
                 return new MissionViewData(mission, defaultToRunning ? MissionState.Running : state, objectiveDescription, progressDescription, playEffect);
 
             MissionState? resolvedState = state ?? ResolveMissionState(mission, defaultToRunning);
+            string resolvedObjective = objectiveDescription ?? ResolveMissionObjective(mission);
             string resolvedProgress = progressDescription ?? ResolveMissionProgress(mission);
-            return new MissionViewData(mission, resolvedState ?? MissionState.Running, objectiveDescription, resolvedProgress, playEffect);
+            return new MissionViewData(mission, resolvedState ?? MissionState.Running, resolvedObjective, resolvedProgress, playEffect);
         }
 
         private MissionState? ResolveMissionState(MissionDataSO mission, bool defaultToRunning = false)
@@ -89,6 +92,22 @@ namespace Code.UI.InGame.MainHud
                    model.MissionProgressDescriptions.TryGetValue(mission, out string progressDesc)
                 ? progressDesc
                 : null;
+        }
+
+        private string ResolveMissionObjective(MissionDataSO mission)
+        {
+            if (mission == null)
+                return null;
+
+            if (model != null &&
+                model.MissionObjectiveDescriptions != null &&
+                model.MissionObjectiveDescriptions.TryGetValue(mission, out string objectiveDesc))
+            {
+                return objectiveDesc;
+            }
+
+            MissionLogic logic = mission.GetInstance();
+            return logic != null ? mission.GetObjectiveDescription(logic) : null;
         }
     }
 }

@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e1366537a5f48d390fbedb699190d89, type: 3}
+  m_Name: CheatBattlefieldCatalog
+  m_EditorClassIdentifier: 
+  stages:
+  - stage: {fileID: 11400000, guid: 537a652208321dd42a562fa9b42fd326, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 36e581baa7c380a4a9962902cc4c2a73, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: f726d88cbc4caba44b082bdab347dd05, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: a9a9aae3e116dda4fac264d214e4ab96, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 3a6ee853a6752064f91497043bcdca22, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 2228041962688674793067c42cc44282, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 6e1f03629acfabf4f87fb92dee81e680, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 30fe590a833f1b2468c9c031b20bfb0b, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 1d4f9eacf15e47b4091dfe8209a11975, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 881f0fc1457530c43ba4093464582997, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 2f39e1230871ed446a078a97d5174c81, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 4ee778103cff0fc4c995b37f40136652, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 1f9e8b57f9db5f04aa1ed1cfe70967df, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 819fa1d8e2b2701498f08bf0abfc2632, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: f89b6d854e3100240a237993a993192b, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 0a0bfa3fe75e71d4184ba435190fb7f3, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: a104fa0fde1713a4db95ba0fb69723ec, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: dc16ef4aa6181e64d8844531f35e6d80, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: d0dfae9a909562b49b305e6ba8a5cd00, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 355e2177155c55a4f9f55c17c66e371d, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 72fab4e5d677af845b9b51a97386ccbe, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 37ed59f8795114f4d950761791f4b9ed, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 4839dd9258611b441b89a1d2673bf8a2, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: e7e7fd92563268f47aa02a63cedcf9d9, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: ecfadf9fbf83655419257201429a6b01, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: cc4a102c78ad0a9469093bf424ce9e02, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 5f78242b075bca444a9b2232aea9ff05, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: eca6f75d01a2a8a498adb72fc364c010, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 36691d2665a286c44b5a5cfce0cb9411, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 1e1c45021ce215845b1c338378ff57bf, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: fd47b506c8901284181d4b9b3a5d1cb2, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: a020e1f674c3d3d47ac94ffa5400f536, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: b9afad13430d2034d8d3861e91f3c672, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 12ffe37c04653194da6db414fea34791, type: 2}
+    battlefields: []
+  - stage: {fileID: 11400000, guid: 8fbf49a876c598e49912cae77a147eeb, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 50fcb3328ae116f4180636bcdc7543f4, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 0558dbd2f47c0c24ea3c042de6eebf19, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 7b933b6285739ba41a8fd862488938bc, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 99184873bc58e2542809236e161204b7, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 13bb992d56d56f24196c085f54eb2bdc, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: b7827ab9aaf1df646949348c805d7449, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 67f4312789968c04990abe7f67eb976a, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: f4754bc434e4e6a4cbd856aa6d356b2d, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 942d3dcbf5bccec4f8669db87c5dc2de, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: f06085bdf30a39444959b86c06c4d9b7, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 35ae1c331bea1524ea3a168aa47799f3, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: c91c6c26efc2d3944874eca2360cf0c5, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 8691c6fc195ddbd4394cd6feb66f0196, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 92a890f37da2ddc4faab99fb7bd15c85, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 2c2bf52e22eb35045b8a8e87f3771639, type: 2}
+      triggerParentName: BattleCamBundle
+  - stage: {fileID: 11400000, guid: 655058134031dd84fa511126a3f11dee, type: 2}
+    battlefields:
+    - battlefield: {fileID: 11400000, guid: 37ed59f8795114f4d950761791f4b9ed, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 4839dd9258611b441b89a1d2673bf8a2, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: e7e7fd92563268f47aa02a63cedcf9d9, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: ecfadf9fbf83655419257201429a6b01, type: 2}
+      triggerParentName: BattleCamBundle
+    - battlefield: {fileID: 11400000, guid: 9c53196d998ee8c4aadcfcc373677c20, type: 2}
+      triggerParentName: BattleCamBundle

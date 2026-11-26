@@ -15,8 +15,9 @@ namespace Code.Players.States
 
         private bool _canSlotChanged;
 
-        public PlayerCanAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _soulManagement = entity.GetModule<PlayerSoulManagement>();
             _attackCompo = entity.GetModule<PlayerAttackComponent>();
 
@@ -37,7 +38,23 @@ namespace Code.Players.States
 
         protected virtual void HandleAttackPressed()
         {
-            _preInputModule.AddToBuffer("ATTACK", 1);
+            _attackCompo.BufferNormalAttack(_movement.IsGrounded);
+        }
+
+        protected override bool NextState()
+        {
+            if (!_preInputModule.TryPeekNextAction(out var next)) return false;
+
+            if (next.StateName == "ATTACK")
+                _attackCompo.SetBufferedAttackInput(next.Id);
+            else
+            {
+                var skillState = _skillManagement.CurrentUseActiveSkill?.SkillData as IStateChangeable;
+                if (skillState == null || next.StateName != skillState.StateData.stateName)
+                    _attackCompo.ClearComboNumber();
+            }
+
+            return base.NextState();
         }
 
         private async void HandleSlotChangePressed()
@@ -46,7 +63,6 @@ namespace Code.Players.States
 
             _canSlotChanged = false;
 
-            //Slot change section
             if (_soulManagement.CanChangeSlot())
                 _soulManagement.ChangeSlot();
 
@@ -64,18 +80,20 @@ namespace Code.Players.States
 
             var skill = _skillManagement.GetEquipSkill<Skill>(keyType);
             SkillUseFailType failType = SkillUseFailType.NONE;
-            
+
             if (skill == null || !skill.CanUseSkill(out failType))
             {
-                //스킬 없음 Feedback보내기
                 if (skill != null)
+                {
+                    _skillManagement.OnSkillUseFailEvent?.Invoke(failType);
                     Debug.Log($"스킬이 사용가능 조건을 불충족 했습니다. : {failType}");
+                }
                 else
                     Debug.Log($"장착하고 있는 스킬 없음 {keyType}");
 
                 return;
             }
-            
+
             _skillManagement.SetCurrentSkill(skill);
 
             if (skill.SkillData is IStateChangeable stateChangeable)
@@ -105,7 +123,7 @@ namespace Code.Players.States
         {
             _player.PlayerInput.OnAttackPressed -= HandleAttackPressed;
             _player.PlayerInput.OnSlotChangePressed -= HandleSlotChangePressed;
-            
+
             base.Exit();
         }
     }

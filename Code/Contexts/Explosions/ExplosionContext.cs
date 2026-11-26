@@ -8,9 +8,9 @@ using UnityEngine;
 
 namespace Code.Contexts.Explosions
 {
-    public class ExplosionContext : CombatSummonContext<ExplosionDataSO>   
+    public class ExplosionContext : CombatSummonContext
     {
-        public ExplosionContext(ModuleOwner owner, Vector3 position, Vector3 rotation, ExplosionDataSO data, IAttackSource source, DamageContext damageContext, bool canStackCombo) : base(owner, position, rotation, data, source, damageContext, canStackCombo)
+        public ExplosionContext(ModuleOwner owner, Vector3 position, Vector3 rotation, IAttackSource source) : base(owner, position, rotation, source)
         {
         }
     }

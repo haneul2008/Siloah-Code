@@ -13,7 +13,7 @@ using UnityEngine.Serialization;
 
 namespace Code.Skills.ActiveSkills.WaterSouls.WaveSkills
 {
-    public class WaveSkill : Skill<WaveSkillDataSO>
+    public class WaveSkill : ActiveSkill<WaveSkillDataSO>
     {
         [SerializeField] private Transform waveTrm;
 

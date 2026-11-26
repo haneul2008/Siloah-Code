@@ -9,6 +9,12 @@ using UnityEngine.Events;
 
 namespace Code.Enemies.Core.BossSystem.Bosses
 {
+    public enum JewelType
+    {
+        Green,
+        Red,
+        Purple
+    }
     public class JewelerBoss : Boss
     {
         [SerializeField] private Color angryColor;
@@ -21,6 +27,7 @@ namespace Code.Enemies.Core.BossSystem.Bosses
         public bool IsAngry { get; private set; }
         
         public UnityEvent OnBossDestroy;
+        public UnityEvent OnBossAngry;
         
         protected override void Awake()
         {
@@ -46,12 +53,11 @@ namespace Code.Enemies.Core.BossSystem.Bosses
             if (!CheckCanKnockback(knockBackData, knockbackMultiplier)) return;
             
             base.KnockBack(deadKnockBackData, xDirection, knockbackMultiplier);
-            StateChannel.SendEventMessage(EnemyStateEnum.AIRBONE);
         }
         
         public override void ApplyStatus(StatusPayLoad payLoad)
         {
-            StatusDataSO statusData = StatusCompo.GetStatusData(payLoad.StatusType);
+            StatusDataSO statusData = StatusCompo.GetStatusData(payLoad.statusType);
             if(statusData.stackType == StatusStackType.NonStackable) return;
             
             base.ApplyStatus(payLoad);
@@ -70,6 +76,7 @@ namespace Code.Enemies.Core.BossSystem.Bosses
             IsAngry = true;
             _enemyRenderer.Color = angryColor;
             _statCompo.AddModifier(damageStat, this, 50);
+            OnBossAngry?.Invoke();
         }
 
         [BlackboardEnum]
@@ -78,6 +85,14 @@ namespace Code.Enemies.Core.BossSystem.Bosses
             LeftField,
             RightField,
             Platform,
+        }
+        
+        [BlackboardEnum]
+        public enum JewelType
+        {
+            Purple,
+            Green,
+            Red
         }
     }
 }

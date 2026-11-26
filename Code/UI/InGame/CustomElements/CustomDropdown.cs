@@ -10,7 +10,7 @@ using UnityEngine.EventSystems;
 namespace Code.UI.InGame.CustomElements
 {
     [RequireComponent(typeof(UIViewElement))]
-    public abstract class CustomDropdown<T> : TMP_Dropdown where T : Enum
+    public abstract class CustomDropdown<T> : TMP_Dropdown, IFocusable, IActivable where T : Enum
     {
         [Serializable]
         private class DropdownOption
@@ -24,6 +24,8 @@ namespace Code.UI.InGame.CustomElements
         private bool _isExpanded;
 
         public Action<T> OnValueChanged;
+        public Action Focused { get; set; }
+        public Action<bool> Activated { get; set; }
 
         public T Value { get; protected set; }
 
@@ -72,7 +74,9 @@ namespace Code.UI.InGame.CustomElements
         public override void OnSelect(BaseEventData eventData)
         {
             base.OnSelect(eventData);
+            Focused?.Invoke();
             _viewElement.AddState(UIStringKeys.FocusKey).Forget();
+            _viewElement.PlayEffect(UIStringKeys.FocusKey).Forget();
         }
 
         public override void OnDeselect(BaseEventData eventData)
@@ -82,13 +86,15 @@ namespace Code.UI.InGame.CustomElements
                 return;
 
             _viewElement.RemoveState(UIStringKeys.FocusKey).Forget();
+            _viewElement.PlayEffect(UIStringKeys.DefocusKey).Forget();
         }
-
+        
         protected override GameObject CreateDropdownList(GameObject template)
         {
             _isExpanded = true;
             HandleExpand(true);
             _viewElement.AddState(UIStringKeys.FocusKey).Forget();
+            _viewElement.PlayEffect(UIStringKeys.FocusKey).Forget();
             return base.CreateDropdownList(template);
         }
 
@@ -106,12 +112,24 @@ namespace Code.UI.InGame.CustomElements
         {
         }
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            Activated?.Invoke(true);
+        }
+        
         protected override void OnDisable()
         {
             _isExpanded = false;
             if (_viewElement != null)
+            {
                 _viewElement?.RemoveState(UIStringKeys.FocusKey).Forget();
+                _viewElement?.PlayEffect(UIStringKeys.DefocusKey).Forget();
+            }
+            Activated?.Invoke(false);
+
             base.OnDisable();
         }
+
     }
 }

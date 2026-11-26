@@ -5,8 +5,9 @@ namespace Code.Players.States
 {
     public abstract class PlayerAirState : PlayerCanAttackState
     {
-        public PlayerAirState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()

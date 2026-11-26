@@ -1,3 +1,4 @@
+using System;
 using Code.Entities;
 using Code.Skills.Core;
 using Code.Utility.Properties;
@@ -5,10 +6,12 @@ using UnityEngine;
 
 namespace Code.Players.States.PlayerSkillStates
 {
+    [Serializable]
     public class PlayerStandActiveSkillState : PlayerActiveSkillState
     {
-        public PlayerStandActiveSkillState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()

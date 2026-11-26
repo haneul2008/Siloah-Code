@@ -14,7 +14,7 @@ namespace Code.UI.InGame
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private UIInputSO inputSO;
         public UIStateType StateType => UIStateType.TempEnd;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public async UniTask OnEnter()
         {
             canvas.enabled = true;

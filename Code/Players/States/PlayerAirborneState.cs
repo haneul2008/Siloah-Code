@@ -1,3 +1,4 @@
+using System;
 using Code.Combat;
 using Code.Entities;
 using Code.Utility.Properties;
@@ -5,13 +6,15 @@ using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerAirborneState : PlayerState
     {
         private HealthModule _health;
         private bool _isBoundEnd;
         
-        public PlayerAirborneState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _health = entity.GetModule<HealthModule>();
             
             Debug.Assert(_health != null, $"Health module is not found: {entity.name}");

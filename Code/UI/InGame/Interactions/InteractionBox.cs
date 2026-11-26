@@ -18,7 +18,7 @@ namespace Code.UI.InGame.Interactions
         private float _offset;
 
         private bool _readyToHide;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         private Pool _pool;
         public void SetUpPool(Pool pool) => _pool = pool;
 

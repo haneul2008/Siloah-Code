@@ -12,18 +12,15 @@ namespace Code.UI.InGame.MainHud.Vital
 {
     public class ManaPointBars : MonoBehaviour, IUIBindable
     {
-        [Header("UI Components")] [SerializeField]
-        private StatPointBar subManaBar;
+        [Header("UI Components")] 
+        
+        [SerializeField] private StatPointMeter mainManaBar;
+        [SerializeField] private StatPointMeter subManaBar;
+        // [SerializeField] private UIViewElement mainBackground;
+        // [SerializeField] private UIViewElement subBackground;
 
-        [SerializeField] private StatPointBar mainManaBar;
-        [SerializeField] private UIViewElement mainBackground;
-        [SerializeField] private UIViewElement subBackground;
-
-        [Header("Settings")] [SerializeField] private ManaPointColors godManaColors;
-        [SerializeField] private ManaPointColors devilManaColors;
-
-        private Dictionary<PlayerUIProperty, StatPointBar> _manaBars;
-        private Dictionary<PlayerUIProperty, ManaPointColors> _manaColors;
+        private Dictionary<PlayerUIProperty, StatPointMeter> _manaBars;
+        private Dictionary<PlayerUIProperty, Color[]> _manaColors;
         private SoulType _activeSoulType = SoulType.NONE;
         private SoulType _defaultType = SoulType.GOD;
 
@@ -39,15 +36,17 @@ namespace Code.UI.InGame.MainHud.Vital
             if (_manaBars != null) return;
 
             mainManaBar.SetBindKey(PlayerUIProperty.PlayerGodMana);
+            var godManaColors = mainManaBar.GetColors();
             subManaBar.SetBindKey(PlayerUIProperty.PlayerDevilMana);
+            var devilManaColors  = subManaBar.GetColors();
 
-            _manaBars = new Dictionary<PlayerUIProperty, StatPointBar>
+            _manaBars = new Dictionary<PlayerUIProperty, StatPointMeter>
             {
                 { PlayerUIProperty.PlayerGodMana, mainManaBar },
                 { PlayerUIProperty.PlayerDevilMana, subManaBar }
             };
 
-            _manaColors = new Dictionary<PlayerUIProperty, ManaPointColors>
+            _manaColors = new Dictionary<PlayerUIProperty, Color[]>
             {
                 { PlayerUIProperty.PlayerGodMana, godManaColors },
                 { PlayerUIProperty.PlayerDevilMana, devilManaColors }
@@ -73,52 +72,54 @@ namespace Code.UI.InGame.MainHud.Vital
         public void SetMainMana(SoulType t)
         {
             // if (t == _activeSoulType) return;
-
+            // Debug.Log("Set main mana");
 
             if (!(_activeSoulType == SoulType.NONE && t == _defaultType) && t != _activeSoulType)
             {
                 var mainVal = mainManaBar.Value;
                 mainManaBar.SetValueInstant(subManaBar.Value);
+                // Debug.Log($"Swapped values {mainVal} and {subManaBar.Value}");
                 subManaBar.SetValueInstant(mainVal);
                 (_manaBars[PlayerUIProperty.PlayerGodMana], _manaBars[PlayerUIProperty.PlayerDevilMana]) =
                     (_manaBars[PlayerUIProperty.PlayerDevilMana], _manaBars[PlayerUIProperty.PlayerGodMana]);
             }
             _activeSoulType = t;
-            UpdateBackground(t);
+            // UpdateBackground(t);
             UpdateBarColors(t);
         }
 
-        private void UpdateBackground(SoulType t)
-        {
-            string mainKey;
-            string subKey;
-
-            if (t == SoulType.GOD)
-            {
-                mainKey = UIStringKeys.GodKey;
-                subKey = UIStringKeys.DevilKey;
-            }
-            else
-            {
-                mainKey = UIStringKeys.DevilKey;
-                subKey = UIStringKeys.GodKey;
-            }
-
-            mainBackground.RemoveState(subKey).Forget();
-            mainBackground.AddState(mainKey).Forget();
-
-            subBackground.RemoveState(mainKey).Forget();
-            subBackground.AddState(subKey).Forget();
-        }
+        // private void UpdateBackground(SoulType t)
+        // {
+        //     string mainKey;
+        //     string subKey;
+        //
+        //     if (t == SoulType.GOD)
+        //     {
+        //         mainKey = UIStringKeys.GodKey;
+        //         subKey = UIStringKeys.DevilKey;
+        //     }
+        //     else
+        //     {
+        //         mainKey = UIStringKeys.DevilKey;
+        //         subKey = UIStringKeys.GodKey;
+        //     }
+        //
+        //     mainBackground.RemoveState(subKey).Forget();
+        //     mainBackground.AddState(mainKey).Forget();
+        //
+        //     subBackground.RemoveState(mainKey).Forget();
+        //     subBackground.AddState(subKey).Forget();
+        // }
 
         private void UpdateBarColors(SoulType t)
         {
+            // Debug.Log("Setting colors");
             var mainProp = t == SoulType.GOD ? PlayerUIProperty.PlayerGodMana : PlayerUIProperty.PlayerDevilMana;
             var subProp = t == SoulType.GOD ? PlayerUIProperty.PlayerDevilMana : PlayerUIProperty.PlayerGodMana;
             if (_manaBars.TryGetValue(mainProp, out var bar))
-                bar.SetSliderColors(_manaColors[mainProp]);
+                bar.SetColors(_manaColors[mainProp]);
             if (_manaBars.TryGetValue(subProp, out var sbar))
-                sbar.SetSliderColors(_manaColors[subProp]);
+                sbar.SetColors(_manaColors[subProp]);
         }
     }
 }

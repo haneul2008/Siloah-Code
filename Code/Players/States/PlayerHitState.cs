@@ -1,3 +1,4 @@
+using System;
 using Code.Combat;
 using Code.Entities;
 using Code.Players.Modules;
@@ -6,13 +7,15 @@ using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerHitState : PlayerState
     {
         private HealthModule _health;
         private PlayerInvincibleModule _invincibleModule;
         
-        public PlayerHitState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _health = entity.GetModule<HealthModule>();
             _invincibleModule = entity.GetModule<PlayerInvincibleModule>();
             
@@ -39,9 +42,8 @@ namespace Code.Players.States
         {
             base.Update();
 
-            if (!_isTriggerCall) return;
+            if (!IsAnimationComplete()) return;
             
-            _isTriggerCall = false;
             if (_player.IsDead)
             {
                 _isForceUpdate = false;

@@ -26,7 +26,7 @@ namespace Code.UI.InGame.Map
         public Selectable DefaultFocusable => mapSectionGroup.DefaultFocusable;
 
         public UIStateType StateType => UIStateType.Map;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
 
         public Action<StageDataSO> OnStageFocus;
         public Action<StageDataSO> OnStagePress;
@@ -65,7 +65,6 @@ namespace Code.UI.InGame.Map
             base.HandleBinding(key, value);
             if (!Equals(key, MapUIProperty.LastStage)) return;
             if (value is not StageDataSO last) return;
-            Debug.Log($"last stage was {last}");
             mapListSection.SetDefaultStamp(last);
         }
 
@@ -83,6 +82,9 @@ namespace Code.UI.InGame.Map
 
         private void HandleStageFocus(StageDataSO obj) => OnStageFocus?.Invoke(obj);
 
-        private void HandleStagePress(StageDataSO obj) => OnStagePress?.Invoke(obj);
+        private void HandleStagePress(StageDataSO obj)
+        {
+            OnStagePress?.Invoke(obj);
+        }
     }
 }

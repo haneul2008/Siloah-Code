@@ -47,9 +47,19 @@ namespace Code.Enemies.Summon.Projectiles
             float timer = duration;
             Vector3 energyBallDir = Vector3.forward;
             
+            Vector3 facingDir = EntityUtility.GetFacingDirection(_enemy);
             Vector3 targetPos = _enemy.PlayerFinder.Target.transform.position;
             targetPos.y = transform.position.y;
             energyBallDir = (targetPos - transform.position).normalized;
+            
+            if (targetPos.x < transform.position.x && facingDir == Vector3.right)
+            {
+                energyBallDir = Vector3.right;
+            }
+            else if (targetPos.x > transform.position.x && facingDir == Vector3.left)
+            {
+                energyBallDir = Vector3.left;
+            }
         
             while (timer > 0)
             {

@@ -9,6 +9,7 @@ namespace Code.Enemies.Core.Spawner
 
         public override void Spawn()
         {
+            if (IsSpawnCancelled) return;
             base.Spawn();
             
             Vector3 offset = new Vector3(

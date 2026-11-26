@@ -12,6 +12,7 @@ namespace Code.Statuses.Impl
         public StatSO majorStat;
         public PoolItemSO explosionItem;
         public AttackDataSO attackData;
+        public Color signatureColor;
         public GameEventChannelSO statusChannel;
         public float duration;
         public int targetHit;

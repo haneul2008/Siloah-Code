@@ -59,7 +59,13 @@ namespace Code.UI.UIStateMachine
         private void HandleInputEnabled(SetUIInputEnableEvent obj)
         {
             if (inputModule == null) return;
+            eventSystem.enabled = obj.Enabled;
             inputModule.enabled = obj.Enabled;
+
+            if (obj.Enabled && inputModule.submit.action != null && !inputModule.submit.action.enabled)
+            {
+                inputModule.submit.action.Enable();
+            }
         }
 
         private void LateUpdate()

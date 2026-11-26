@@ -4,6 +4,7 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR;
 
 namespace Code.UI.InGame
 {
@@ -24,8 +25,9 @@ namespace Code.UI.InGame
         private TEnum _currentKey;
         private UISection _currentSection;
         private bool _isChanging;
+        private PointerHandler[] _sectionPointerHandlers;
 
-        private Dictionary<TEnum, UISection> _sections;
+        protected Dictionary<TEnum, UISection> _sections;
         
         public Selectable DefaultFocusable
         {
@@ -40,6 +42,7 @@ namespace Code.UI.InGame
         private void Awake()
         {
             _sections = items.ToDictionary(x => x.Key, x => x.Value);
+            _sectionPointerHandlers = GetComponentsInChildren<PointerHandler>(true);
         }
         public void SetSection(TEnum sectionType)
         {
@@ -58,7 +61,10 @@ namespace Code.UI.InGame
             _isChanging = true;
             try
             {
-                DeactivateCurrentSection();
+                SetMovementInputBlocked(true);
+
+                ChangeState(sectionType);
+                DeactivateCurrentSection(_currentKey);
                 await nextSection.SetFocus(true);
                 _currentSection = nextSection;
                 if (!Equals(_currentKey, sectionType))
@@ -69,16 +75,31 @@ namespace Code.UI.InGame
             }
             finally
             {
+                SetMovementInputBlocked(false);
                 _isChanging = false;
             }
         }
 
-        private void DeactivateCurrentSection()
+        private void SetMovementInputBlocked(bool blocked)
         {
-            if (_currentSection == null) return;
+            if (_sectionPointerHandlers == null) return;
+            foreach (var pointerHandler in _sectionPointerHandlers)
+            {
+                if (pointerHandler != null)
+                    pointerHandler.SetMovementInputBlocked(blocked);
+            }
+        }
 
-            OnDisableSection?.Invoke(_currentKey);
-            _currentSection.SetFocus(false).Forget();
+        protected virtual void ChangeState(TEnum sectionType)
+        {
+        }
+
+        protected virtual void DeactivateCurrentSection(TEnum prevKey)
+        {
+            if (!_sections.TryGetValue(prevKey, out var section) || section == null) return;
+
+            OnDisableSection?.Invoke(prevKey);
+            section.SetFocus(false).Forget();
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Code.UI.TextObjects
         [SerializeField] private float testDuration = 2f;
         private Pool _pool;
         [field: SerializeField] public PoolItemSO PoolItem { get; private set; }
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         
         public void SetUpPool(Pool pool) => _pool = pool;
 

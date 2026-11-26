@@ -9,12 +9,11 @@ namespace Code.UI.InGame.Setting
     {
         [SerializeField] private GameEventChannelSO uiChannel;
         public UIStateType StateType => UIStateType.Setting;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
 
         private bool _isSubFocused;
         public async UniTask OnEnter()
         {
-            Debug.Log("Enter setting");
             canvas.enabled = true;
             OnRevertScreen?.Invoke();
             await element.RemoveState(UIStringKeys.HideKey);

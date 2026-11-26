@@ -22,8 +22,8 @@ namespace Code.Enemies.Core.EnemyModules
 
         public void SetEnemyData(EnemyDataSO enemyData)
         {
-            propertyManager.SetProperty(visual, _propertyBlock, isDeadProperty, 0);
-            visual.enabled = true;
+            propertyManager.SetProperty(Visual, _propertyBlock, isDeadProperty, 0);
+            Visual.enabled = true;
         }
     }
 }

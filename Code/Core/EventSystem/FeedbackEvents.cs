@@ -26,15 +26,17 @@ namespace EventSystem
         public bool isCritical;
         public bool isPower;
         public bool isKill;
+        public Color forceColor;
 
         public DamageTextFeedbackEvent Initializer(
-            int amount, Vector3 pos, bool critical = false, bool power = false, bool kill = false)
+            int amount, Vector3 pos, bool critical = false, bool power = false, bool kill = false, Color color = default)
         {
             damage = amount;
             position = pos;
             isCritical = critical;
             isPower = power;
             isKill = kill;
+            forceColor = color;
             return this;
         }
     }

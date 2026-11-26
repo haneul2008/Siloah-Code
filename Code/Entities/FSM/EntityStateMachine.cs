@@ -10,6 +10,7 @@ namespace Code.Entities.FSM
         public bool CanStateChangeable { get; set; } = true;
         public EntityState CurrentState { get; private set; }
         public string CurrentStateName { get; private set; }
+        public event Action<EntityState> OnStateChanged;
         
         private EntityState _prevState;
 
@@ -25,8 +26,8 @@ namespace Code.Entities.FSM
             {
                 Type type = Type.GetType(state.className);
                 Debug.Assert(type != null, $"Finding type is null : {state.className}");
-                EntityState entityState = Activator.CreateInstance(type, entity, state.animationParam)
-                                        as EntityState;
+                EntityState entityState = state.GetInstance();
+                entityState.InitState(entity, state.animationParam);
                 _states.Add(state.stateName, entityState);
                 _stateDatas.Add(state.stateName, state);
             }
@@ -53,6 +54,7 @@ namespace Code.Entities.FSM
             _prevState = CurrentState;
             CurrentState = newState;
             CurrentStateName = newStateName;
+            OnStateChanged?.Invoke(newState);
             
             CurrentState.Enter();
         }

@@ -1,3 +1,4 @@
+using System;
 using Code.Entities;
 using Code.Entities.Modules;
 using Code.Interactable;
@@ -6,13 +7,15 @@ using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerInteractState : PlayerCanInvincibilityState
     {
         private EntityRenderer _renderer;
         private Interactor _interactor;
 
-        public PlayerInteractState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _interactor = entity.GetModule<Interactor>();
             _renderer = entity.GetModule<EntityRenderer>();
 
@@ -41,7 +44,7 @@ namespace Code.Players.States
         {
             base.Update();
 
-            if (_isTriggerCall)
+            if (IsAnimationComplete())
                 _player.ChangeState("IDLE");
         }
 

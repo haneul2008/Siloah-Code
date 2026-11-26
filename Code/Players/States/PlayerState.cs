@@ -11,8 +11,9 @@ namespace Code.Players.States
         protected Player _player;
         protected EntityMovement _movement;
         
-        public PlayerState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _player = entity as Player;
             if (_player == null)
             {

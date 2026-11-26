@@ -12,8 +12,9 @@ namespace Code.Vehicles.States
         protected EntityMovement _movement;
         protected EntityRenderer _renderer;
         
-        public VehicleState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _owner = entity as Vehicle;
             if (_owner == null)
             {
@@ -26,24 +27,6 @@ namespace Code.Vehicles.States
             
             Debug.Assert(_renderer != null, "state variable: renderer is null");
             Debug.Assert(_movement != null, "state variable: movement is null");
-        }
-
-        public override void Enter()
-        {
-            base.Enter();
-            _owner.PlayerInput.OnInteractPressed += HandleInteractPressed;
-        }
-
-        private void HandleInteractPressed()
-        {
-            _owner.ChangeState("WAIT");
-        }
-
-        public override void Exit()
-        {
-            _movement.StopMovement();
-            _owner.PlayerInput.OnInteractPressed -= HandleInteractPressed;
-            base.Exit();
         }
     }
 }

@@ -2,7 +2,8 @@
     "name": "AsemblyPreBuild.Editor",
     "rootNamespace": "",
     "references": [
-        "GUID:3500d10a70db1924aaccd7aa80a1fa43"
+        "GUID:3500d10a70db1924aaccd7aa80a1fa43",
+        "GUID:4b5ce3aaa0ff1254680a000a822b7bd4"
     ],
     "includePlatforms": [
         "Editor"

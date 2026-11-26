@@ -12,7 +12,6 @@ namespace Code.UI.InGame.Setting.KeySetting
     public abstract class BindItem : KeyIcon
     {
         [SerializeField] private UIViewElement listeningElement;
-        [SerializeField] private string labelName;
         [SerializeField] private TextMeshProUGUI label;
         [SerializeField] private PointerHandler pointerHandler;
         
@@ -23,11 +22,9 @@ namespace Code.UI.InGame.Setting.KeySetting
         
         protected UIInputBindSO BindSO { get; private set; }
         protected DeviceType DeviceType { get; private set; }
-        private void Awake()
+        private new void Awake()
         {
             pointerHandler.Pressed += HandlePressed;
-
-            label.text = labelName;
         }
 
         public virtual void Initialize(UIInputBindSO bind, DeviceType device)
@@ -48,7 +45,7 @@ namespace Code.UI.InGame.Setting.KeySetting
             Refresh();
         }
 
-        private void OnDestroy()
+        private new void OnDestroy()
         {
             pointerHandler.Pressed -= HandlePressed;
             if (BindSO != null)
@@ -59,6 +56,9 @@ namespace Code.UI.InGame.Setting.KeySetting
 
         private void HandlePressed()
         {
+            if (BindSO == null || !BindSO.IsDeviceActive(DeviceType))
+                return;
+
             OnBindItemClick?.Invoke(this);
             listeningElement.AddState(UIStringKeys.ListeningKey, 10).Forget();
             
@@ -73,16 +73,15 @@ namespace Code.UI.InGame.Setting.KeySetting
             Refresh();
         }
 
-        protected abstract void Refresh();
-        protected abstract void TriggerRebind();
-#if UNITY_EDITOR
-
-        private void OnValidate()
+        protected override void HandleDeviceChange(DeviceType deviceType)
         {
-            if (label != null)
-                label.text = labelName;
+            // A BindItem belongs to one fixed rebinding control. The global
+            // device event still updates the rest of the UI, but must not
+            // overwrite this item's icon with the last-used device type.
+            Refresh();
         }
 
-#endif
+        protected abstract void Refresh();
+        protected abstract void TriggerRebind();
     }
 }

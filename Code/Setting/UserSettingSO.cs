@@ -1,6 +1,8 @@
 using System.IO;
 using Code.SaveSystem;
 using EventSystem;
+using Cysharp.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
 
@@ -12,14 +14,15 @@ namespace Code.Setting
         private const string DefaultUserDataFileName = "UserData";
 
         [SerializeField] private GameEventChannelSO settingChannel;
+        [SerializeField] private TMP_FontAsset japaneseFallbackFont;
         public UserData userData;
         public VolumeData volumeData;
         public DisplayData displayData;
 
-        public void Initialize()
+        public async UniTask InitializeAsync()
         {
             LoadFile();
-            ApplyLanguageToLocalization(userData.language);
+            await ApplyLanguageToLocalizationAsync(userData.language);
             settingChannel.RaiseEvent(SettingEvents.OnDeviceChangeEvent.Initializer(userData.deviceType));
             settingChannel.RaiseEvent(SettingEvents.OnLanguageChangeEvent.Initializer(userData.language));
         }
@@ -44,11 +47,11 @@ namespace Code.Setting
         }
 
 
-        public void SetLanguage(LanguageType language)
+        public async UniTask SetLanguageAsync(LanguageType language)
         {
             userData.SetLanguage(language);
             userData.Save(GetUserDataSavePath());
-            ApplyLanguageToLocalization(language);
+            await ApplyLanguageToLocalizationAsync(language);
 
             settingChannel.RaiseEvent(SettingEvents.OnLanguageChangeEvent.Initializer(userData.language));
         }
@@ -56,6 +59,7 @@ namespace Code.Setting
         public void SetDeviceType(DeviceType dtype)
         {
             userData.SetDeviceType(dtype);
+            userData.Save(GetUserDataSavePath());
             settingChannel.RaiseEvent(SettingEvents.OnDeviceChangeEvent.Initializer(userData.deviceType));
         }
 
@@ -103,11 +107,12 @@ namespace Code.Setting
             return string.IsNullOrWhiteSpace(userData.FileName) && path == GetPath();
         }
 
-        private static void ApplyLanguageToLocalization(LanguageType language)
+        private async UniTask ApplyLanguageToLocalizationAsync(LanguageType language)
         {
-            LocalizationSettings.InitializationOperation.WaitForCompletion();
+            await LocalizationSettings.InitializationOperation.Task;
 
-            var locale = LocalizationSettings.AvailableLocales.GetLocale(language.ToString());
+            var localeCode = language == LanguageType.cn ? "zh-Hans" : language.ToString();
+            var locale = LocalizationSettings.AvailableLocales.GetLocale(localeCode);
             if (locale == null)
             {
                 Debug.LogWarning($"[PlayerSettingSo] Language {language} not supported");
@@ -124,7 +129,26 @@ namespace Code.Setting
                 return;
             }
 
+            SetJapaneseFontPriority(locale.Identifier.Code == "ja");
             LocalizationSettings.SelectedLocale = locale;
+        }
+
+        private void SetJapaneseFontPriority(bool preferJapanese)
+        {
+            if (japaneseFallbackFont == null)
+                return;
+
+            var fallbacks = TMP_Settings.fallbackFontAssets;
+            if (fallbacks == null)
+                return;
+
+            var currentIndex = fallbacks.IndexOf(japaneseFallbackFont);
+            var targetIndex = preferJapanese ? 0 : fallbacks.Count - 1;
+            if (currentIndex < 0 || currentIndex == targetIndex)
+                return;
+
+            fallbacks.RemoveAt(currentIndex);
+            fallbacks.Insert(targetIndex, japaneseFallbackFont);
         }
         
 #if UNITY_EDITOR

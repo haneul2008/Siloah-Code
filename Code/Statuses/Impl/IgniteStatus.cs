@@ -15,10 +15,10 @@ namespace Code.Statuses.Impl
         public UnityEvent OnExplosionEvent;
         
         [SerializeField] private Transform gaugeTrm;
+        [SerializeField] private StatSO igniteHitCountStat;
         
         private IDamageable _damageableOwner;
         private IgniteStatusDataSO _castedData;
-        private EntityStatCompo _statCompo;
         private HealthModule _health;
         
         private int _currentHit;
@@ -31,7 +31,6 @@ namespace Code.Statuses.Impl
             _damageableOwner = owner as IDamageable;
             Debug.Assert(_damageableOwner != null, $"Owner is not damageable : {owner}");
             
-            _statCompo = owner.GetModule<EntityStatCompo>();
             _health = owner.GetModule<HealthModule>();
             _castedData = StatusData as IgniteStatusDataSO;
 
@@ -70,7 +69,15 @@ namespace Code.Statuses.Impl
             if (!_isActive || context == null) return;
             if(context.AttackData == _castedData.attackData) return;
 
-            _currentHit++;
+            int hitCount = 1;
+            if (context.Source is ModuleOwner targetOwner 
+                && targetOwner.GetModule<EntityStatCompo>() is EntityStatCompo statCompo
+                && statCompo.TryGetStat(igniteHitCountStat, out StatSO stat))
+            {
+                hitCount = Mathf.RoundToInt(stat.Value);
+            }
+
+            _currentHit += hitCount;
             InvokeGaugeNotifyEvent();
 
             if (_currentHit >= _castedData.targetHit)
@@ -98,7 +105,7 @@ namespace Code.Statuses.Impl
             
             DamageModule attackerDamageModule = moduleOwner.GetModule<DamageModule>();
             DamageContext newContext = attackerDamageModule.GetDamageContext(_castedData.majorStat,
-                _castedData.attackData, context.Source, context.Attacker, out _);
+                _castedData.attackData, context.Source, context.Attacker, out _, color: _castedData.signatureColor);
             
             damageable.TakeDamage(newContext);
         }

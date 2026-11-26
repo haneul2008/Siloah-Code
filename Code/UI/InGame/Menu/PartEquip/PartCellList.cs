@@ -61,7 +61,7 @@ namespace Code.UI.InGame.Menu.PartEquip
         public void FocusDefaultItem()
         {
             if (!slotList.IsActive || slotList.DefaultSlot == null) return;
-            slotList.DefaultSlot.PointerHandler.Select();
+            slotList.DefaultSlot.Selectable.Select();
         }
 
         public void FocusItem(PartDataSO part)

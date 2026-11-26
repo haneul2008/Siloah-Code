@@ -42,11 +42,21 @@ namespace Code.Entities.StatSystem
             }
         }
 
-        public void AddModifier(StatSO stat, object key, float value)
-            => GetStat(stat).AddModifier(key, value);
+        public void AddModifier(StatSO stat, object key, float value, bool isOverwrite = false)
+            => GetStat(stat).AddModifier(key, value, isOverwrite);
+        
+        public void AddPercentModifier(StatSO stat, object key, float ratio, bool isOverwrite = false)
+        {
+            float value = GetStat(stat).Value;
+            float increaseValue = value * ratio;
+            GetStat(stat).AddModifier(key, increaseValue, isOverwrite);
+        }
 
         public void RemoveModifier(StatSO stat, object key)
             => GetStat(stat).RemoveModifier(key);
+
+        public void ClearModifier(StatSO stat)
+            => GetStat(stat).ClearModifier();
 
         public void ClearAllStatModifier()
         {

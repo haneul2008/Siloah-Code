@@ -98,9 +98,9 @@ namespace Code.UI.InGame.CustomElements.Navigation
                     continue;
                 }
 
-                prevSlot.SetNavigationTarget(slot.PointerHandler,
+                prevSlot.SetNavigationTarget(slot.Selectable,
                     inversedChildren ? NavigateDirection.Up : NavigateDirection.Down);
-                slot.SetNavigationTarget(prevSlot.PointerHandler,
+                slot.SetNavigationTarget(prevSlot.Selectable,
                     inversedChildren ? NavigateDirection.Down : NavigateDirection.Up);
             }
 
@@ -142,7 +142,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
             var neighbor = neighborList.GetVerticalSlot(i, dir);
             if (neighbor.IsActive)
             {
-                slot.SetNavigationTarget(neighbor.PointerHandler, dir);
+                slot.SetNavigationTarget(neighbor.Selectable, dir);
             }
             else
             {
@@ -164,6 +164,13 @@ namespace Code.UI.InGame.CustomElements.Navigation
             if (!result.IsActive)
                 result = slots.FirstOrDefault(x => x.IsActive);
             return result;
+        }
+        
+        public bool CanNavigate(NavigateDirection direction)
+        {
+            var slotIndex = Align[CenterIdx];
+            var centerSlot = Slots[slotIndex];
+            return centerSlot.GetNavigation(direction) != null;
         }
     }
 }

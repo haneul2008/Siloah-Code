@@ -43,8 +43,11 @@ namespace Code.UI.UIStateMachine
                 }
 
                 StateDictionary.Add(state.StateType, state);
+                if (!TryGetLiveGameObject(state, out var gameObject))
+                    continue;
+
                 state.OnExit().Forget();
-                state.GameObject.SetActive(false);
+                gameObject.SetActive(false);
             }
             
             _initialized = true;
@@ -55,20 +58,33 @@ namespace Code.UI.UIStateMachine
             if(!_initialized) Initialize();
             if (!StateDictionary.TryGetValue(initialStateType, out var state))
             {
-                Debug.Log($"There is no state for {initialStateType}");
                 return;
             }
-            state.GameObject.SetActive(true);
+            if (!TryGetLiveGameObject(state, out var gameObject))
+                return;
+
+            gameObject.SetActive(true);
             CurrentState = state;
             CurrentStateType = state.StateType;
             PreviousState = state;
             await state.OnEnter();
+            if (!this) return;
             uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEndedEvent.Initializer(state));
         }
 
         private void OnDestroy()
         {
             uiEventChannel.RemoveListener<TEvt>(HandleUIStateChangeEvent);
+        }
+
+        protected static bool TryGetLiveGameObject(T state, out GameObject gameObject)
+        {
+            gameObject = null;
+            if (state == null)
+                return false;
+
+            gameObject = state.GameObject;
+            return gameObject != null;
         }
 
         private async void HandleUIStateChangeEvent(TEvt obj)
@@ -86,22 +102,27 @@ namespace Code.UI.UIStateMachine
                 if (CurrentState != null && CurrentState.StateType != newStateType)
                 {
                     await HandleExitState(CurrentState);
+                    if (!this) return;
                 }
 
-                if (CurrentState == null || newStateType != CurrentState.StateType)
+                if ((CurrentState == null || newStateType != CurrentState.StateType) &&
+                    TryGetLiveGameObject(newState, out var newGameObject))
                 {
-                    newState.GameObject.SetActive(true);
+                    newGameObject.SetActive(true);
                     PreviousState = CurrentState;
                     CurrentState = newState;
                     CurrentStateType = newStateType;
                     await HandleNewState(newState);
+                    if (!this) return;
                     uiEventChannel.RaiseEvent(UIEvents.UIStateChangeEndedEvent.Initializer(newState));
                 }
 
                 if (PreviousState != null)
                 {
                     await UniTask.NextFrame();
-                    PreviousState.GameObject.SetActive(false);
+                    if (!this) return;
+                    if (TryGetLiveGameObject(PreviousState, out var previousGameObject))
+                        previousGameObject.SetActive(false);
                 }
             }
             catch (System.Exception e)
@@ -116,11 +137,17 @@ namespace Code.UI.UIStateMachine
 
         protected async virtual UniTask HandleExitState(T prevState)
         {
-            await CurrentState.OnExit();
+            if (!TryGetLiveGameObject(prevState, out _))
+                return;
+
+            await prevState.OnExit();
         }
 
         protected async virtual UniTask HandleNewState(T newState)
         {
+            if (!TryGetLiveGameObject(newState, out _))
+                return;
+
             await newState.OnEnter();
         }
     }

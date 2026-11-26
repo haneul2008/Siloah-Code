@@ -1,8 +1,6 @@
 using Code.Combat;
-using Code.Contexts.Combats;
 using Code.Entities.Modules;
 using Code.Modules;
-using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -17,7 +15,6 @@ namespace Code.Statuses.Impl
         private EntityRenderer _renderer;
         
         private float _lastTime;
-        private Color _defaultColor;
 
         public override void Initialize(ModuleOwner owner)
         {
@@ -28,7 +25,6 @@ namespace Code.Statuses.Impl
             Debug.Assert(_renderer != null, $"renderer module is not found: {owner.name}");
             
             _castedData = StatusData as BurnStatusDataSO;
-            _defaultColor = _renderer.visual.color;
         }
 
         public override void Apply(StatusPayLoad payLoad)
@@ -41,6 +37,7 @@ namespace Code.Statuses.Impl
         public override void UpdateStatus()
         {
             base.UpdateStatus();
+            if (_timer <= 0f) return;
 
             if (_lastTime + _castedData.nextHitTime <= Time.time)
             {
@@ -48,11 +45,20 @@ namespace Code.Statuses.Impl
                 
                 _health?.AddHealth(-_castedData.damage);
                 
-                _renderer.visual.DOColor(_castedData.burnVisualColor, _castedData.colorChangeDuration)
-                    .SetLoops(2, LoopType.Yoyo)
-                    .OnComplete(() => _renderer.Color = _defaultColor);
+                if (_timer <= 0f || !isActiveAndEnabled) return;
+                _renderer.PlayColorFlash(this, _castedData.burnVisualColor, _castedData.colorChangeDuration);
                 OnApplyDamageEvent?.Invoke();
             }
         }
+
+        public override void End()
+        {
+            base.End();
+            if (_renderer != null)
+                _renderer.StopColorFlash(this);
+        }
+
+        private void OnDisable() => End();
+        private void OnDestroy() => End();
     }
 }

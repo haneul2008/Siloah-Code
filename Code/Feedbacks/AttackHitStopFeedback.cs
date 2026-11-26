@@ -1,4 +1,4 @@
-using Code.Players.Modules;
+using Code.Combat;
 using EventSystem;
 using UnityEngine;
 
@@ -6,7 +6,7 @@ namespace Feedbacks
 {
     public class AttackHitStopFeedback : Feedback
     {
-        [SerializeField] private PlayerAttackComponent attackComponent;
+        [SerializeField] private ComboAttackComponent attackComponent;
         [SerializeField] private GameEventChannelSO feedbackChannel;
 
         [Header("Condition")]
@@ -22,7 +22,7 @@ namespace Feedbacks
 
         public override void PlayFeedback()
         {
-            if (attackComponent == null || !attackComponent.IsLastAttackSuccess ||
+            if (attackComponent == null || !attackComponent.IsCurrentHitSuccess ||
                 attackComponent.CurrentActionData?.attackData == null || ShouldSkipSpecialHit())
                 return;
 
@@ -66,7 +66,7 @@ namespace Feedbacks
                    (attackComponent.HasCurrentAttackKill ||
                     attackComponent.IsCurrentAttackCritical ||
                     attackComponent.IsCurrentAttackPower ||
-                    attackComponent.IsCurrentAttackFinisher);
+                    attackComponent.IsCurrentAttackFinisher());
         }
     }
 }

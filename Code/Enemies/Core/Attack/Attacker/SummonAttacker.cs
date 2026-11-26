@@ -22,7 +22,7 @@ namespace Code.Enemies.Core.Attack.Attacker
             _renderer = enemy.GetModule<EntityRenderer>();
         }
 
-        public override void SetupAttacker(AbstactAttackerDataSO attackerData)
+        public override void SetupAttacker(AbstractAttackerDataSO attackerData)
         {
             base.SetupAttacker(attackerData);
             _summonAttackerData = attackerData as SummonAttackerDataSO;
@@ -30,7 +30,7 @@ namespace Code.Enemies.Core.Attack.Attacker
             Debug.Assert(_summonAttackerData != null, "AttackerData is not CastAttackerData");
         }
 
-        public override void StartAttack()
+        public override void AttackTriggered()
         {
             Vector3 offset = _summonAttackerData.summonPosition;
             offset.x = _renderer.IsFacingRight ? offset.x : -offset.x;
@@ -73,6 +73,10 @@ namespace Code.Enemies.Core.Attack.Attacker
         {
             var evt = FeedbackEvents.ImpulseFeedbackEvent.Initializer(_summonAttackerData.impulseData);
             _feedbackChannel.RaiseEvent(evt);
+        }
+
+        public override void StartAttack()
+        {
         }
 
         public override void EndAttack()

@@ -1,5 +1,7 @@
 using Code.Combat;
 using Code.Enemies.Core;
+using Code.Enemies.Core.BossSystem.Bosses;
+using Code.Entities.Modules;
 using Code.Entities.StatSystem;
 using Lofelt.NiceVibrations;
 using UnityEngine;
@@ -8,17 +10,20 @@ namespace Code.Enemies.Summon.Jewels
 {
     public abstract class Jewel : EnemySummon
     {
+        [field:SerializeField] public SpriteDecalShadow decalShadow { get; private set; }
         [SerializeField] private AnimationCurve heightCurve;
         [SerializeField] private HapticClip hapticClip;
+        [SerializeField, Range(0f, 1f)] private float hapticStrength = 0.5f;
         [SerializeField] private float baseDuration = 5f;
         [SerializeField] private float arcHeight = 2.0f;
         
-        private SpriteRenderer _visual;
-        private float _rotateSpeed;
+        protected SpriteRenderer _visual;
+        protected float _rotateSpeed;
+        protected JewelerBoss _jeweler;
         
         private const float TimePerDistance = 0.1f;
-        private const float RotateSpeedMin = 80f;
-        private const float RotateSpeedMax = 135f;
+        private const float RotateSpeedMin = 85f;
+        private const float RotateSpeedMax = 120f;
         protected const float ReleaseDuration = 5f;
 
         protected override void Awake()
@@ -32,6 +37,10 @@ namespace Code.Enemies.Summon.Jewels
         {
             base.SetEnemySummon(enemy, damageModule, damageStat, summonData);
             
+            _jeweler = _enemy as JewelerBoss;
+            Debug.Assert(_jeweler != null, "jeweler is null");
+
+            decalShadow.gameObject.SetActive(true);
             _visual.enabled = true;
         }
 
@@ -71,15 +80,19 @@ namespace Code.Enemies.Summon.Jewels
 
                 // 4. 최종 계산된 좌표 적용
                 transform.position = new Vector3(currentX, currentY, currentZ);
-                transform.Rotate(Vector3.forward * (_rotateSpeed * Time.deltaTime));
+                _visual.transform.Rotate(Vector3.forward * (_rotateSpeed * Time.deltaTime));
 
                 await Awaitable.NextFrameAsync();
             }
 
             // 5. 목적지에 완전히 안착하도록 최종 오차 보정
             transform.position = to;
-            _visual.enabled = false;
-            HapticController.Play(hapticClip);
+            if (hapticClip != null && hapticStrength > 0f)
+            {
+                HapticController.Load(hapticClip);
+                HapticController.clipLevel = hapticStrength;
+                HapticController.Play();
+            }
         }
     }
 }

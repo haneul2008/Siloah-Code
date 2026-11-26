@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Code.Missions;
+using Code.Missions.MissionLogics;
 using Code.Stages;
 using Code.UI;
 using Code.UI.InGame.Models;
@@ -52,8 +53,9 @@ namespace Code.UI.InGame.StageIntro
                     continue;
 
                 MissionState? state = ResolveMissionState(mission);
+                string objective = ResolveMissionObjective(mission);
                 string progress = ResolveMissionProgress(mission);
-                result.Add(new MissionViewData(mission, state ?? MissionState.Running, progress));
+                result.Add(new MissionViewData(mission, state ?? MissionState.Running, objective, progress));
             }
 
             return result;
@@ -102,6 +104,22 @@ namespace Code.UI.InGame.StageIntro
                    model.MissionProgressDescriptions.TryGetValue(mission, out string progress)
                 ? progress
                 : null;
+        }
+
+        private string ResolveMissionObjective(MissionDataSO mission)
+        {
+            if (mission == null)
+                return null;
+
+            if (model != null &&
+                model.MissionObjectiveDescriptions != null &&
+                model.MissionObjectiveDescriptions.TryGetValue(mission, out string objective))
+            {
+                return objective;
+            }
+
+            MissionLogic logic = mission.GetInstance();
+            return logic != null ? mission.GetObjectiveDescription(logic) : null;
         }
     }
 }

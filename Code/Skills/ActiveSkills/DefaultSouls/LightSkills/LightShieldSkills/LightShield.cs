@@ -19,6 +19,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
     {
         public Transform AttackerTrm => transform;
 
+        public UnityEvent OnMoveStartEvent;
         public UnityEvent OnAttackSuccessEvent;
         
         [SerializeField] private DamageCaster damageCaster;
@@ -61,6 +62,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
                 .OnComplete(() =>
                 {
                     _isUnFold = true;
+                    OnMoveStartEvent?.Invoke();
                     emberEffect.PlayVFX(transform.position, Quaternion.identity);
                 }));
             
@@ -73,18 +75,15 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
         {
             emberEffect.StopVFX();
             _moveSeq.Kill();
-            _dissolveTween = DOTween.To(() => _propertyModule.GetValue<float>(_castedData.dissolveProperty),
-                value => _propertyModule.SetValue(_castedData.dissolveProperty, value),
-                1, _castedData.dissolveDuration).OnComplete(Release);
+            _dissolveTween = _propertyModule.SetValueTo(_castedData.dissolveProperty,
+                1f, _castedData.dissolveDuration, Release);
         }
 
         private void OnTriggerEnter(Collider other)
         {
             if(_isUnFold == false || _dissolveTween != null || other.gameObject.IsSameLayer(targetLayer) == false) return;
 
-            damageCaster.ApplyDamageAndKnockBack(other.transform, _damageContext, out IDamageable hit);
-            
-            if(hit == null) return;
+            if (!damageCaster.ApplyDamageAndKnockBack(other.transform, _damageContext, out IDamageable hit)) return;
 
             OnAttackSuccessEvent?.Invoke();
 

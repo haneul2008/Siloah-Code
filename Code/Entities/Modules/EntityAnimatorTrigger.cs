@@ -10,7 +10,8 @@ namespace Code.Entities.Modules
         public event Action OnDeadTrigger;
         public event Action OnAttackTrigger;
         public event Action OnAttackEndTrigger;
-        public event Action OnDownSmashLandingTrigger;
+        public event Action OnChargeReadyToRelease;
+        public event Action OnSkillAction;
         
         protected ModuleOwner _owner;
         
@@ -23,6 +24,7 @@ namespace Code.Entities.Modules
         private void DeadTrigger() => OnDeadTrigger?.Invoke();
         private void AttackTrigger() => OnAttackTrigger?.Invoke();
         private void AttackEndTrigger() => OnAttackEndTrigger?.Invoke();
-        private void OnDownSmashLanding() => OnDownSmashLandingTrigger?.Invoke();
+        private void ChargeReadyToRelease() => OnChargeReadyToRelease?.Invoke();
+        private void SkillAction() => OnSkillAction?.Invoke();
     }
 }

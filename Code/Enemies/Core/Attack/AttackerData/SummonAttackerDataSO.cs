@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Code.Enemies.Core.Attack.AttackerData
 {
     [CreateAssetMenu(fileName = "SummonAttackerDataSO", menuName = "SO/Enemy/Attacker/SummonAttackerDataSO", order = 0)]
-    public class SummonAttackerDataSO : AbstactAttackerDataSO
+    public class SummonAttackerDataSO : AbstractAttackerDataSO
     {
         [Header("Summon")]
         public Vector3 summonPosition;

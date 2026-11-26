@@ -1,16 +1,19 @@
+using System;
 using Code.Entities;
 using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerJumpState : PlayerAirState
     {
         private const float _WaitForKeyInputTime = 0.1f;
         private float _startTime;
         
-        public PlayerJumpState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()
@@ -44,12 +47,12 @@ namespace Code.Players.States
         
         private void HandleJumpReleased()
         {
-            _movement.SetGravityMultiplier(1.9f);
+            _movement.SetGravityMultiplier(this, 0.9f);
         }
 
         public override void Exit()
         {
-            _movement.SetGravityMultiplier();
+            _movement.RemoveGravityMuliplier(this);
             _player.PlayerInput.OnJumpReleased -= HandleJumpReleased;
             base.Exit();
         }

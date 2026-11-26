@@ -14,7 +14,7 @@ namespace Code.Skills.Requirements
             EntityMovement movement = owner.GetModule<EntityMovement>();
             Debug.Assert(movement != null, $"movement is not found : {owner.name}");
 
-            failType = movement.IsGrounded ? SkillUseFailType.NONE : SkillUseFailType.GROUND_STATE;
+            failType = movement.IsForceCheckGround() ? SkillUseFailType.NONE : SkillUseFailType.GROUND_STATE;
             return failType == SkillUseFailType.NONE;
         }
     }

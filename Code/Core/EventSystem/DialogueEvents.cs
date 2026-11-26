@@ -14,6 +14,10 @@ namespace EventSystem
         public static DialogueEndEvent DialogueEndEvent = new DialogueEndEvent();
         public static DialogueShowEvent DialogueShowEvent = new DialogueShowEvent();
         public static DialogueInputEvent DialogueInputEvent = new DialogueInputEvent();
+        
+        public static FragmentShowRequestEvent FragmentShowRequestEvent = new FragmentShowRequestEvent();
+        public static FragmentEndEvent FragmentEndEvent = new FragmentEndEvent();
+        public static FragmentShowEvent FragmentShowEvent = new FragmentShowEvent();
     }
 
     #region Speech
@@ -117,5 +121,37 @@ namespace EventSystem
             return this;
         }
     }
+    #endregion
+
+    #region Fragment
+
+    public class FragmentShowRequestEvent : GameEvent
+    {
+        public string FragmentID;
+
+        public FragmentShowRequestEvent Initializer(string fragmentID)
+        {
+            FragmentID = fragmentID;
+            return this;
+        }
+    }
+
+    public class FragmentEndEvent : GameEvent
+    {
+    }
+
+    public class FragmentShowEvent : GameEvent
+    {
+        public string Title;
+        public string Body;
+
+        public FragmentShowEvent Initializer(string title, string body)
+        {
+            Title = title;
+            Body = body;
+            return this;
+        }
+    }
+    
     #endregion
 }

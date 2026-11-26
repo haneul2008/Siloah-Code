@@ -18,13 +18,11 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlamePunchSkills
         
         public PoolItemSO hitEffectItem;
         public PoolItemSO projectileItem;
-        public ProjectileDataSO projectileData;
 
         public DetectorDataSO paunchCasterData;
         public MovementAttackDataSO paunchAttackData;
 
         public DetectorDataSO splashFlameCasterData;
-        public AttackDataSO splashFlameAttackData;
 
         public StatusPayLoad ignitePayLoad;
     }

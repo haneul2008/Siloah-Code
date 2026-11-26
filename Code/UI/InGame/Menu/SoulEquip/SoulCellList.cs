@@ -14,8 +14,10 @@ namespace Code.UI.InGame.Menu.SoulEquip
         [SerializeField] private SoulCell[] soulCells;
         [SerializeField] private CustomRadialSlotList slotList;
         [SerializeField] private SoulType targetType;
+
         [SerializeField] private SoulType oppositeType;
-        [SerializeField] private SoulSummary targetSummary;
+
+        // [SerializeField] private SoulSummary targetSummary;
         public Enum BindKey => SoulUIProperty.CurrentSoulSlot;
 
         private SoulCell _currentSoulCell;
@@ -35,7 +37,12 @@ namespace Code.UI.InGame.Menu.SoulEquip
             {
                 if (!IsActive) return null;
                 var res = _currentSoulCell;
-                if (_currentSoulCell == null) res = soulCells[0];
+                if (res == null || res.TargetData == null)
+                {
+                    if (!TryGetCenterCell(out res) || res.TargetData == null)
+                        return null;
+                }
+
                 res.Initialize();
                 return res.PointerHandler;
             }
@@ -59,8 +66,6 @@ namespace Code.UI.InGame.Menu.SoulEquip
             var newEquip = newEquipData.TargetSoul;
             if (newEquip == _equippedSoul) return;
 
-            Debug.Log($"Equip data : {newEquip}");
-            
             _equippedSoul = newEquip;
 
             _currentSoulCell?.SetEquip(false);
@@ -69,9 +74,7 @@ namespace Code.UI.InGame.Menu.SoulEquip
 
             Realign();
 
-            var align = slotList.Align;
-            var center = slotList.CenterIdx;
-            _currentSoulCell = soulCells[align[center]];
+            if (!TryGetCenterCell(out _currentSoulCell)) return;
             _currentSoulCell.SetEquip(true);
         }
 
@@ -84,6 +87,12 @@ namespace Code.UI.InGame.Menu.SoulEquip
             }
 
             slotList.OnRealign += HandleRealign;
+            slotList.UpdateNavigationWithoutNotification();
+        }
+
+        private void OnEnable()
+        {
+            Realign();
         }
 
         private void OnDestroy()
@@ -106,24 +115,42 @@ namespace Code.UI.InGame.Menu.SoulEquip
 
         private void Realign()
         {
+            // Debug.Log($"Realign for {targetType} soul list");
+            if (slotList == null || soulCells == null || soulCells.Length == 0)
+                return;
+
             var align = slotList.Align;
-            var center = slotList.CenterIdx;
-            for (int i = 0; i < align.Count; i++)
+            if (align == null || align.Count == 0)
+                return;
+
+            // The center is configured in the prefab, while Align is built from
+            // the slots found at runtime. Keep a bad prefab/hierarchy setup from
+            // indexing outside either collection.
+            var center = Mathf.Clamp(slotList.CenterIdx, 0, align.Count - 1);
+            var slotCount = Mathf.Min(align.Count, soulCells.Length);
+            for (int i = 0; i < slotCount; i++)
             {
+                var cellIndex = align[i];
+                if (cellIndex < 0 || cellIndex >= soulCells.Length || soulCells[cellIndex] == null)
+                {
+                    // Debug.Log($"what");
+                    continue;
+                }
+
                 var distance = i - center;
                 var idx = _focusIndex + distance;
                 if (slotList.InversedChildren) idx = (_focusIndex - distance + align.Count) % align.Count;
                 if (idx < 0 || idx >= _soulDatas.Count)
                 {
-                    soulCells[align[i]].SetEmpty(true);
+                    // Debug.Log($"Setting empty for {soulCells[cellIndex]}");
+                    soulCells[cellIndex].SetEmpty(true);
                     continue;
                 }
 
                 var targetData = _soulDatas[idx];
-                var targetCell = soulCells[align[i]];
+                var targetCell = soulCells[cellIndex];
 
-                // Debug.Log($"Current soul cell for {targetData} : {targetCell} on index {i}, distance {distance}," +
-                //           $"idx {idx}, focusIndex {_focusIndex}");
+                targetCell.SetNext(Mathf.Abs(distance) == 1);
 
                 targetCell.SetEmpty(false);
                 targetCell.SetTargetData(targetData);
@@ -132,9 +159,27 @@ namespace Code.UI.InGame.Menu.SoulEquip
                 targetCell.SetEquip(targetData == _equippedSoul);
             }
 
-            _currentSoulCell = soulCells[align[center]];
-            targetSummary.SetSoul(_currentSoulCell.TargetData);
-            // Debug.Log($"Current soul cell for {name} : {_currentSoulCell}");
+            // if (TryGetCenterCell(out _currentSoulCell))
+            //     targetSummary?.SetSoul(_currentSoulCell.TargetData);
+        }
+
+        private bool TryGetCenterCell(out SoulCell cell)
+        {
+            cell = null;
+            if (slotList == null || soulCells == null || soulCells.Length == 0)
+                return false;
+
+            var align = slotList.Align;
+            if (align == null || align.Count == 0)
+                return false;
+
+            var center = Mathf.Clamp(slotList.CenterIdx, 0, align.Count - 1);
+            var cellIndex = align[center];
+            if (cellIndex < 0 || cellIndex >= soulCells.Length)
+                return false;
+
+            cell = soulCells[cellIndex];
+            return cell != null;
         }
 
         private void HandleRealign() => _needUpdate = true;
@@ -160,6 +205,8 @@ namespace Code.UI.InGame.Menu.SoulEquip
 
         public void SetSoulDatas(List<SoulDataSO> soulDatas)
         {
+            // Debug.Log($"set {targetType}'s data");
+            soulDatas ??= new List<SoulDataSO>();
             foreach (var sd in soulDatas)
             {
                 if (!_soulDatas.Contains(sd))
@@ -167,8 +214,22 @@ namespace Code.UI.InGame.Menu.SoulEquip
             }
 
             _soulDatas = soulDatas;
+            Realign();
             _needUpdate = true;
-            // Realign();
+            //
+            // if (slotList != null && slotList.Align != null && slotList.Align.Count > 0)
+            // {
+            //     Realign();
+            //     _needUpdate = false;
+            // }
+        }
+
+        public void RemoveAllNext()
+        {
+            foreach (var sc in soulCells)
+            {
+                sc.SetNext(false);
+            }
         }
     }
 }

@@ -3,11 +3,11 @@ using Code.Summons.Projectiles;
 
 namespace Code.ETC
 {
-    public class Bone : Projectile<ProjectileContext>
+    public class Bone : Projectile
     {
         protected override void FixedUpdate()
         {
-            _rigid.linearVelocity = _dir * _data.speed;
+            _rigid.linearVelocity = _dir * projectileData.speed;
         }
     }
 }

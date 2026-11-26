@@ -84,7 +84,7 @@ namespace Code.Interactable.Destructibles
             warningFeedbackDecal.SetActive(false);
             
             health.CanDamageable = true;
-            base.HandleDeathEvent();
+            base.HandleDeathEvent(null);
         }
     }
 }

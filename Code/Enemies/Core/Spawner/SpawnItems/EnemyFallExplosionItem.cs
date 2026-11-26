@@ -26,6 +26,7 @@ namespace Code.Enemies.Core.Spawner.SpawnItems
         public Transform AttackerTrm => transform;
 
         private Pool _myPool;
+        private bool _isReturned;
         public void SetUpPool(Pool pool)
         {
             _myPool = pool;
@@ -33,7 +34,8 @@ namespace Code.Enemies.Core.Spawner.SpawnItems
 
         public void ResetItem()
         {
-            
+            _isReturned = false;
+            warningDecal.SetActive(false);
         }
 
         public void OnSpawn(Vector3 spawnPos)
@@ -61,6 +63,9 @@ namespace Code.Enemies.Core.Spawner.SpawnItems
 
         public void ReturnItem()
         {
+            if (_isReturned) return;
+            _isReturned = true;
+            warningDecal.SetActive(false);
             _myPool.Push(this);
         }
     }

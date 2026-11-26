@@ -19,19 +19,27 @@ namespace Code.Feedbacks
         
         public override void PlayFeedback()
         {
-            if (hapticClip == null || strength <= 0f)
+            if (!isActiveAndEnabled || hapticClip == null || strength <= 0f)
                 return;
 
             CancelStopRoutine();
-            _ownedSequence = ++_playbackSequence;
+            PlayClip(hapticClip, strength);
+            _ownedSequence = _playbackSequence;
             _ownsPlayback = true;
-
-            HapticController.Load(hapticClip);
-            HapticController.clipLevel = strength;
-            HapticController.Play();
 
             if (maxDuration > 0f)
                 _stopRoutine = StartCoroutine(StopAfterDuration(_ownedSequence));
+        }
+
+        public static void PlayClip(HapticClip clip, float level = 1f)
+        {
+            if (clip == null || level <= 0f)
+                return;
+
+            ++_playbackSequence;
+            HapticController.Load(clip);
+            HapticController.clipLevel = Mathf.Clamp01(level);
+            HapticController.Play();
         }
 
         public override void StopFeedback()

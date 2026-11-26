@@ -6,11 +6,12 @@ namespace Code.Players.States
 {
     public class PlayerCanInvincibilityState : PlayerState
     {
-        protected readonly int _GhostLayer;
-        protected readonly int _PlayerLayer;
+        protected int _GhostLayer;
+        protected int _PlayerLayer;
         
-        public PlayerCanInvincibilityState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _GhostLayer = LayerMask.NameToLayer("Ghost");
             _PlayerLayer = LayerMask.NameToLayer("Player");
         }

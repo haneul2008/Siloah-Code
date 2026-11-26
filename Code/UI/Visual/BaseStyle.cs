@@ -26,6 +26,7 @@ namespace Code.UI.Visual
         private int _stateRevision;
         private CancellationTokenSource _applyCancellationSource = new CancellationTokenSource();
         private CancellationTokenSource _disableCancellationSource = new CancellationTokenSource();
+        private bool _isDestroyed;
         protected bool _isInitialized = false;
 
         public List<TStyle> GetStyles()
@@ -57,6 +58,7 @@ namespace Code.UI.Visual
 
         public virtual void Initialize(GameObject tar)
         {
+            if (_isDestroyed) return;
             target = tar.GetComponent<T>();
             _stateRevision++;
             ResetApplyCancellation();
@@ -103,6 +105,7 @@ namespace Code.UI.Visual
 
         public async UniTask AddState(string state, int priority = 0)
         {
+            if (_isDestroyed) return;
             if (string.IsNullOrEmpty(state)) return;
             _appliedStates.Add(state);
 
@@ -120,6 +123,7 @@ namespace Code.UI.Visual
 
         public async UniTask RemoveState(string state)
         {
+            if (_isDestroyed) return;
             if (string.IsNullOrEmpty(state)) return;
             var removedApplied = _appliedStates.Remove(state);
             var removedState = _states.Remove(state);
@@ -132,6 +136,7 @@ namespace Code.UI.Visual
 
         public async UniTask ClearStates()
         {
+            if (_isDestroyed) return;
             if (_states.Count == 0 && _appliedStates.Count == 0)
                 return;
 
@@ -144,6 +149,7 @@ namespace Code.UI.Visual
 
         public async UniTask UpdateCurrentState()
         {
+            if (_isDestroyed) return;
             if (target == null) return;
             var revision = _stateRevision;
 
@@ -191,6 +197,7 @@ namespace Code.UI.Visual
 
         private void ResetApplyCancellation()
         {
+            if (_isDestroyed) return;
             _applyCancellationSource.Cancel();
             _applyCancellationSource.Dispose();
             _applyCancellationSource = new CancellationTokenSource();
@@ -215,6 +222,7 @@ namespace Code.UI.Visual
 
         protected virtual void OnDestroy()
         {
+            _isDestroyed = true;
             _applyCancellationSource.Cancel();
             _disableCancellationSource.Cancel();
             _applyCancellationSource.Dispose();

@@ -1,13 +1,16 @@
+using System;
 using Code.Entities;
 using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Vehicles.States
 {
+    [Serializable]
     public class VehicleIdleState : VehicleCanAttackState
     {
-        public VehicleIdleState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
         
         public override void Enter()

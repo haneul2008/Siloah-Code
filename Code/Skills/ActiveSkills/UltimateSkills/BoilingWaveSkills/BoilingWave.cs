@@ -12,7 +12,7 @@ using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
 {
     //나중에 리팩토링 하기
-    public class BoilingWave : DefaultProjectile
+    public class BoilingWave : Projectile
     {
         [SerializeField] private StatusPayLoad statusPayLoad;
         [SerializeField] private PoolItemSO transitionEffect;
@@ -33,7 +33,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
         
         protected override void CastDamage(GameObject target)
         {
-            if(target.IsSameLayer(_data.targetLayer) == false) return;
+            if(target.IsSameLayer(projectileData.targetLayer) == false) return;
             
             if(damageCaster.ApplyDamageAndKnockBack(target.transform, _damageContext, out IDamageable damageable) == false) return;
 

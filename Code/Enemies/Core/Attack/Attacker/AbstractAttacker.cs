@@ -1,19 +1,20 @@
 using Code.Combat;
-using Code.Combat.Attacks;
+using Code.Effects;
 using Code.Enemies.Core.Attack.AttackerData;
-using Code.Entities;
 using Code.Entities.StatSystem;
+using Code.Utility;
 using EventSystem;
 using UnityEngine;
+using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Enemies.Core.Attack.Attacker
 {
     public abstract class AbstractAttacker : MonoBehaviour
     {
-        [field:SerializeField] public AttackerType AttackerType { get; private set; }
-        
-        public AbstactAttackerDataSO PrevAttackerData { get; private set; }
-        
+        [field: SerializeField] public AttackerType AttackerType { get; private set; }
+
+        public AbstractAttackerDataSO PrevAttackerData { get; private set; }
+
         protected GameEventChannelSO _feedbackChannel;
         protected DamageModule _damageModule;
         protected StatSO _damageStat;
@@ -27,12 +28,35 @@ namespace Code.Enemies.Core.Attack.Attacker
             _feedbackChannel = feedbackChannel;
         }
 
-        public virtual void SetupAttacker(AbstactAttackerDataSO attackerData)
+        public virtual void SetupAttacker(AbstractAttackerDataSO attackerData)
         {
             PrevAttackerData = attackerData;
         }
-        
+
         public abstract void StartAttack();
+        public abstract void AttackTriggered();
         public abstract void EndAttack();
+
+        protected void PlayEffect(AbstractAttackerDataSO attackerData)
+        {
+            if (attackerData.effectPoolItem is null) return;
+
+            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(attackerData.effectPoolItem);
+
+            float xDir = EntityUtility.GetFacingDirection(_enemy).x;
+            Vector3 offset = attackerData.effectPosition;
+            offset.x *= xDir;
+
+            Vector3 effectPos = _enemy.transform.position + offset;
+
+            effect.PlayVFX(effectPos, Quaternion.identity);
+        }
+
+        protected void Impulse(AbstractAttackerDataSO attackerData)
+        {
+            if (attackerData.impulseData is null) return;
+
+            _feedbackChannel.RaiseEvent(FeedbackEvents.ImpulseFeedbackEvent.Initializer(attackerData.impulseData));
+        }
     }
 }

@@ -18,6 +18,7 @@ namespace Code.UI.InGame.Setting.KeySetting
         [SerializeField] private DeviceType deviceType;
         [SerializeField] private Selectable empty;
         public DeviceType DeviceType => deviceType;
+        public bool CanShow => bindSo != null && bindSo.IsDeviceActive(deviceType);
         private BindItem[] _bindItems;
         
         private BindItem _lastBindItem;
@@ -50,16 +51,28 @@ namespace Code.UI.InGame.Setting.KeySetting
 
         private void HandleBinding(bool obj)
         {
-            input.SetEnabled(!obj);
             foreach (var bindItem in _bindItems)
             {
                 bindItem.PointerHandler.interactable = !obj;
             }
 
-            if (!obj && _lastBindItem != null)
-                _lastBindItem.PointerHandler.Select();
-            else
+            if (obj)
+            {
+                input.SetEnabled(false);
                 empty.Select();
+                return;
+            }
+
+            RestoreBindingFocusNextFrame().Forget();
+        }
+
+        private async UniTaskVoid RestoreBindingFocusNextFrame()
+        {
+            await UniTask.NextFrame();
+
+            input.SetEnabled(true);
+            if (_lastBindItem != null)
+                _lastBindItem.PointerHandler.Select();
         }
 
         private void HandleBindingComplete()
@@ -71,7 +84,6 @@ namespace Code.UI.InGame.Setting.KeySetting
 
         public async void Show()
         {
-            Debug.Log("Show");
             IsShowing = true;
             if (canvasGroup)
                 canvasGroup.interactable = true;
@@ -87,7 +99,6 @@ namespace Code.UI.InGame.Setting.KeySetting
             input.OnCancelPressed -= HandleBindingComplete;
             await element.RemoveState(UIStringKeys.ShowKey);
             IsShowing = false;
-            Debug.Log("Hide");
         }
     }
 }

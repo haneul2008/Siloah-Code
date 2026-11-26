@@ -22,7 +22,7 @@ namespace Code.Rewards
         [SerializeField] private string displayName;
         [SerializeField] private List<StatRewardEntry> statRewards = new List<StatRewardEntry>();
 
-        public string DisplayName => displayName;
+        public new string DisplayName => displayName;
         public IReadOnlyList<StatRewardEntry> StatRewards => statRewards;
     }
 }

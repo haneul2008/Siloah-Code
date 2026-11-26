@@ -21,7 +21,7 @@ namespace Code.UI.InGame.Conversation.Speech
         [SerializeField] private float koreanCharsPerSecond = 15f;
         [SerializeField] private float englishCharsPerSecond = 25f;
         [field: SerializeField] public PoolItemSO PoolItem { get; private set; }
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         private Pool _pool;
 
         private Transform _target;
@@ -117,7 +117,7 @@ namespace Code.UI.InGame.Conversation.Speech
             if (visibleCharacterCount <= 0)
                 return autoDelay;
 
-            var charsPerSecond = language == LanguageType.ko ? koreanCharsPerSecond : englishCharsPerSecond;
+            var charsPerSecond = language == LanguageType.en ? englishCharsPerSecond : koreanCharsPerSecond;
             if (charsPerSecond <= 0f)
                 return autoDelay;
 

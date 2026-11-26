@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="battlefield-row">
+        <ui:Button name="battlefield-move-button" class="battlefield-move-button" />
+    </ui:VisualElement>
+</ui:UXML>

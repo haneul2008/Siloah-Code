@@ -50,6 +50,8 @@ namespace Code.Interactable.Destructibles
             
             foreach (var enemy in targetEnemies)
             {
+                // Pooled enemies can retain this totem's modifier from their previous life.
+                CancelStatUpgrade(enemy, upgradeStatData);
                 ApplyStatUpgrade(enemy, upgradeStatData, upgradeValue);
             }
         }

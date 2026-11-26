@@ -55,7 +55,6 @@ namespace Code.UI.InGame.ETC
             _isShowing = false;
             await element.RemoveState(UIStringKeys.ShowKey, true);
 
-            Debug.Log("HEYHEYEHE");
             OnPush?.Invoke(_owner, this);
             _isFlipped = false;
         }
@@ -85,7 +84,6 @@ namespace Code.UI.InGame.ETC
 
         public void SetCurrentCombo(int currentCombo)
         {
-            Debug.Log($"Setting current combo to {currentCombo}");
             if (!_isShowing)
                 element.AddState(UIStringKeys.ShowKey).Forget();
             SetGaugeValue(currentCombo);

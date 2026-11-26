@@ -3,10 +3,11 @@ using Code.Utility.Properties;
 
 namespace Code.Vehicles.States
 {
-    public abstract class VehicleCanAttackState : VehicleState
+    public abstract class VehicleCanAttackState : VehicleUseState
     {
-        public VehicleCanAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()

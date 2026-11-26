@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.DivineTremorSkills
 {
-    public class DivineTremorSkill : Skill<DivineTremorSkillDataSO>
+    public class DivineTremorSkill : ActiveSkill<DivineTremorSkillDataSO>
     {
         [SerializeField] private Transform tremorTrm;
 

@@ -36,7 +36,6 @@ namespace Code.UI.InGame.Setting
 
         private void HandleApply()
         {
-            Debug.Log("huh");
             OnApplySetting?.Invoke(fullScreenToggle.isOn, resolutionDropdown.Value);
         }
 

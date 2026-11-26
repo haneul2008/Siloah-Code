@@ -5,9 +5,10 @@ namespace EventSystem
 {
     public static class StageEvents
     {
-        public static ActiveStageEvent ActiveStageEvent = new ActiveStageEvent();
-        public static AreaUnlockRequestEvent AreaUnlockRequestEvent = new AreaUnlockRequestEvent();
-        public static AreaUnlockEvent AreaUnlockEvent = new AreaUnlockEvent();
+        public static readonly ActiveStageEvent ActiveStageEvent = new ActiveStageEvent();
+        public static readonly AreaUnlockRequestEvent AreaUnlockRequestEvent = new AreaUnlockRequestEvent();
+        public static readonly AreaUnlockEvent AreaUnlockEvent = new AreaUnlockEvent();
+        public static readonly StageClearEvent StageClearEvent = new StageClearEvent();
     }
         
     public class ActiveStageEvent : GameEvent
@@ -41,5 +42,9 @@ namespace EventSystem
             this.targetArea = targetArea;
             return this;
         }
+    }
+
+    public class StageClearEvent : GameEvent
+    {
     }
 }

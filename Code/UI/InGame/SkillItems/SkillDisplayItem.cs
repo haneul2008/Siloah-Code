@@ -1,6 +1,6 @@
+using System;
 using Code.Skills.Core;
 using Code.UI.Visual;
-using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
@@ -11,18 +11,31 @@ namespace Code.UI.InGame.SkillItems
         [SerializeField] private UIViewElement element;
         [SerializeField] private TextMeshProUGUI nameText;
 
+        private SkillKeyMatchData _currentData;
+
+        private void Awake()
+        {
+            if(_currentData == null) SetEmpty(true);
+        }
+
         public override void SetSkill(SkillKeyMatchData skillData)
         {
             base.SetSkill(skillData);
+            _currentData = skillData;
             if (skillData != null) nameText.text = skillData.skillData.DisplayName;
         }
 
         protected override void SetEmpty(bool empty)
         {
             if (empty)
-                element.AddState(UIStringKeys.HideKey).Forget();
+            {
+                // Hide editor placeholder content before the first frame renders.
+                element.gameObject.SetActive(false);
+            }
             else
-                element.RemoveState(UIStringKeys.HideKey).Forget();
+            {
+                element.gameObject.SetActive(true);
+            }
         }
     }
 }

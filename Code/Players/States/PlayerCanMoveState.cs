@@ -9,8 +9,9 @@ namespace Code.Players.States
     {
         protected EntityRenderer _renderer;
         
-        public PlayerCanMoveState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _renderer = entity.GetModule<EntityRenderer>();
             Debug.Assert(_renderer != null, "state variable: renderer is null");
         }

@@ -16,7 +16,11 @@ namespace Code.Stages.Enum
 		Chapter1_Stage_7,
 		Chapter1_Event_Stage_2,
 		Chapter1_EventStage_1,
+		Chapter1_Stage_FireEvent,
 		Chapter1_Boss_Stage,
+		Chapter1_Stage_Water_1,
+		Chapter1_Stage_Water_2,
+		Chapter1_Stage_Water_3,
 
 	}
 }

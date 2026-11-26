@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="cheat-overlay" class="cheat-overlay">
+        <ui:VisualElement name="cheat-window" class="cheat-window">
+            <ui:VisualElement class="cheat-header">
+                <ui:Label text="치트 에디터" class="cheat-title" />
+                <ui:Button name="close-button" text="닫기" />
+            </ui:VisualElement>
+            <ui:VisualElement class="cheat-tabs">
+                <ui:Button name="stage-tab" text="스테이지" />
+                <ui:Button name="soul-tab" text="권능" />
+                <ui:Button name="player-tab" text="플레이어" />
+                <ui:Button name="battlefield-tab" text="전투 이동" />
+                <ui:Button name="data-tab" text="데이터 초기화" />
+            </ui:VisualElement>
+            <ui:ScrollView name="cheat-scroll" class="cheat-scroll" />
+            <ui:Label name="cheat-message" class="cheat-message" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShowers
 {
-    public class LightShowerSkill : Skill<LightShowerDataSO>
+    public class LightShowerSkill : ActiveSkill<LightShowerDataSO>
     {
         [SerializeField] private Transform showerTrm;
 

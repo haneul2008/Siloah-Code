@@ -13,7 +13,7 @@ namespace Code.Interactable.Destructibles
         public UnityEvent<int> OnHitEvent;
         public UnityEvent<Destructible> OnDeadEvent;
         
-        private HealthModule _healthModule;
+        protected HealthModule _healthModule;
 
         public override void Initialize()
         {
@@ -23,7 +23,7 @@ namespace Code.Interactable.Destructibles
             
             Debug.Assert(_healthModule != null, $"Health is null : {gameObject.name}");
         }
-    
+        
         protected override void AfterInitialize()
         {
             base.AfterInitialize();
@@ -36,7 +36,7 @@ namespace Code.Interactable.Destructibles
             OnHitEvent?.Invoke(finalDamage);
         }
 
-        protected virtual void HandleDeathEvent()
+        protected virtual void HandleDeathEvent(IDamageContext _)
         {
             if (IsDead) return;
             IsDead = true;
@@ -51,6 +51,6 @@ namespace Code.Interactable.Destructibles
             _healthModule.OnHitEvent.RemoveListener(HandleHitEvent);
         }
 
-        public void TakeDamage(IDamageContext context) => _healthModule?.TakeDamage(context);
+        public virtual bool TakeDamage(IDamageContext context) => _healthModule?.TakeDamage(context) ?? false;
     }
 }

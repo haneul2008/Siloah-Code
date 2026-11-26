@@ -8,6 +8,7 @@ using UnityEngine;
 using Action = Unity.Behavior.Action;
 using Unity.Properties;
 using Random = UnityEngine.Random;
+using Code.Extensions;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(name: "JumpByType", story: "[Movement] jump by [JumpType] by [JumpPower]", category: "Action", id: "7ff6fcc0e1e6c0c1b4cb53c696a2f0b4")]
@@ -19,6 +20,7 @@ public partial class JumpByTypeAction : Action
     [SerializeReference] public BlackboardVariable<Entity> Target;
     [SerializeReference] public BlackboardVariable<float> JumpPower;
     [SerializeReference] public BlackboardVariable<float> HorizontalPower;
+    [SerializeReference] public BlackboardVariable<bool> isReverse;
 
     protected override Status OnStart()
     {
@@ -54,8 +56,12 @@ public partial class JumpByTypeAction : Action
     
     private void TargetDirJump()
     {
-        Vector3 direction = (Target.Value.transform.position - Self.Value.transform.position).normalized;
+        Vector3 direction = (Target.Value.transform.position - Self.Value.transform.position).normalized.RemoveY();
         direction *= HorizontalPower;
+
+        if (isReverse)
+            direction = -direction;
+
         Movement.Value.JumpTo(direction, JumpPower);
         Movement.Value.SetMoveDirection(direction);
     }

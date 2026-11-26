@@ -8,28 +8,28 @@ namespace Code.Collectibles.CollectableItems
     {
         public UnityEvent OnCollectCompleteEvent;
         public UnityEvent OnCollectStartEvent;
-
+        
         [SerializeField] private float collectingSpeed = 3.0f;
-
+        
         [SerializeField] private Vector3 collectTargetOffset;
-
+        
         protected Coroutine _collectingCoroutine;
         protected Collider _collider;
-
+        
         protected virtual void Awake()
         {
             _collider = GetComponent<Collider>();
 
             Debug.Assert(_collider, $"collider not found: {name}");
         }
-
+        
         public virtual void StartCollecting(Transform collectorTrm)
         {
             if (_collectingCoroutine != null)
                 StopCoroutine(_collectingCoroutine);
-
+            
             _collider.enabled = false;
-
+            
             OnCollectStartEvent?.Invoke();
             _collectingCoroutine = StartCoroutine(CollectingCoroutine(collectorTrm));
         }

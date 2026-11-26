@@ -1,4 +1,5 @@
 using Code.Extensions;
+using EventSystem;
 using GondrLib.Dependencies;
 using UnityEngine;
 using UnityEngine.Events;
@@ -7,10 +8,9 @@ namespace Code.Stages
 {
     public class MoveStageTrigger : MonoBehaviour
     {
-        public UnityEvent OnTriggerEnterEvent;
-
         [SerializeField] private StageDataSO moveStageData;
         [SerializeField] private StageDataSO[] activeStageData;
+        [SerializeField] private GameEventChannelSO stageChannel;
         [Space] [SerializeField] private LayerMask targetLayer;
 
         [Inject] private StageManager _stageManager;
@@ -25,7 +25,8 @@ namespace Code.Stages
 
         public void MoveStage()
         {
-            OnTriggerEnterEvent?.Invoke();
+            stageChannel.RaiseEvent(StageEvents.StageClearEvent);
+            
             Debug.Assert(moveStageData != null, "moveStageData가 없습니다.");
 
             if (activeStageData != null && activeStageData.Length > 0)

@@ -23,7 +23,7 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
         private DamageModule _ownerDamageModule;
         private HealthModule _health;
         private ShaderPropertyModule _propertyModule;
-        private DefaultExplosion _explosion;
+        private Explosion _explosion;
         private Tween _maskingTween;
         private bool _isExpired;
         
@@ -64,11 +64,11 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
             Destroy(gameObject);
         }
 
-        public void TakeDamage(IDamageContext context)
+        public bool TakeDamage(IDamageContext context)
         {
             int damage = CombatUtility.CalculateDamage(context, this);
             
-            if(damage <= 0 || _isExpired) return;
+            if(damage <= 0 || _isExpired) return false;
             
             ActiveCanDamageable(true);
 
@@ -81,6 +81,7 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
 
             Explode();
             Release();
+            return true;
         }
 
         private void ActiveCanDamageable(bool canDamageable)
@@ -92,26 +93,17 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
         private void Explode()
         {
             GameObject instance = Instantiate(_castedData.explosionPrefab);
-            DefaultExplosion explosion = instance.GetComponent<DefaultExplosion>();
-
-            ExplosionDataSO explosionData = _castedData.explosionData;
+            Explosion explosion = instance.GetComponent<Explosion>();
             
-            DamageContext dmgContext = _ownerDamageModule.GetDamageContext(_castedData.majorDamageStat, explosionData.attackData,
-                _attackSource, explosion, out _);
-            
-            ExplosionContext explosionContext = new ExplosionContext(Owner, transform.position, Vector3.zero
-                , _castedData.explosionData, _attackSource, dmgContext, true);
+            ExplosionContext explosionContext = new ExplosionContext(Owner, transform.position, Vector3.zero, _attackSource);
             
             explosion.SetUp(explosionContext);
         }
         
         private void SetBottomMask(float targetValue, Action onComplete = null)
         {
-            _maskingTween = DOTween.To(() => _propertyModule.GetValue<float>(_castedData.bottomMaskProperty),
-                    value => _propertyModule.SetValue(_castedData.bottomMaskProperty, value),
-                    targetValue, _castedData.bottomMaskingDuration)
-                .SetEase(Ease.OutCubic)
-                .OnComplete(() => onComplete?.Invoke());
+            _maskingTween = _propertyModule.SetValueTo(_castedData.bottomMaskProperty,
+                    targetValue, _castedData.bottomMaskingDuration, onComplete).SetEase(Ease.OutCubic);
         }
     }
 }

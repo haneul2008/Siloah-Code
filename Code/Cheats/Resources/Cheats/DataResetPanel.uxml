@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="data-reset-panel">
+        <ui:Label text="데이터 초기화" class="cheat-section-title" />
+        <ui:Label text="persistentDataPath의 하위 폴더를 삭제합니다. 이 폴더와 Player 로그 파일은 유지됩니다." class="cheat-muted" />
+        <ui:Label name="data-path" class="data-reset-path" />
+        <ui:Button name="reset-data-button" text="하위 폴더 삭제" class="cheat-danger-button" />
+        <ui:Label name="reset-confirm-message" class="cheat-warning" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -10,8 +10,9 @@ namespace Code.Players.States.PlayerSkillStates
     {
         protected PlayerSkillManagement _skillManagement;
         
-        public PlayerCanUseSkillState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _skillManagement = entity.GetModule<PlayerSkillManagement>();
             Debug.Assert(_skillManagement != null, "state variable: skill management is null");
         }

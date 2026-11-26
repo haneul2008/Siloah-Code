@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Code.Skills.Core;
 using Code.Souls.Core;
 using Code.UI.InGame.Models;
@@ -12,7 +13,7 @@ namespace Code.UI.InGame.Menu.SoulEquip
     {
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private UIInputSO input;
-        
+
         public override async UniTask Initialize(ModelBase m)
         {
             await base.Initialize(m);
@@ -21,7 +22,6 @@ namespace Code.UI.InGame.Menu.SoulEquip
             view.OnSoulClick += HandleSoulClick;
             view.OnOpened += HandleOpened;
 
-            input.OnInfoPressed += HandleInfo;
             input.OnCancelPressed += HandleCancel;
         }
 
@@ -31,8 +31,7 @@ namespace Code.UI.InGame.Menu.SoulEquip
             view.OnSoulFocused -= HandleSoulFocus;
             view.OnSoulClick -= HandleSoulClick;
             view.OnOpened -= HandleOpened;
-            
-            input.OnInfoPressed -= HandleInfo;
+
             input.OnCancelPressed -= HandleCancel;
         }
 
@@ -45,24 +44,24 @@ namespace Code.UI.InGame.Menu.SoulEquip
         private void HandleCancel()
         {
             if (!view.IsOpen) return;
-            if (view.GetSection() == SoulEquipSectionType.SoulDesc)
-                view.SetSection(SoulEquipSectionType.SoulList);
-            else
-                uiChannel.RaiseEvent(UIEvents.SubUICancelEvent);
-        }
-
-        private void HandleInfo()
-        {
-            if (!view.IsOpen) return;
-            if (view.GetSection() == SoulEquipSectionType.SoulList)
-                view.SetSection(SoulEquipSectionType.SoulDesc);
-            else
-                view.SetSection(SoulEquipSectionType.SoulList);
+            uiChannel.RaiseEvent(UIEvents.SubUICancelEvent);
         }
 
         private void HandleSoulFocus(SoulDataSO obj)
         {
             model.FocusedSoul = obj;
+            // Debug.Log($"Focused : {obj} / equipped soul {model.CurrentSoulSlot[obj.soulType].TargetSoul}\n are they same? : {obj == model.CurrentSoulSlot[obj.soulType].TargetSoul}");
+            if (model.CurrentSoulSlot.TryGetValue(obj.soulType, out var slot)&&
+                obj == slot.TargetSoul)
+            {
+                // model.IsEquippedFocused[obj.soulType] = true;
+                model.MutateProperty(SoulUIProperty.IsEquippedFocused, (Dictionary<SoulType, bool> mut)=>mut[obj.soulType]=true);
+            }
+            else 
+            {
+                // model.IsEquippedFocused[obj.soulType] = false;
+                model.MutateProperty(SoulUIProperty.IsEquippedFocused, (Dictionary<SoulType, bool> mut)=>mut[obj.soulType]=false);
+            }
         }
 
         private void HandleSoulClick(SoulDataSO obj) => model.Equip(obj);

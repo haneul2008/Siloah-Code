@@ -1,3 +1,4 @@
+using System;
 using Code.Entities;
 using Code.Feedbacks;
 using Code.Utility.Properties;
@@ -5,12 +6,14 @@ using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerMoveState : PlayerGroundedState
     {
         private FoodStepSoundControlModule _footStepSoundControl;
         
-        public PlayerMoveState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _footStepSoundControl = entity.GetModule<FoodStepSoundControlModule>();
             
             Debug.Assert(_footStepSoundControl != null, $"food step sound controller is not found: {entity.name}");

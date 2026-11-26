@@ -7,7 +7,7 @@ namespace Code.Contexts.Combats
 {
     public interface IDamageContext : IContext
     {
-        public int BaseDamage { get; }
+        public int BaseDamage { get; set; }
         public float DamageMultiplier { get; }
         public float DamageAdder { get; }
         public HashSet<Func<IDamageable, float>> DamageModifiers { get; }

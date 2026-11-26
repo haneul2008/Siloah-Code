@@ -15,6 +15,8 @@ namespace Code.UI.InGame.Map
 
         private Dictionary<StageDataSO, MapStamp> _infoDict = new();
         private MapStamp[] _mapStamps;
+        private List<StageDataSO> _activeStages;
+        private bool _hasBinding;
         public Enum BindKey => MapUIProperty.ActiveStages;
 
         private MapStamp _lastStamp;
@@ -35,18 +37,27 @@ namespace Code.UI.InGame.Map
 
         public void Bind(object v)
         {
-            if (v is not List<StageDataSO> dataList)
-            {
-                foreach (var info in _mapStamps)
-                    info.SetInteractable(false);
-                return;
-            }
+            _hasBinding = true;
+            _activeStages = v as List<StageDataSO>;
+            if (!isActiveAndEnabled) return;
+
+            ApplyInteractability();
+        }
+
+        private void OnEnable()
+        {
+            if (_hasBinding)
+                ApplyInteractability();
+        }
+
+        private void ApplyInteractability()
+        {
+            if (_mapStamps == null) return;
 
             for (int i = 0; i < _mapStamps.Length; i++)
             {
                 var stamp = _mapStamps[i];
-                var active = dataList.Contains(stamp.TargetData);
-                // Debug.Log($"Is {stamp.TargetData} active? : {active}");
+                var active = _activeStages != null && _activeStages.Contains(stamp.TargetData);
                 stamp.SetInteractable(active);
             }
         }

@@ -6,22 +6,22 @@ using Code.Contexts.Combats;
 using Code.Contexts.Projectiles;
 using Code.Detectors;
 using Code.Extensions;
-using Code.Skills.Core;
+using Code.Modules;
 using Code.Statuses;
 using Code.Summons.Base;
 using DG.Tweening;
-using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 
 namespace Code.Summons.Projectiles
 {
-    public abstract class Projectile<T> : PoolingSummon<T>, IAttackable where T : ProjectileContext
+    public class Projectile : PoolingSummon<ProjectileContext>, IAttackable
     {
         public Transform AttackerTrm => transform;
 
         [SerializeField] protected DamageCaster damageCaster;
+        [SerializeField] protected ProjectileDataSO projectileData;
 
-        protected ProjectileDataSO _data;
+        protected ModuleOwner _owner;
         protected Rigidbody _rigid;
         protected IAttackSource _attackSource;
         protected Vector3 _dir;
@@ -40,23 +40,26 @@ namespace Code.Summons.Projectiles
             _releaseTween?.Kill();
         }
 
-        public override void SetUp(T context)
+        public override void SetUp(ProjectileContext context)
         {
             base.SetUp(context);
 
-            _data = context.Data;
+            _owner = context.Owner;
             _attackSource = context.AttackSource;
             _dir = context.Dir;
-            _damageContext = context.DamageContext;
+            
+            DamageModule damageModule = context.Owner.GetModule<DamageModule>();
+            _damageContext = damageModule.GetDamageContext(projectileData.majorStat, projectileData.attackData,
+                _attackSource, this, out _, color: projectileData.signatureColor);
 
             damageCaster?.StartCasting();
 
-            _releaseTween = DOVirtual.DelayedCall(_data.lifeTime, Release);
+            _releaseTween = DOVirtual.DelayedCall(projectileData.lifeTime, Release);
         }
 
         protected virtual void FixedUpdate()
         {
-            _rigid.linearVelocity = _dir * _data.speed;
+            _rigid.linearVelocity = _dir * projectileData.speed;
         }
 
         protected virtual void OnTriggerEnter(Collider other)
@@ -66,19 +69,29 @@ namespace Code.Summons.Projectiles
 
         protected virtual void CastDamage(GameObject target)
         {
-            if (target.IsSameLayer(_data.targetLayer) == false || damageCaster == null) return;
+            if (target.IsSameLayer(projectileData.targetLayer) == false || damageCaster == null) return;
 
-            damageCaster.CastDamage(_data.damageCasterData, _damageContext, out HashSet<IDamageable> hits);
+            damageCaster.CastDamage(projectileData.damageCasterData, _damageContext, out HashSet<IDamageable> hits);
             
             foreach (IDamageable hit in hits)
             {
                 if (hit is IStatusHandler statusHandler == false) continue;
 
-                foreach (StatusPayLoad payLoad in _data.statusPayLoads)
+                foreach (StatusPayLoad payLoad in projectileData.statusPayLoads)
                 {
                     statusHandler.ApplyStatus(payLoad);
                 }
             }
+            
+            if(hits.Count > 0 && projectileData.canStackCombo)
+                ComboManager.Instance.AddCombo();
+        }
+
+        public override void Release()
+        {
+            base.Release();
+            
+            _releaseTween?.Kill();
         }
     }
 }

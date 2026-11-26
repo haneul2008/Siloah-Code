@@ -18,8 +18,11 @@ namespace Code.Vehicles
         [SerializeField] private Transform ridingPointTrm;
         public Transform AttackerTrm => transform;
         public Transform Transform => transform;
+        public IAttackSource Source => _player;
         [field: SerializeField] public int Energy { get; private set; } = 15;
         [field: SerializeField] public float InteractionUIOffsetYPos { get; private set; } = 1f;
+
+        [SerializeField] private float disableDelayTime = 7.0f;
         
         private Player _player;
 
@@ -75,7 +78,7 @@ namespace Code.Vehicles
                 _player.transform.SetParent(null); 
                 _player.ChangeState("IDLE");
                 ChangeState("RUN_AWAY");
-                DOVirtual.DelayedCall(8.0f, () => gameObject.SetActive(false));
+                DOVirtual.DelayedCall(disableDelayTime, () => gameObject.SetActive(false));
             }
         }
     }

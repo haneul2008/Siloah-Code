@@ -34,21 +34,21 @@ namespace Code.UI.InGame.CustomElements.Navigation
                 if (i <= 0) continue;
                 var prevSlot = slots[i - 1];
                 if (!prevSlot.IsActive) continue;
-                prevSlot.SetNavigationTarget(slot.PointerHandler, NavigateDirection.Down);
-                slot.SetNavigationTarget(prevSlot.PointerHandler, NavigateDirection.Up);
+                prevSlot.SetNavigationTarget(slot.Selectable, NavigateDirection.Down);
+                slot.SetNavigationTarget(prevSlot.Selectable, NavigateDirection.Up);
             }
 
             if (firstSlotIndex != slots.Count && neighbors.TryGetValue(NavigateDirection.Up, out var upNeighbor))
             {
                 if (upNeighbor.IsActive && upNeighbor.DefaultSlot != null)
                     slots[firstSlotIndex]
-                        .SetNavigationTarget(upNeighbor.DefaultSlot.PointerHandler, NavigateDirection.Up);
+                        .SetNavigationTarget(upNeighbor.DefaultSlot.Selectable, NavigateDirection.Up);
             }
 
             if (lastSlotIndex != -1 && neighbors.TryGetValue(NavigateDirection.Down, out var downNeighbor))
             {
                 if (downNeighbor.IsActive && downNeighbor.DefaultSlot != null)
-                    slots[lastSlotIndex].SetNavigationTarget(downNeighbor.DefaultSlot.PointerHandler,
+                    slots[lastSlotIndex].SetNavigationTarget(downNeighbor.DefaultSlot.Selectable,
                         NavigateDirection.Down);
             }
         }
@@ -63,7 +63,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
             var neighbor = neighborList.GetVerticalSlot(i, dir);
             if (neighbor.IsActive)
             {
-                slot.SetNavigationTarget(neighbor.PointerHandler, dir);
+                slot.SetNavigationTarget(neighbor.Selectable, dir);
             }
         }
 

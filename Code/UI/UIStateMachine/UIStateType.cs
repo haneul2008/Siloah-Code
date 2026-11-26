@@ -9,6 +9,7 @@ namespace Code.UI.UIStateMachine
         Menu,
         MainHud,
         Dialogue,
+        Fragment,
         SoulEquip = 100,
         PartEquip,
         Map,

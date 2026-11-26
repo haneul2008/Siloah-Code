@@ -1,21 +1,23 @@
-using System;
-using System.Threading.Tasks;
+using System.Collections;
 using Code.Combat.Attacks;
 using Code.Contexts.Combats;
 using Code.Detectors;
 using Code.Detectors.Datas;
-using Code.Entities.Modules;
-using DG.Tweening;
 using Feedbacks.Decals;
+using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using UnityEngine.Events;
 using Random = UnityEngine.Random;
 
 namespace Code.Interactable.Destructibles
 {
-    public class FallingObstacle : Destructible, IAttackSource, IAttackable
+    public class FallingObstacle : Destructible, IAttackSource, IAttackable, IPoolable
     {
         public UnityEvent OnExplosionEvent;
+
+        [field:SerializeField] public PoolItemSO PoolItem { get; private set; }
+        public GameObject GameObject => gameObject;
+        public IAttackSource Source => null;
 
         [SerializeField] private Rigidbody rigidBody;
         [SerializeField] private float destroyCoolTime = 15f;
@@ -33,27 +35,22 @@ namespace Code.Interactable.Destructibles
         [SerializeField] private SpriteRenderer visual;
         [SerializeField] private Sprite[] randomVisuals; 
 
-        private EntityRenderer _renderer;
-        
-        private int _PropLayer;
+        private Pool _pool;
+        private int _fallingLayer;
+        private int _propLayer;
+        private bool _hasLanded;
+        private bool _hasReturned;
+        private Coroutine _returnRoutine;
 
         public Transform AttackerTrm => transform;
 
-        protected override void Awake()
+        public void SetUpPool(Pool pool)
         {
-            _PropLayer = LayerMask.NameToLayer("Prop");
-            base.Awake();
+            _pool = pool;
+            _fallingLayer = gameObject.layer;
+            _propLayer = LayerMask.NameToLayer("Prop");
 
             warningFeedbackDecal.SetSize(explosionDetectData.radius);
-            warningFeedbackDecal.SetActive(true);
-            
-            _renderer = GetModule<EntityRenderer>();
-            Debug.Assert(_renderer != null, $"entity renderer is not found : {name}");
-        }
-
-        private void OnEnable()
-        {
-            visual.sprite = randomVisuals[Random.Range(0, randomVisuals.Length)];
         }
 
         private void Explosion()
@@ -63,45 +60,72 @@ namespace Code.Interactable.Destructibles
             damageCaster.StartCasting();
             damageCaster.CastDamage(explosionDetectData, context, out _);
 
-            gameObject.layer = _PropLayer;
-            OnExplosionEvent?.Invoke();
-
+            gameObject.layer = _propLayer;
             warningFeedbackDecal.SetActive(false);
+            OnExplosionEvent?.Invoke();
         }
 
-        private async void OnCollisionEnter(Collision collision)
+        private void OnCollisionEnter(Collision collision)
         {
-            if (detector?.CheckTargetDetected(groundDetectData, out _) ?? false)
-            {
-                Explosion();
-                
-                try
-                {
-                    await AutoDestroy();
-                    await _renderer.StartDestroyEffect();
-                }
-                catch (Exception e)
-                {
-                    Debug.Log(e);
-                }
-                
-                IsDead = true;
-                gameObject.SetActive(false);
-            }
+            if (_hasLanded || _hasReturned || IsDead || !isActiveAndEnabled) return;
+            if (!(detector?.CheckTargetDetected(groundDetectData, out _) ?? false)) return;
+
+            _hasLanded = true;
+            _returnRoutine = StartCoroutine(ReturnAfterLanding());
+            Explosion();
         }
 
-        private Task AutoDestroy()
+        private IEnumerator ReturnAfterLanding()
         {
-            try
+            yield return new WaitForSecondsRealtime(destroyCoolTime);
+            yield return new WaitForSeconds(0.4f);
+
+            var blinkDelay = new WaitForSeconds(0.13f);
+            for (int i = 0; i < 2; i++)
             {
-                var tcs = new TaskCompletionSource<bool>();
-                DOVirtual.DelayedCall(destroyCoolTime, () => tcs.TrySetResult(true));
-                return tcs.Task;
+                visual.enabled = false;
+                yield return blinkDelay;
+                visual.enabled = true;
+                yield return blinkDelay;
             }
-            catch (Exception exception)
-            {
-                return Task.FromException(exception);
-            }
+
+            _returnRoutine = null;
+            ReturnToPool();
+        }
+
+        protected override void HandleDeathEvent(IDamageContext context)
+        {
+            if (IsDead || _hasReturned) return;
+            base.HandleDeathEvent(context);
+            ReturnToPool();
+        }
+
+        private void ReturnToPool()
+        {
+            if (_hasReturned) return;
+            _hasReturned = true;
+            _pool?.Push(this);
+        }
+
+        private void OnDisable()
+        {
+            if (_returnRoutine == null) return;
+            StopCoroutine(_returnRoutine);
+            _returnRoutine = null;
+        }
+
+        public void ResetItem()
+        {
+            _hasLanded = false;
+            _hasReturned = false;
+            IsDead = false;
+            gameObject.layer = _fallingLayer;
+            rigidBody.linearVelocity = Vector3.zero;
+            rigidBody.angularVelocity = Vector3.zero;
+            _healthModule.SetUpHealth(_healthModule.MaxHealth);
+            warningFeedbackDecal.SetActive(true);
+            visual.enabled = true;
+            visual.sprite = randomVisuals[Random.Range(0, randomVisuals.Length)];
         }
     }
 }

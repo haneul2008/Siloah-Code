@@ -22,7 +22,5 @@ public partial class MoveToAttackPosAction : Action
         Movement.Value.SetMoveDirection(moveDir);
         return Status.Success;
     }
-    
-    
 }
 

@@ -72,7 +72,7 @@ namespace Code.UI.InGame.Setting
             return false;
         }
 
-        private static bool TryGetInitialDeviceType(out DeviceType deviceType)
+        public static bool TryGetInitialDeviceType(out DeviceType deviceType)
         {
             if (Gamepad.current != null && TryGetDeviceType(Gamepad.current, out deviceType))
                 return true;

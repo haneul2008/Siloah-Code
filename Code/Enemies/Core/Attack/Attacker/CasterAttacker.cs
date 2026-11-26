@@ -23,7 +23,7 @@ namespace Code.Enemies.Core.Attack.Attacker
             _renderer = enemy.GetModule<EntityRenderer>();
         }
 
-        public override void SetupAttacker(AbstactAttackerDataSO attackerData)
+        public override void SetupAttacker(AbstractAttackerDataSO attackerData)
         {
             base.SetupAttacker(attackerData);
             _castAttackerData = attackerData as CastAttackerDataSO;
@@ -32,7 +32,7 @@ namespace Code.Enemies.Core.Attack.Attacker
                 Debug.LogError($"{attackerData?.name ?? "null"} is not CastAttackerDataSO.", this);
         }
 
-        public override void StartAttack()
+        public override void AttackTriggered()
         {
             if (_castAttackerData == null || _damageModule == null || damageCaster == null)
             {
@@ -49,7 +49,7 @@ namespace Code.Enemies.Core.Attack.Attacker
                 BroAudio.Play(_castAttackerData.soundId);
             
             if (isImpulse)
-                Impulse();
+                Impulse(_castAttackerData);
             
             if (_castAttackerData.effectPoolItem != null)
                 StartEffect();
@@ -66,12 +66,6 @@ namespace Code.Enemies.Core.Attack.Attacker
             return isHit;
         }
         
-        private void Impulse()
-        {
-            var evt = FeedbackEvents.ImpulseFeedbackEvent.Initializer(_castAttackerData.impulseData);
-            _feedbackChannel.RaiseEvent(evt);
-        }
-        
         private void StartEffect()
         {
             var targetTrm = _enemy.transform;
@@ -86,7 +80,11 @@ namespace Code.Enemies.Core.Attack.Attacker
             var evt = FeedbackEvents.EffectFeedbackEvent.Initializer(_castAttackerData.effectPoolItem, effectPos, effectRot);
             _feedbackChannel.RaiseEvent(evt);
         }
-        
+
+        public override void StartAttack()
+        {
+        }
+
         public override void EndAttack()
         {
             

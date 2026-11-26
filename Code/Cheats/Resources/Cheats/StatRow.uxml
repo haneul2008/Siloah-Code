@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="cheat-section">
+        <ui:Label name="stat-name" class="cheat-section-title" />
+        <ui:VisualElement class="stat-row">
+            <ui:TextField name="current-value" label="현재 값" class="stat-field" />
+            <ui:FloatField name="new-value" label="변경 값" class="stat-field" />
+            <ui:Button name="apply-button" text="적용하기" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

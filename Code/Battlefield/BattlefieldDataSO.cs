@@ -14,18 +14,45 @@ namespace Code.Battlefield
         public List<EnemySpawnData> spawnDataList;
         public float spawnDuration;
         public List<EnemyExtraSpawnData> extraSpawnDataList;
-
-        public bool TryGetExtraSpawnData(int idx, int cnt, out List<EnemySpawnData> datas)
+        public bool isLoop;
+        
+        public bool TryGetExtraSpawnData(int idx, int cnt, out List<EnemySpawnData> datas, out int nextWaveIndex)
         {
             datas = null;
-            if (idx >= extraSpawnDataList.Count) return false;
-            if (extraSpawnDataList[idx].needCnt != cnt) return false;
-            
-            Random rand = new Random();
+            nextWaveIndex = idx;
+            if (extraSpawnDataList == null || extraSpawnDataList.Count == 0 || idx < 0) return false;
 
-            datas = extraSpawnDataList[idx].spawnDataList.OrderBy(x => rand.Next()).ToList();
+            int waveCount = extraSpawnDataList.Count;
+            if (idx >= waveCount)
+            {
+                if (!isLoop) return false;
+                idx %= waveCount;
+            }
 
-            return true;
+            // Search at most one cycle, even when every looping wave is empty.
+            for (int checkedCount = 0; checkedCount < waveCount; checkedCount++)
+            {
+                var wave = extraSpawnDataList[idx];
+                if (wave.spawnDataList != null && wave.spawnDataList.Count > 0)
+                {
+                    // Keep the next non-empty wave's remaining-enemy threshold.
+                    if (cnt > wave.needCnt) return false;
+
+                    Random rand = new Random();
+                    datas = wave.spawnDataList.OrderBy(x => rand.Next()).ToList();
+                    nextWaveIndex = isLoop ? (idx + 1) % waveCount : idx + 1;
+                    return true;
+                }
+
+                idx++;
+                if (idx >= waveCount)
+                {
+                    if (!isLoop) return false;
+                    idx = 0;
+                }
+            }
+
+            return false;
         }
     }
 }

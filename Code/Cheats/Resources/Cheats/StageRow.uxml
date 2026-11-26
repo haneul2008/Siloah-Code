@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="cheat-section">
+        <ui:Label name="stage-name" class="cheat-section-title" />
+        <ui:Toggle name="stage-toggle" label="스테이지 해금" />
+        <ui:Label name="mission-heading" text="미션" class="cheat-muted mission-heading" />
+        <ui:VisualElement name="mission-list" />
+    </ui:VisualElement>
+</ui:UXML>

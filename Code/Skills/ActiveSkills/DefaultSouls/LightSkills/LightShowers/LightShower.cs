@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Code.Contexts.Summons;
 using Code.Detectors;
 using Code.Detectors.Datas;
+using Code.Detectors.Detections;
 using Code.Extensions;
 using Code.Skills.Core;
 using Code.Utility;
@@ -76,10 +77,10 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShowers
 
         private void DetectAndSetTargeting()
         {
-            detector.CheckTargetDetected(targetDetectorData, out HashSet<GameObject> detectedTargets);
+            detector.CheckTargetDetected(targetDetectorData, out HashSet<DetectContext> detectedTargets);
             
-            foreach (GameObject target in detectedTargets)
-                _targets.Enqueue(target);
+            foreach (DetectContext target in detectedTargets)
+                _targets.Enqueue(target.Collider.gameObject);
 
             for (int i = 0; i < detectedTargets.Count; ++i)
             {
@@ -102,9 +103,8 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShowers
 
         private void ChangeDissolveTo(float endValue, float duration, Action onComplete = null)
         {
-            _emissionTween = DOTween.To(() => _propertyModule.GetValue<float>(_castedData.dissolveProperty),
-                value => _propertyModule.SetValue(_castedData.dissolveProperty, value),
-                endValue, duration).OnComplete(() => onComplete?.Invoke());
+            _emissionTween = _propertyModule.SetValueTo(_castedData.dissolveProperty,
+                endValue, duration, onComplete);
         }
 
         private Vector3 GetTargetPos(bool isTargeting)

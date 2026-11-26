@@ -1,22 +1,24 @@
-using System.Collections.Generic;
-using System.Linq;
 using Code.Combat;
+using Code.Combat.Attacks;
 using Code.Combat.KnockBacks;
 using Code.Contexts.Combats;
 using Code.Detectors.Datas;
 using Code.Detectors.Detections;
+using EventSystem;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace Code.Detectors
 {
     public class DamageCaster : DetectController
     {
+        [SerializeField] private GameEventChannelSO combatChannel;
+
         private HashSet<Transform> _hitObjects;
         private HashSet<IDamageable> _hits;
         private Dictionary<IDamageable, Vector3> _hitPoints;
-
-        public UnityEvent OnSuccessDamage;
+        private bool _isExcludeSource;
 
         protected override void Awake()
         {
@@ -31,15 +33,14 @@ namespace Code.Detectors
             result = null;
             bool hasApplyDamage = false;
 
-            if(_hitObjects.Contains(target)) return false;
-            
+            if (_hitObjects.Contains(target) || TryExcludeSource(target, damageContext.Source)) return false;
+
             if (target.TryGetComponent(out IDamageable damageable))
             {
-                damageable.TakeDamage(damageContext);
                 result = damageable;
-                hasApplyDamage = true;
+                hasApplyDamage = damageable.TakeDamage(damageContext);
             }
-            
+
             if (target.TryGetComponent(out IKnockBackable knockBackable))
             {
                 float xDirection;
@@ -56,11 +57,16 @@ namespace Code.Detectors
                     knockBackable.KnockBack(damageContext.AttackData.knockBackData, xDirection, damageContext.KnockbackMultiplier);
             }
 
-            if (hasApplyDamage)
-                OnSuccessDamage.Invoke();
             return hasApplyDamage;
         }
-        
+
+        private bool TryExcludeSource(Transform target, IAttackSource source)
+        {
+            if (_isExcludeSource == false || source is MonoBehaviour mono == false) return false;
+
+            return mono.transform == target;
+        }
+
         public void StartCasting()
         {
             _hitObjects.Clear();
@@ -70,27 +76,38 @@ namespace Code.Detectors
         public bool TryGetHitPoint(IDamageable target, out Vector3 hitPoint)
             => _hitPoints.TryGetValue(target, out hitPoint);
 
+        public void Mark(Transform damageableTrm) => _hitObjects.Add(damageableTrm);
+
         public bool CastDamage(DetectorDataSO detectorData, DamageContext damageContext, out HashSet<IDamageable> hits)
         {
             _hits.Clear();
-            int count = _hitObjects.Count;
-            
-            var contexts= Detect(detectorData);
+
+            _isExcludeSource = detectorData.isExcludeSource;
+
+            var contexts = Detect(detectorData);
 
             var detectContexts = contexts as DetectContext[] ?? contexts.ToArray();
-            
+
             foreach (var context in detectContexts)
             {
                 Transform target = context.Collider.transform;
                 Vector3 hitPoint = context.Collider.ClosestPoint(transform.position);
-                if (ApplyDamageAndKnockBack(target, damageContext, out IDamageable damageable) == false) continue;
+                bool hasAppliedDamage = ApplyDamageAndKnockBack(target, damageContext, out IDamageable damageable);
+
+                if (damageable != null)
+                    _hitObjects.Add(target);
+
+                if (!hasAppliedDamage) continue;
+
                 _hits.Add(damageable);
-                _hitObjects.Add(target);
                 _hitPoints[damageable] = hitPoint;
             }
 
+            bool hasHit = _hits.Count > 0;
+
             hits = _hits;
-            return _hitObjects.Any() && count != _hitObjects.Count;
+            combatChannel.RaiseEvent(CombatEvents.AttackSuccessEvent.Initializer(damageContext, hits));
+            return hasHit;
         }
     }
 }

@@ -21,13 +21,13 @@ namespace Code.UI.InGame.MainHud
         [SerializeField] private UIInputSO uiInput;
         [SerializeField] private ControlReferenceView controlReferenceView;
         public UIStateType StateType => UIStateType.MainHud;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public bool DoesStop => false;
         public bool OffPlayerInput => false;
 
         private bool _canOpenMenu = false;
         private bool _isInBattle = false;
-        public bool IsOpen => canvas.isActiveAndEnabled;
+        public bool IsOpen => canvas != null && canvas.isActiveAndEnabled;
 
         private void Awake()
         {

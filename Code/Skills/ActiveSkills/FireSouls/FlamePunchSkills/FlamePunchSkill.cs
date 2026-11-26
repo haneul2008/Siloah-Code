@@ -18,7 +18,7 @@ using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Skills.ActiveSkills.FireSouls.FlamePunchSkills
 {
-    public class FlamePunchSkill : Skill<FlamePunchSkillDataSO>, IAttackable
+    public class FlamePunchSkill : ActiveSkill<FlamePunchSkillDataSO>, IAttackable
     {
         public UnityEvent OnAttackSuccessEvent;
         
@@ -88,17 +88,11 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlamePunchSkills
 
         private void SpawnProjectile(Vector3 targetPos)
         {
-            DefaultProjectile projectile = PoolManagerMono.Instance.Pop<DefaultProjectile>(_castedData.projectileItem);
+            Projectile projectile = PoolManagerMono.Instance.Pop<Projectile>(_castedData.projectileItem);
 
             Vector3 dir = EntityUtility.GetFacingDirection(_entity);
-
-            ProjectileDataSO projectileData = _castedData.projectileData;
             
-            DamageContext dmgContext = _damageModule.GetDamageContext(_castedData.majorDamageStat, projectileData.attackData
-                , this, projectile, out _, true, dir.x);
-            
-            ProjectileContext context = new ProjectileContext(_entity, targetPos, transform.eulerAngles,
-                _castedData.projectileData, this, dmgContext, true, dir);
+            ProjectileContext context = new ProjectileContext(_entity, targetPos, transform.eulerAngles, this, dir);
             
             projectile.SetUp(context);
         }

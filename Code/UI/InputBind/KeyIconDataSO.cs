@@ -21,7 +21,12 @@ namespace Code.UI.InputBind
         public Dictionary<string, Sprite> XboxIcons;
         public Dictionary<string, Sprite> PSIcons;
         
-        public Action OnDeviceChange;
+        public Action<DeviceType> OnDeviceChange;
+
+        public DeviceType GetCurrentGamepadType()
+        {
+            return _deviceType == DeviceType.PS ? DeviceType.PS : DeviceType.Xbox;
+        }
 
         public void Initialize()
         {
@@ -45,9 +50,12 @@ namespace Code.UI.InputBind
 
         private void HandleDeviceChange(DeviceChangeEvent obj)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Debug.Log($"[KeyIconData] DeviceChange -> {obj.DeviceType}");
+#endif
+
             _deviceType = obj.DeviceType;
-            Debug.Log($"Setting device to {_deviceType}");
-            OnDeviceChange?.Invoke();
+            OnDeviceChange?.Invoke(_deviceType);
         }
 
         public Sprite GetIcon(string k)
@@ -74,7 +82,16 @@ namespace Code.UI.InputBind
                 _ => null
             };
 
-            return icons?.GetValueOrDefault(k);
+            Sprite result = icons?.GetValueOrDefault(k);
+//
+// #if UNITY_EDITOR || DEVELOPMENT_BUILD
+//             Debug.Log(
+//                 $"[KeyIconData] key='{k}', requestedDevice={deviceType}, currentDevice={_deviceType}, " +
+//                 $"sprite={(result ? result.name : "NULL")}"
+//             );
+// #endif
+
+            return result;
         }
 
         private void EnsureIconDictionaries()

@@ -23,7 +23,7 @@ namespace Code.UI.InGame.Title
         public Selectable DefaultFocusable => startButton;
 
         public UIStateType StateType => UIStateType.Title;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public bool DoesStop => false;
         public bool OffPlayerInput => true;
 
@@ -47,7 +47,6 @@ namespace Code.UI.InGame.Title
 
         private void HandleStart()
         {
-            Debug.Log($"Last Stage : {stageActiveManager.LastStageData}");
             if (stageActiveManager.LastStageData != null &&  stageActiveManager.LastStageData != tutorialStage)
                 stageActiveManager.MoveScene(mapStage);
             else

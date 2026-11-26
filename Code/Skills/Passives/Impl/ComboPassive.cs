@@ -16,7 +16,7 @@ namespace Code.Skills.Passives.Impl
         [SerializeField] private int maxAddCount;
         [SerializeField] private int needCombo;
         
-        public override void Equip(ModuleOwner target)
+        protected override void OnActivate(ModuleOwner target)
         {
             ComboManager.Instance.OnComboCountChanged += HandleComboCountChanged;
             DamageModule damageModule = target.GetModule<DamageModule>();
@@ -26,17 +26,12 @@ namespace Code.Skills.Passives.Impl
             HandleComboCountChanged(ComboManager.Instance.ComboCount);
         }
 
-        public override void UnEquip(ModuleOwner target)
+        protected override void OnDeactivate(ModuleOwner target)
         {
             ComboManager.Instance.OnComboCountChanged -= HandleComboCountChanged;
             DamageModule damageModule = target.GetModule<DamageModule>();
             
             damageModule.OnBeforeDamageCalculate -= HandleBeforeDamageCalculate;
-            
-            if (modifier is IEnhanceable enhanceable)
-            {
-                enhanceable.Rollback();
-            }
         }
 
         private void HandleComboCountChanged(int comboCount)

@@ -166,7 +166,7 @@ namespace Feedbacks
             if (squashTarget == null)
             {
                 EntityRenderer entityRenderer = _owner?.GetModule<EntityRenderer>();
-                squashTarget = entityRenderer?.visual?.transform;
+                squashTarget = entityRenderer?.Visual?.transform;
             }
 
             if (squashTarget == null)

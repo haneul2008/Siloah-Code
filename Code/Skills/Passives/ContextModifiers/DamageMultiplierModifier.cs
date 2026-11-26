@@ -14,7 +14,7 @@ namespace Code.Skills.Passives.ContextModifiers
         
         public void Modify(DamageContext context)
         {
-            context.DamageMultiplier += damageModifier;
+            context.DamageMultiplier *= damageModifier;
         }
 
         public void Enhance(float enhancementMultiplier)

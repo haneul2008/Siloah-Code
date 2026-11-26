@@ -37,7 +37,6 @@ namespace Code.UI.InGame.Menu
             _currentTab?.SetOpened(false);
             _currentTab = newTab;
             _currentTab.SetOpened(true);
-            Debug.Log($"Show Tab for {obj.NewStateType}");
         }
     }
 }

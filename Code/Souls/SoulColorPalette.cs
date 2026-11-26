@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Code.Souls.Core;
-using JetBrains.Annotations;
 using UnityEngine;
 
 namespace Code.Souls

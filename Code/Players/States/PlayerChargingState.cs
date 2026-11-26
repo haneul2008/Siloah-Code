@@ -1,4 +1,4 @@
-using Code.Entities;
+using System;
 using Code.Players.States.PlayerSkillStates;
 using Code.Skills.Core;
 using Code.Utility.Properties;
@@ -6,18 +6,16 @@ using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerChargingState : PlayerCanUseSkillState
     {
-        private readonly int _chargingEndTrigger = Animator.StringToHash("CHARGING_END");
-        
-        public PlayerChargingState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
-        { }
+        [SerializeField] private PropertyDataSO chargingEndProperty;
 
         public override void Update()
         {
             base.Update();
             
-            if(_isTriggerCall) 
+            if(IsAnimationComplete()) 
                 _player.ChangeState("IDLE");
         }
 
@@ -34,7 +32,7 @@ namespace Code.Players.States
             {
                 _skillManagement.TryUseSkill(skill);
                 chargeable.ReleaseCharging();
-                _entityAnimator.SetParam(_chargingEndTrigger);
+                _entityAnimator.SetParam(chargingEndProperty);
             }
         }
     }

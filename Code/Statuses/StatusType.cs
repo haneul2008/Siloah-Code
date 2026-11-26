@@ -13,6 +13,10 @@ namespace Code.Statuses
         STUN,
         SLOW,
         IGNITE,
-        BURN
+        BURN,
+        POISONING,
+        GRAVITYSHIFT,
+        SINK,
+        INBUBBLE
     }
 }

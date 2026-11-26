@@ -1,0 +1,141 @@
+.cheat-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    flex-direction: row;
+}
+
+.cheat-window {
+    width: 540px;
+    height: 100%;
+    background-color: rgba(20, 26, 36, 0.97);
+    color: white;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.cheat-header, .cheat-tabs, .soul-row, .stat-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.cheat-title {
+    flex-grow: 1;
+    font-size: 22px;
+    -unity-font-style: bold;
+}
+
+.cheat-tabs {
+    margin-top: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.battlefield-list {
+    margin-left: 16px;
+}
+
+.battlefield-row {
+    margin-bottom: 5px;
+}
+
+.battlefield-move-button {
+    min-height: 28px;
+    -unity-text-align: middle-left;
+}
+
+.cheat-scroll {
+    flex-grow: 1;
+}
+
+.cheat-message {
+    color: rgb(255, 204, 77);
+    margin-top: 8px;
+    white-space: normal;
+}
+
+.cheat-section-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: white;
+    margin-top: 14px;
+    margin-bottom: 5px;
+}
+
+.cheat-muted {
+    color: rgb(191, 204, 230);
+}
+
+.mission-heading, .mission-row {
+    margin-left: 16px;
+}
+
+.mission-heading {
+    margin-top: 5px;
+}
+
+.mission-row {
+    margin-bottom: 6px;
+}
+
+.mission-reward {
+    margin-left: 18px;
+}
+
+.soul-row {
+    margin-bottom: 8px;
+}
+
+.soul-icon {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+}
+
+.stat-row {
+    margin-bottom: 6px;
+}
+
+.stat-field {
+    width: 190px;
+    color: white;
+}
+
+.stat-field .unity-base-field__label {
+    width: 70px;
+    min-width: 0;
+}
+
+.stat-field .unity-base-field__input {
+    min-width: 100px;
+    background-color: rgb(51, 61, 77);
+    color: white;
+}
+
+.data-reset-panel {
+    padding-top: 12px;
+}
+
+.data-reset-path {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    color: rgb(220, 228, 240);
+    white-space: normal;
+}
+
+.cheat-danger-button {
+    background-color: rgb(133, 42, 42);
+    color: white;
+    margin-top: 8px;
+    height: 32px;
+}
+
+.cheat-warning {
+    color: rgb(255, 179, 102);
+    white-space: normal;
+    margin-top: 10px;
+}

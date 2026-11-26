@@ -10,7 +10,8 @@ namespace Code.UI.InGame.Fade
         [SerializeField] private UIViewElement fadeUIElement;
         [SerializeField] private UIAnimation loadingAnimation;
         [SerializeField] private Slider loadingBar;
-
+        [SerializeField] private LoadingText loadingText;
+        
         private void Awake()
         {
             SetProgress(0f);
@@ -23,6 +24,9 @@ namespace Code.UI.InGame.Fade
 
             if (loadingAnimation != null)
                 loadingAnimation.PlayAnimation();
+            
+            if (loadingText != null)
+                loadingText.Show();
         }
 
         public void Hide()
@@ -32,7 +36,9 @@ namespace Code.UI.InGame.Fade
 
             if (loadingAnimation != null)
                 loadingAnimation.StopAnimation();
-
+            
+            if (loadingText != null)
+                loadingText.Hide();
             SetProgress(0f);
         }
 

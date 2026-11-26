@@ -1,5 +1,6 @@
 using System;
 using Code.Stages;
+using EventSystem;
 using UnityEngine;
 
 namespace Code.Missions.MissionLogics
@@ -8,18 +9,22 @@ namespace Code.Missions.MissionLogics
     public class StageClearMission : MissionLogic
     {
         [SerializeField] private StageActiveManagerSO stageActiveManager;
-        
-        private MoveStageTrigger _stageEndTrigger;
+        [SerializeField] private StageDataSO targetStage;
+        [SerializeField] private GameEventChannelSO stageChannel;
 
-        private StageDataSO _currentStage;
         private bool _isCleared;
         
         public override void StartMission()
         {
-            _currentStage = stageActiveManager.CurrentStage;
+            StageDataSO currentStage = stageActiveManager.CurrentStage;
+
+            if (currentStage != targetStage)
+            {
+                Debug.LogError($"Current stage is not target stage : {currentStage.DisplayName}");
+                return;
+            }
             
-            _stageEndTrigger = GameObject.FindAnyObjectByType<MoveStageTrigger>();
-            _stageEndTrigger.OnTriggerEnterEvent.AddListener(HandleStageEnd);
+            stageChannel.AddListener<StageClearEvent>(HandleStageEnd);
 
             ChangeProgress();
         }
@@ -28,10 +33,10 @@ namespace Code.Missions.MissionLogics
         {
             base.Release();
 
-            _stageEndTrigger.OnTriggerEnterEvent.RemoveListener(HandleStageEnd);
+            stageChannel.RemoveListener<StageClearEvent>(HandleStageEnd);
         }
 
-        private void HandleStageEnd()
+        private void HandleStageEnd(StageClearEvent _)
         {
             _isCleared = true;
             ChangeState(MissionState.Success);
@@ -41,9 +46,9 @@ namespace Code.Missions.MissionLogics
 
         public override string BindObjectiveDesc(string baseDesc)
         {
-            if (_currentStage == null) return baseDesc;
+            if (targetStage == null) return baseDesc;
             
-            return String.Format(baseDesc, _currentStage.DisplayName);
+            return String.Format(baseDesc, targetStage.DisplayName);
         }
 
         public override string BindProgress(string baseDesc) => string.Empty;

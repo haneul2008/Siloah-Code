@@ -9,6 +9,7 @@ using Code.Souls.Core;
 using EventSystem;
 using GondrLib.Dependencies;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Code.Collectibles.Inventories
 {
@@ -16,6 +17,7 @@ namespace Code.Collectibles.Inventories
     public class SoulInventory : MonoBehaviour, IInventory<SoulDataSO>, IDependencyProvider
     {
         public event Action<SoulDataSO> OnGetSoulEvent;
+        public UnityEvent<SoulDataSO> OnSoulAcquired = new();
         
         [SerializeField] private GameEventChannelSO soulChannel;
         [SerializeField] private GameEventChannelSO skillChannel;
@@ -53,6 +55,7 @@ namespace Code.Collectibles.Inventories
             {
                 soulChannel.RaiseEvent(SoulEvents.SoulGainEvent.Initializer(soulData));
                 OnGetSoulEvent?.Invoke(soulData);
+                OnSoulAcquired?.Invoke(soulData);
             }
         }
 
@@ -84,7 +87,7 @@ namespace Code.Collectibles.Inventories
                     .ToDictionary(d => d, _ => false);
                 return;
             }
-
+            
             _skillActivePairs = new Dictionary<SoulDataSO, bool>();
 
             foreach (var info in data.unlockInfoList)

@@ -3,13 +3,19 @@ using UnityEngine;
 
 namespace Code.Combat
 {
+    public enum ComboResetType
+    {
+        Time,
+        Consume
+    }
+    
     public class ComboManager : MonoBehaviour
     {
         private static ComboManager _instance;
         public static ComboManager Instance => _instance;
 
         public event Action<int> OnComboCountChanged;
-        public event Action OnComboCountResetEvent;
+        public event Action<ComboResetType> OnComboCountResetEvent;
 
         [SerializeField] private float comboResetTime = 2f;
         private int _comboCount;
@@ -27,7 +33,9 @@ namespace Code.Combat
                 OnComboCountChanged?.Invoke(_comboCount);
             }
         }
-        
+
+        public bool IsPauseTimer { get; set; } = false;
+
         private void Awake()
         {
             if (_instance != null)
@@ -38,9 +46,11 @@ namespace Code.Combat
 
         private void Update()
         {
+            if (IsPauseTimer) return;
+
             if (ComboCount != 0 && Time.time > _lastComboTime + comboResetTime)
             {
-                ResetComboCount();
+                ResetComboCount(ComboResetType.Time);
             }
         }
 
@@ -50,10 +60,10 @@ namespace Code.Combat
             _lastComboTime = Time.time;
         }
 
-        public void ResetComboCount()
+        public void ResetComboCount(ComboResetType resetType)
         {
             ComboCount = 0;
-            OnComboCountResetEvent?.Invoke();
+            OnComboCountResetEvent?.Invoke(resetType);
         }
     }
 }

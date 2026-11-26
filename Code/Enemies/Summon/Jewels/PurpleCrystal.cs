@@ -13,7 +13,8 @@ namespace Code.Enemies.Summon.Jewels
         [SerializeField] private float baseYPos = -8.901f;
         [SerializeField] private Transform visualTrm;
         [SerializeField] private GameEventChannelSO bossChannel;
-        [SerializeField] private Transform beamParent;
+        [SerializeField] private Transform normalBeamParent;
+        [SerializeField] private Transform angryBeamParent;
 
         [Header("Effect")]
         [SerializeField] private PoolItemSO effectItem;
@@ -23,9 +24,10 @@ namespace Code.Enemies.Summon.Jewels
         private bool _isSetting;
         private bool _isActive;
         private float _timer;
+        private bool _isAngry;
 
-        public UnityEvent OnStartAttack;
-        public UnityEvent OnEndAttack;
+        public UnityEvent<bool> OnStartAttack;
+        public UnityEvent<bool> OnEndAttack;
         
         private void Awake()
         {
@@ -62,19 +64,36 @@ namespace Code.Enemies.Summon.Jewels
         {
             if (_isActive == false) return;
             
-            beamParent.Rotate(Vector3.up, rotateSpeed * Time.fixedDeltaTime);
+            if (_isAngry)
+                angryBeamParent.Rotate(Vector3.up, rotateSpeed * Time.fixedDeltaTime);
+            else
+                normalBeamParent.Rotate(Vector3.up, rotateSpeed * Time.fixedDeltaTime);
+            
         }
 
         private void HandleInteractCrystal(CrystalInteractEvent evt)
         {
+            _isAngry = evt.jeweler.IsAngry;
+            
             if (_isSetting == false)
             {
+                if (_isAngry)
+                {
+                    angryBeamParent.gameObject.SetActive(true);
+                    angryBeamParent.rotation = Quaternion.identity;
+                }
+                else
+                {
+                    normalBeamParent.gameObject.SetActive(true);
+                    normalBeamParent.rotation = Quaternion.identity;
+                }
+                
                 transform.position += Vector3.up * glowYValue;
                 _isSetting = true;
             }
             else
             {
-                OnStartAttack?.Invoke();    
+                OnStartAttack?.Invoke(_isAngry);    
                 _isActive = true;
             }
             
@@ -87,9 +106,14 @@ namespace Code.Enemies.Summon.Jewels
             
             transform.position += Vector3.down * glowYValue;
             
-            OnEndAttack?.Invoke();
+            OnEndAttack?.Invoke(_isAngry);
             _isActive = false;
             _isSetting = false;
+            
+            if (_isAngry)
+                angryBeamParent.gameObject.SetActive(false);
+            else
+                normalBeamParent.gameObject.SetActive(false);
         }
         
         private void ApplyEffect()

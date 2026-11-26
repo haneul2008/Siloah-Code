@@ -9,18 +9,14 @@ namespace Code.UI.InGame.Setting
     public class DisplayConfirmor : Confirmor
     {
         [SerializeField] private TextMeshProUGUI revertTimer;
+        [SerializeField] private string timerFormat;
         [SerializeField] private int delayUntilCancel;
 
-        private string _timerFormat;
         private int _timer;
         private bool _isTimerGoing;
 
         private CancellationToken _timerToken;
 
-        private void Awake()
-        {
-            _timerFormat = revertTimer.text;
-        }
 
         public async UniTask<bool> ApplySetting(bool fullScreen, ResolutionType resolution)
         {
@@ -51,7 +47,7 @@ namespace Code.UI.InGame.Setting
             
             while (_timer > 0)
             {
-                revertTimer.text = string.Format(_timerFormat, _timer);
+                revertTimer.text = string.Format(timerFormat, _timer);
                 await UniTask.WaitForSeconds(1, true);
                 _timer--;
             }

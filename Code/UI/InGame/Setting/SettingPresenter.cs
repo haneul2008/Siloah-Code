@@ -7,15 +7,9 @@ namespace Code.UI.InGame.Setting
 {
     public class SettingPresenter : PresenterBase<SettingModel, SettingView>
     {
-        private DeviceChangeDetector _deviceChangeDetector;
-
         public override async UniTask Initialize(ModelBase m)
         {
             await base.Initialize(m);
-
-            _deviceChangeDetector = new DeviceChangeDetector();
-            _deviceChangeDetector.OnDeviceChanged += HandleDeviceChange;
-            _deviceChangeDetector.Initialize();
 
             view.OnVolumeChanged += HandleVolumeChanged;
             view.OnRevertScreen += HandleRevertScreen;
@@ -31,13 +25,6 @@ namespace Code.UI.InGame.Setting
         protected override void OnDestroy()
         {
             base.OnDestroy();
-            if (_deviceChangeDetector != null)
-            {
-                _deviceChangeDetector.OnDeviceChanged -= HandleDeviceChange;
-                _deviceChangeDetector.Dispose();
-                _deviceChangeDetector = null;
-            }
-
             view.OnVolumeChanged -= HandleVolumeChanged;
             view.OnRevertScreen -= HandleRevertScreen;
             view.OnRevertDisplay -= HandleRevertDisplay;
@@ -71,10 +58,5 @@ namespace Code.UI.InGame.Setting
             model.SetVolume(volume, value);
         }
 
-        private void HandleDeviceChange(DeviceType deviceType)
-        {
-            if (model.Device == deviceType) return;
-            model.SetDevice(deviceType);
-        }
     }
 }

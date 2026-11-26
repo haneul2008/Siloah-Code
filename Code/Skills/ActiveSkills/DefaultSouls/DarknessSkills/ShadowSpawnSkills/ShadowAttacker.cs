@@ -24,7 +24,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
         public UnityEvent OnRushEvent;
         public UnityEvent OnAttackEvent;
         public UnityEvent OnAttackSuccessEvent;
-        
+
         public Transform AttackerTrm => transform;
 
         [SerializeField] private DamageCaster damageCaster;
@@ -94,11 +94,8 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
             PropertyDataSO phaseProperty = _castedData.phaseProperty;
             
             _phaseTween?.Kill();
-            _phaseTween = DOTween.To(() => _propertyModule.GetValue<float>(phaseProperty),
-                value => _propertyModule.SetValue(phaseProperty, value),
-                endValue, _castedData.phaseSpeed)
-                .SetSpeedBased()
-                .OnComplete(() => onComplete?.Invoke());
+            _phaseTween = _propertyModule.SetValueTo(phaseProperty, endValue, _castedData.phaseSpeed, onComplete)
+                .SetSpeedBased();
         }
 
         public void RecordInfo(EntityAction action) => _actionQueue.Enqueue(action);
@@ -162,6 +159,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
             }
             else if (action.castDamage)
             {
+                action.damageContext.ForceColor = _castedData.signatureColor;
                 action.damageContext.KnockbackMultiplier = 0f;
                 action.damageContext.DamageMultiplier = _castedData.damageMultiplier;
                 

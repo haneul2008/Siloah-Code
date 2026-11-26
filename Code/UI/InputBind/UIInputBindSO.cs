@@ -27,6 +27,7 @@ namespace Code.UI.InputBind
 
         private bool _isInitialized;
         private bool _didDeviceSetting;
+        private DeviceType _currentDeviceType = DeviceType.Keyboard;
         private string _currentBindingGroup = UIInputBindingGroups.Keyboard;
         private Dictionary<string, InputAction> _input;
         private readonly UIInputKeyCache _keyCache = new();
@@ -39,6 +40,19 @@ namespace Code.UI.InputBind
 
         public Action OnKeyChanged;
 
+        public bool IsDeviceActive(DeviceType deviceType)
+        {
+            if (_input == null && !Initialize())
+                return false;
+
+            return GetBindingGroup(GetBindingScheme(deviceType)) == _currentBindingGroup;
+        }
+
+        public DeviceType GetCurrentDeviceType()
+        {
+            return _currentDeviceType;
+        }
+
         public bool Initialize()
         {
             if (_isInitialized || _input != null)
@@ -46,7 +60,6 @@ namespace Code.UI.InputBind
 
             if (!inputAsset)
             {
-                Debug.Log($"Is input asset null : {inputAsset == null}");
                 return false;
             }
 
@@ -77,7 +90,7 @@ namespace Code.UI.InputBind
             _isInitialized = false;
         }
 
-        private void UpdateInputDict()
+        private void UpdateInputDict(bool notify = true)
         {
             foreach (var input in _input)
             {
@@ -94,7 +107,8 @@ namespace Code.UI.InputBind
                 }
             }
 
-            OnKeyChanged?.Invoke();
+            if (notify)
+                OnKeyChanged?.Invoke();
         }
 
         private void UpdateCache(string key, InputAction action, int index = -1)
@@ -105,26 +119,26 @@ namespace Code.UI.InputBind
                 UIInputBindingTextResolver.GetBindingText(action, UIInputBindingGroups.Gamepad, index));
         }
 
-        private void RefreshBindingCache(string actionName, InputAction action, int bindingDisplayIndex)
+        private void RefreshBindingCaches()
         {
-            string cacheKey = actionName;
-            if (bindingDisplayIndex > -1)
-            {
-                cacheKey += UIInputBindingGroups.IndexDivider + bindingDisplayIndex;
-            }
-
-            UpdateCache(cacheKey, action, bindingDisplayIndex);
+            // A single action can be displayed by several KeyIcons (for example,
+            // the four directions of Move). Rebuild every cached value so all
+            // listeners read the current binding instead of a stale index.
+            _keyCache.Clear();
+            UpdateInputDict(notify: false);
             OnKeyChanged?.Invoke();
         }
 
         private void HandleDeviceChange(DeviceChangeEvent obj)
         {
+            _currentDeviceType = obj.DeviceType;
             SetDeviceType(obj.DeviceType);
             if (!_didDeviceSetting) _didDeviceSetting = true;
         }
 
         private void SetDeviceType(DeviceType deviceType)
         {
+            _currentDeviceType = deviceType;
             _currentBindingGroup = deviceType switch
             {
                 DeviceType.Keyboard => UIInputBindingGroups.Keyboard,
@@ -155,13 +169,35 @@ namespace Code.UI.InputBind
             if (!_input.TryGetValue(key, out var act))
             {
                 act = GetOrCreateAction(_uiInputMap, key);
-                Debug.Log($"Does act for {key} exists? : {act == null}");
             }
 
             var txt = UIInputBindingTextResolver.GetBindingText(act, _currentBindingGroup, index);
             inputKeys[realKey] = txt;
 
             return txt;
+        }
+
+        public string GetUIKey(string key, DeviceType deviceType, int index = -1)
+        {
+            if (_input == null && !Initialize())
+                return "Initialize Failed";
+
+            string realKey = BuildCacheKey(key, index);
+            var inputKeys = GetInputKeys(GetBindingScheme(deviceType));
+            if (inputKeys.TryGetValue(realKey, out string result)) return result;
+
+            if (!_input.TryGetValue(key, out var act))
+            {
+                act = GetOrCreateAction(_uiInputMap, key);
+            }
+
+            var text = UIInputBindingTextResolver.GetBindingText(
+                act,
+                GetBindingGroup(GetBindingScheme(deviceType)),
+                index
+            );
+            inputKeys[realKey] = text;
+            return text;
         }
 
         public string GetPlayerKey(string key, int index = -1)
@@ -190,46 +226,66 @@ namespace Code.UI.InputBind
 
         public string GetPlayerKey(string key, DeviceType deviceType, int index = -1)
         {
-            if (_input == null) Initialize();
+            return GetPlayerKey(key, GetBindingScheme(deviceType), index);
+        }
 
-            string realKey = key;
-            if (index > -1) realKey += UIInputBindingGroups.IndexDivider + index;
-            var inputKeys = GetInputKeys(deviceType);
+        public string GetPlayerKey(string key, BindingScheme scheme, int index = -1)
+        {
+            if (_input == null && !Initialize())
+                return "Initialize Failed";
+
+            string realKey = BuildCacheKey(key, index);
+            var inputKeys = GetInputKeys(scheme);
             if (inputKeys.TryGetValue(realKey, out string result)) return result;
 
-            if (!_input.TryGetValue(key, out var act))
-                act = GetOrCreateAction(_playerInputMap, key);
-
-            var txt = UIInputBindingTextResolver.GetBindingText(act, GetBindingGroup(deviceType), index);
-            inputKeys[realKey] = txt;
-
-            return txt;
+            var action = GetOrCreateAction(_playerInputMap, key);
+            var text = UIInputBindingTextResolver.GetBindingText(action, GetBindingGroup(scheme), index);
+            inputKeys[realKey] = text;
+            return text;
         }
 
         public bool StartUIRebind(UIInputType key, DeviceType deviceType, int index = -1)
         {
-            Initialize();
-            IsRebinding = true;
-            return StartRebind(_uiInputMap, key.ToString(), deviceType, index);
+            return StartUIRebind(key, GetBindingScheme(deviceType), index);
+        }
+
+        public bool StartUIRebind(UIInputType key, BindingScheme scheme, int index = -1)
+        {
+            if (_input == null && !Initialize()) return false;
+            return StartRebind(_uiInputMap, key.ToString(), scheme, index);
         }
 
         public bool StartPlayerRebind(string actionName, DeviceType deviceType, int index = -1)
         {
-            Initialize();
-            IsRebinding = true;
-            return StartRebind(_playerInputMap, actionName, deviceType, index);
+            return StartPlayerRebind(actionName, GetBindingScheme(deviceType), index);
+        }
+
+        public bool StartPlayerRebind(string actionName, BindingScheme scheme, int index = -1)
+        {
+            if (_input == null && !Initialize()) return false;
+            return StartRebind(_playerInputMap, actionName, scheme, index);
         }
 
         public void ResetUIBinding(UIInputType key, DeviceType deviceType, int index = -1)
         {
-            Initialize();
-            ResetBinding(_uiInputMap, key.ToString(), deviceType, index);
+            ResetUIBinding(key, GetBindingScheme(deviceType), index);
+        }
+
+        public void ResetUIBinding(UIInputType key, BindingScheme scheme, int index = -1)
+        {
+            if (_input == null && !Initialize()) return;
+            ResetBinding(_uiInputMap, key.ToString(), scheme, index);
         }
 
         public void ResetPlayerBinding(string actionName, DeviceType deviceType, int index = -1)
         {
-            Initialize();
-            ResetBinding(_playerInputMap, actionName, deviceType, index);
+            ResetPlayerBinding(actionName, GetBindingScheme(deviceType), index);
+        }
+
+        public void ResetPlayerBinding(string actionName, BindingScheme scheme, int index = -1)
+        {
+            if (_input == null && !Initialize()) return;
+            ResetBinding(_playerInputMap, actionName, scheme, index);
         }
 
         public void CancelRebind()
@@ -245,38 +301,56 @@ namespace Code.UI.InputBind
             return _keyCache.Current(_currentBindingGroup);
         }
 
-        private Dictionary<string, string> GetInputKeys(DeviceType deviceType)
+        private Dictionary<string, string> GetInputKeys(BindingScheme scheme)
         {
-            return _keyCache.ForDevice(deviceType);
+            return _keyCache.ForScheme(scheme);
         }
 
-        private static string GetBindingGroup(DeviceType deviceType)
+        private static BindingScheme GetBindingScheme(DeviceType deviceType)
         {
             return deviceType switch
             {
-                DeviceType.Keyboard => UIInputBindingGroups.Keyboard,
-                DeviceType.Xbox or DeviceType.PS => UIInputBindingGroups.Gamepad,
+                DeviceType.Keyboard => BindingScheme.KeyboardMouse,
+                DeviceType.Xbox or DeviceType.PS => BindingScheme.Gamepad,
                 _ => throw new ArgumentOutOfRangeException(nameof(deviceType), deviceType, null)
             };
         }
 
-        private bool StartRebind(InputActionMap actionMap, string actionName, DeviceType deviceType,
+        private static string GetBindingGroup(BindingScheme scheme)
+        {
+            return scheme switch
+            {
+                BindingScheme.KeyboardMouse => UIInputBindingGroups.Keyboard,
+                BindingScheme.Gamepad => UIInputBindingGroups.Gamepad,
+                _ => throw new ArgumentOutOfRangeException(nameof(scheme), scheme, null)
+            };
+        }
+
+        private bool StartRebind(InputActionMap actionMap, string actionName, BindingScheme scheme,
             int bindingDisplayIndex)
         {
             if (_rebindingOperation != null)
                 return false;
 
+            if (GetBindingGroup(scheme) != _currentBindingGroup)
+            {
+                Debug.LogWarning($"Cannot rebind {scheme} while {_currentBindingGroup} is active.");
+                return false;
+            }
+
             var action = GetOrCreateAction(actionMap, actionName);
             if (action == null)
                 return false;
 
-            int bindingIndex = FindBindingIndex(action, deviceType, bindingDisplayIndex);
+            int bindingIndex = FindBindingIndex(action, scheme, bindingDisplayIndex);
             if (bindingIndex < 0)
             {
                 Debug.LogWarning(
-                    $"Cannot find binding index. Action : {actionName}, Device : {deviceType}, DisplayIndex : {bindingDisplayIndex}");
+                    $"Cannot find binding index. Action : {actionName}, Scheme : {scheme}, DisplayIndex : {bindingDisplayIndex}");
                 return false;
             }
+
+            IsRebinding = true;
 
             var currentMap = action.actionMap;
             bool wasEnabled = currentMap != null && currentMap.enabled;
@@ -297,32 +371,32 @@ namespace Code.UI.InputBind
                     CompleteRebind(operation, wasEnabled, true, actionName, bindingDisplayIndex);
                 });
 
-            var expectedPath = GetRebindDevicePath(deviceType);
+            var expectedPath = GetRebindDevicePath(scheme);
             if (!string.IsNullOrWhiteSpace(expectedPath))
             {
                 _rebindingOperation.WithControlsHavingToMatchPath(expectedPath);
             }
 
-            ConfigureExcludedControls(action, bindingIndex, _rebindingOperation, deviceType);
+            ConfigureExcludedControls(action, bindingIndex, _rebindingOperation, scheme);
             _rebindingOperation.Start();
 
             return true;
         }
 
-        private void ResetBinding(InputActionMap actionMap, string actionName, DeviceType deviceType,
+        private void ResetBinding(InputActionMap actionMap, string actionName, BindingScheme scheme,
             int bindingDisplayIndex)
         {
             var action = GetOrCreateAction(actionMap, actionName);
             if (action == null)
                 return;
 
-            int bindingIndex = FindBindingIndex(action, deviceType, bindingDisplayIndex);
+            int bindingIndex = FindBindingIndex(action, scheme, bindingDisplayIndex);
             if (bindingIndex < 0)
                 return;
 
             action.RemoveBindingOverride(bindingIndex);
             InputBindingOverrideStore.Save(inputAsset);
-            RefreshBindingCache(actionName, action, bindingDisplayIndex);
+            RefreshBindingCaches();
         }
 
         private void CompleteRebind(InputActionRebindingExtensions.RebindingOperation operation, bool wasEnabled,
@@ -347,8 +421,7 @@ namespace Code.UI.InputBind
             IsRebinding = false;
             if (action != null)
             {
-                Debug.Log("GAHHHHHHHHHHHHHHHHHHH!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-                RefreshBindingCache(actionName, action, bindingDisplayIndex);
+                RefreshBindingCaches();
             }
         }
 
@@ -366,11 +439,11 @@ namespace Code.UI.InputBind
             return action;
         }
 
-        private static int FindBindingIndex(InputAction action, DeviceType deviceType, int bindingDisplayIndex)
+        private static int FindBindingIndex(InputAction action, BindingScheme scheme, int bindingDisplayIndex)
         {
             int targetDisplayIndex = Mathf.Max(0, bindingDisplayIndex);
             int currentIndex = 0;
-            string bindingGroup = GetBindingGroup(deviceType);
+            string bindingGroup = GetBindingGroup(scheme);
 
             for (int i = 0; i < action.bindings.Count; i++)
             {
@@ -437,21 +510,18 @@ namespace Code.UI.InputBind
             return false;
         }
 
-        private static string GetRebindDevicePath(DeviceType deviceType)
+        private static string GetRebindDevicePath(BindingScheme scheme)
         {
-            return deviceType == DeviceType.Keyboard ? "<Keyboard>" : "<Gamepad>";
+            return scheme == BindingScheme.Gamepad ? "<Gamepad>" : null;
         }
 
-        //나중에 수정해야함..................
         private void ConfigureExcludedControls(InputAction targetAction, int index,
             InputActionRebindingExtensions.RebindingOperation operation,
-            DeviceType deviceType)
+            BindingScheme scheme)
         {
             #region 나중에 고칠거(스압)
 
             operation
-                .WithControlsExcluding("<Pointer>")
-                .WithControlsExcluding("<Mouse>")
                 .WithControlsExcluding("<Touchscreen>")
                 .WithControlsExcluding("<Pen>")
                 .WithControlsExcluding("<XRController>")
@@ -505,49 +575,54 @@ namespace Code.UI.InputBind
 
             #endregion
 
-            foreach (var input in _input.Values)
+            foreach (var input in targetAction.actionMap.actions)
             {
                 for (var i = 0; i < input.bindings.Count; i++)
                 {
-                    if (input.actionMap != targetAction.actionMap) continue;
                     if (targetAction == input && index == i) continue;
                     var bindings = input.bindings[i];
-                    operation.WithControlsExcluding(bindings.effectivePath);
+                    if (bindings.isComposite || !IsBindingMatch(bindings, GetBindingGroup(scheme))) continue;
+                    var path = bindings.effectivePath;
+                    if (!string.IsNullOrWhiteSpace(path))
+                        operation.WithControlsExcluding(path);
                 }
             }
 
-            switch (deviceType)
+            switch (scheme)
             {
-                case DeviceType.Keyboard:
+                case BindingScheme.KeyboardMouse:
                     operation
                         .WithControlsExcluding("<Gamepad>");
                     break;
 
-                case DeviceType.Xbox:
-                case DeviceType.PS:
+                case BindingScheme.Gamepad:
                     operation
-                        .WithControlsExcluding("<Keyboard>");
+                        .WithControlsExcluding("<Keyboard>")
+                        .WithControlsExcluding("<Gamepad>/leftStick")
+                        .WithControlsExcluding("<Gamepad>/leftStick/x")
+                        .WithControlsExcluding("<Gamepad>/leftStick/y")
+                        .WithControlsExcluding("<Gamepad>/rightStick")
+                        .WithControlsExcluding("<Gamepad>/rightStick/x")
+                        .WithControlsExcluding("<Gamepad>/rightStick/y")
+                        .WithControlsExcluding("<Joystick>");
                     break;
 
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(deviceType), deviceType, null);
+                    throw new ArgumentOutOfRangeException(nameof(scheme), scheme, null);
             }
         }
 
-#if UNITY_EDITOR
-        [Header("DEBUG")] [SerializeField] private UIInputType inputType;
+        private static string BuildCacheKey(string key, int index)
+        {
+            return index > -1 ? key + UIInputBindingGroups.IndexDivider + index : key;
+        }
 
+#if UNITY_EDITOR
         [ContextMenu("Set to keyboard")]
         public void SetKeyboard() => SetDeviceType(DeviceType.Keyboard);
 
         [ContextMenu("Set to gamepad")]
         public void SetGamepad() => SetDeviceType(DeviceType.Xbox);
-
-        [ContextMenu("Get target key")]
-        public void GetTargetKey()
-        {
-            Debug.Log(GetUIKey(inputType));
-        }
 
         [ContextMenu("ResetKeys")]
         public void ResetKeys()

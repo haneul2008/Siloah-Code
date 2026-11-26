@@ -10,26 +10,34 @@ using UnityEngine;
 
 namespace Code.Enemies.Summon.Spawners
 {
-    public class HolyGolemSpawner : SpawnSummon
+    public class HolyGolemSpawner : EnemySpawnSummon
     {
         [SerializeField] private GameEventChannelSO feedbackChannel;
         [SerializeField] private GameEventChannelSO combatChannel;
         
-        private HolyGolemSpawnSummonDataSO holyGolemSpawnSummonData;
+        private HolyGolemEnemySpawnSummonDataSo _holyGolemEnemySpawnSummonData;
         public override void SetEnemySummon(Enemy enemy, DamageModule damageModule, StatSO damageStat, EnemySummonDataSO summonData)
         {
             base.SetEnemySummon(enemy, damageModule, damageStat, summonData);
-            holyGolemSpawnSummonData = summonData as HolyGolemSpawnSummonDataSO; 
+            _holyGolemEnemySpawnSummonData = summonData as HolyGolemEnemySpawnSummonDataSo; 
             
-            Debug.Assert(holyGolemSpawnSummonData != null, "summonSpawnerData != null");
+            Debug.Assert(_holyGolemEnemySpawnSummonData != null, "summonSpawnerData != null");
             
             EnemySpawn();
         }
 
         private void EnemySpawn()
         {
-            EnemySpawnData spawnData = spawnSummonData.enemySpawn;
-            spawnData.spawnPos = transform.position + spawnSummonData.enemyPosition;
+            EnemySpawnData spawnData = EnemySpawnSummonData.enemySpawn;
+            spawnData.spawnPos = transform.position + EnemySpawnSummonData.enemyPosition;
+            
+            if (Physics.Raycast(spawnData.spawnPos + Vector3.up * 0.5f, Vector3.down,
+                    out RaycastHit floor, 50f, LayerMask.GetMask("Ground"), QueryTriggerInteraction.Ignore))
+            {
+                spawnData.spawnPos = floor.point;
+                if (spawnData.spawnType == EnemySpawnType.GenerateWithOffset)
+                    spawnData.spawnType = EnemySpawnType.Generate;
+            }
 
             NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData);
                 
@@ -42,18 +50,18 @@ namespace Code.Enemies.Summon.Spawners
 
         private void ApplyEffect()
         {
-            if(holyGolemSpawnSummonData.effectPoolItem == null)
+            if(_holyGolemEnemySpawnSummonData.effectPoolItem == null)
                 return;
             
             var evt = FeedbackEvents.EffectFeedbackEvent.Initializer(
-                holyGolemSpawnSummonData.effectPoolItem, transform.position + holyGolemSpawnSummonData.effectPosition, Quaternion.identity);
+                _holyGolemEnemySpawnSummonData.effectPoolItem, transform.position + _holyGolemEnemySpawnSummonData.effectPosition, Quaternion.identity);
             feedbackChannel.RaiseEvent(evt);
         }
 
         private void PlaySound()
         {
-            if (holyGolemSpawnSummonData.soundId.IsValid())
-                BroAudio.Play(holyGolemSpawnSummonData.soundId);
+            if (_holyGolemEnemySpawnSummonData.soundId.IsValid())
+                BroAudio.Play(_holyGolemEnemySpawnSummonData.soundId);
         }
     }
 }

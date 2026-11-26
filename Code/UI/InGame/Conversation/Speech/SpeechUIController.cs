@@ -37,7 +37,7 @@ namespace Code.UI.InGame.Conversation.Speech
                 _currentSpeechBox.OnChoice -= HandleChoice;
                 _currentSpeechBox.OnChoice += HandleChoice;
                 _currentSpeechBox.SetSpeech(obj.Text, obj.Position.Transform, obj.Position.Height, obj.Language, obj.Character);
-                uiChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(true, false));
+                // uiChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(true, false));
                 return;
             }
 
@@ -50,13 +50,13 @@ namespace Code.UI.InGame.Conversation.Speech
             var speech = _poolManager.Pop<SpeechBox>(speechItem);
             speech.transform.SetParent(transform);
             speech.SetSpeech(obj.Text, obj.Position.Transform, obj.Position.Height, obj.Language, obj.Character);
-            uiChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(true, false));
+            // uiChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(true, false));
             speech.OnChoice += HandleChoice;
 
             _currentSpeaking = obj.Position.Transform;
             _currentSpeechBox = speech;
         }
-
+        
         private void HandleChoice(int idx, SpeechBox speechBox)
         {
             speechBox.OnChoice -= HandleChoice;
@@ -72,7 +72,7 @@ namespace Code.UI.InGame.Conversation.Speech
                 _currentSpeechBox.EndSpeech();
             }
             _currentSpeechBox = null;
-            uiChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(true, true));
+            // uiChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(true, true));
         }
     }
 }

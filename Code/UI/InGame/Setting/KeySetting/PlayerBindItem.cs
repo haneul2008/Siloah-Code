@@ -13,7 +13,7 @@ namespace Code.UI.InGame.Setting.KeySetting
                 return;
 
             var key = BindSO.GetPlayerKey(actionName, DeviceType, index);
-            SetIcon(key,DeviceType);
+            SetIcon(key, DeviceType);
         }
 
         protected override void TriggerRebind()

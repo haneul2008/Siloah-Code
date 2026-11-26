@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using Code.Contexts.Combats;
+using Code.Enemies.Core.Addon.HitAddon;
 using Code.Entities;
 using Code.Modules;
 using UnityEngine;
@@ -9,6 +11,7 @@ namespace Code.Enemies.Core.Addon
     public class EnemyAddonController : MonoBehaviour, IModule, IAfterInitModule, IEnemyDataSettable
     {
         private List<EnemyAddonSO> _addonList;
+        private EnemyHitAddonSO _enemyHitAddon;
         private Enemy _enemy;
 
         public bool IsActiveAddon { get; private set; }
@@ -25,9 +28,18 @@ namespace Code.Enemies.Core.Addon
 
         public void SetEnemyData(EnemyDataSO enemyData)
         {
+            _enemyHitAddon = null;
+
+            if (enemyData.enemyAddonList == null || enemyData.enemyAddonList.Any(so => !so))
+                return;
+            
             _addonList = enemyData.enemyAddonList.Select(so =>
             {
-                var addon = so.Clone() as EnemyAddonSO;
+                EnemyAddonSO addon = so.Clone() as EnemyAddonSO;
+                if (so is EnemyHitAddonSO)
+                {
+                    _enemyHitAddon = addon as EnemyHitAddonSO;
+                }
                 addon?.ActiveAddon(_enemy);
                 return addon;
             }).ToList();
@@ -46,10 +58,18 @@ namespace Code.Enemies.Core.Addon
         
         private void HandleDeadEvent(Entity entity)
         {
-            IsActiveAddon = false;
+            if (IsActiveAddon)
+            {
+                foreach (var addon in _addonList)
+                    addon.Deactivate();
+            }
             
-            foreach (var addon in _addonList)
-                addon.Deactivate();
+            IsActiveAddon = false;
+        }
+
+        public void HitAddonFeedback(ref IDamageContext context)
+        {
+            _enemyHitAddon?.HitFeedback(ref context);
         }
     }
 }

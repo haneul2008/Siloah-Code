@@ -24,7 +24,7 @@ namespace Code.Utility.PreBuilds.Editor
             }
         }
 
-        public static void RunPipeline()
+        public static bool RunPipeline()
         {
             var allSteps = new List<IPreBuildStep>();
             
@@ -68,11 +68,12 @@ namespace Code.Utility.PreBuilds.Editor
                 if (!isSuccess)
                 {
                     Debug.LogError($"<b>[파이프라인 중단]</b> '{step.StepName}' 단계에서 에러가 발생해 세팅을 멈춥니다.");
-                    return; // 하나라도 실패하면 대참사를 막기 위해 뒤쪽 세팅은 중단
+                    return false; // 하나라도 실패하면 뒤쪽 세팅과 빌드를 중단
                 }
             }
 
             Debug.Log("<b>모든 빌드 사전 세팅이 완벽하게 끝났습니다!</b>");
+            return true;
         }
     }
 }

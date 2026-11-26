@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.BlackHoleSkills
 {
-    public class BlackHoleSkill : Skill<BlackHoleSkillDataSO>
+    public class BlackHoleSkill : ActiveSkill<BlackHoleSkillDataSO>
     {
         [SerializeField] private Transform spawnTrm;
         

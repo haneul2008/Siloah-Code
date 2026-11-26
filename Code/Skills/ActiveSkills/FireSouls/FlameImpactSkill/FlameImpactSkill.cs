@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.FireSouls.FlameImpactSkill
 {
-    public class FlameImpactSkill : Skill<FlameImpactSkillDataSO>, IAttackable
+    public class FlameImpactSkill : ActiveSkill<FlameImpactSkillDataSO>, IAttackable
     {
         public Transform AttackerTrm => _entity.transform;
 

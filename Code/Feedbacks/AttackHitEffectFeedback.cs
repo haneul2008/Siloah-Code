@@ -1,7 +1,6 @@
 using Code.Combat;
 using Code.Entities;
 using Code.Modules;
-using Code.Players.Modules;
 using EventSystem;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
@@ -10,7 +9,7 @@ namespace Feedbacks
 {
     public class AttackHitEffectFeedback : Feedback
     {
-        [SerializeField] private PlayerAttackComponent attackComponent;
+        [SerializeField] private ComboAttackComponent attackComponent;
         [SerializeField] private GameEventChannelSO feedbackChannel;
 
         [Header("Condition")]
@@ -24,7 +23,7 @@ namespace Feedbacks
 
         public override void PlayFeedback()
         {
-            if (attackComponent == null || !attackComponent.IsLastAttackSuccess ||
+            if (attackComponent == null || !attackComponent.IsCurrentHitSuccess ||
                 attackComponent.CurrentActionData?.attackData == null || attackComponent.Owner == null ||
                 attackComponent.Renderer == null || ShouldSkipSpecialHit())
                 return;
@@ -83,7 +82,7 @@ namespace Feedbacks
                    (attackComponent.HasCurrentAttackKill ||
                     attackComponent.IsCurrentAttackCritical ||
                     attackComponent.IsCurrentAttackPower ||
-                    attackComponent.IsCurrentAttackFinisher);
+                    attackComponent.IsCurrentAttackFinisher());
         }
     }
 }

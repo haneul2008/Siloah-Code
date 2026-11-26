@@ -10,6 +10,7 @@ namespace Code.Detectors
     [RequireComponent(typeof(SphereCollider))]
     public class Collector : DetectController, IModule
     {
+        [SerializeField] private CollectItemType targetItemType;
         [SerializeField] private DetectorDataSO detectorData;
         [SerializeField] private float collectCheckRadius = 1f;
         
@@ -24,22 +25,24 @@ namespace Code.Detectors
             _collider.isTrigger = true;
             _collider.radius = collectCheckRadius;
         }
-
+        
         public virtual bool ApplyCollecting(Transform target)
         {
-            if (target.TryGetComponent(out ICollectable collectable))
+            if (target.TryGetComponent(out DropCollectItem collectable))
             {
+                if((collectable.ItemType & targetItemType) == 0) return false;
+                
                 collectable.StartCollecting(_ownerTrm);
                 return true;
             }
             
             return false;
         }
-
+        
         public bool TryCollect()
         {
             var contexts = Detect(detectorData);
-
+            
             var detectContexts = contexts as DetectContext[] ?? contexts.ToArray();
             foreach (var context in detectContexts)
             {

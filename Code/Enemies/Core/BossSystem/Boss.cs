@@ -2,6 +2,7 @@ using Code.Battlefield;
 using Code.Statuses;
 using EventSystem;
 using GondrLib.Dependencies;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Enemies.Core.BossSystem
@@ -9,7 +10,10 @@ namespace Code.Enemies.Core.BossSystem
     public abstract class Boss : Enemy
     {
         [SerializeField] protected GameEventChannelSO combatChannel;  // 보스전 끝 날 떄 알려주려고
+        [SerializeField] protected GameEventChannelSO bossChannel;
         [SerializeField] protected BossDataSO bossDataSO;
+
+        public IReadOnlyList<Enemy> CurrentBattleFieldEnemies => _battlefieldManager?.CurrentBattleFieldEnemies;
 
         [Inject] protected BattlefieldManager _battlefieldManager;
         
@@ -29,6 +33,11 @@ namespace Code.Enemies.Core.BossSystem
             Debug.Log("보스 사망이요");
         }
 
-        public void ActiveAI() => IsActiveAI = true;
+        [ContextMenu("ActiveAI")]
+        public virtual void ActiveAI()
+        {
+            IsActiveAI = true;
+            bossChannel.RaiseEvent(BossEvents.BossActiveEvent.Initializer(this));
+        }
     }
 }

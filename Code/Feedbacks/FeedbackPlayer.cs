@@ -8,14 +8,19 @@ namespace Feedbacks
     {
         [SerializeField] private bool includeChildren;
         
-        private List<Feedback> _feedbackToPlay; 
+        private List<Feedback> _feedbackToPlay;
 
         private void Awake()
         {
+            Initialize();
+        }
+
+        public void Initialize()
+        {
             if(includeChildren)
-                _feedbackToPlay = GetComponentsInChildren<Feedback>().ToList();
+                _feedbackToPlay ??= GetComponentsInChildren<Feedback>().ToList();
             else
-                _feedbackToPlay = GetComponents<Feedback>().ToList();
+                _feedbackToPlay ??= GetComponents<Feedback>().ToList();
         }
 
         public void PlayFeedbacks()

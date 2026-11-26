@@ -15,6 +15,8 @@ public partial class ImpulseCameraAction : Action
 
     protected override Status OnStart()
     {
+        // todo 임시 게임패드 진동 스크립트 추가
+        
         var evt = FeedbackEvents.ImpulseFeedbackEvent.Initializer(Data.Value);
         Channel.Value.RaiseEvent(evt);
         return Status.Success;

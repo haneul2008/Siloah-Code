@@ -1,16 +1,15 @@
-using Code.Effects;
+using System;
 using Code.Entities;
-using Code.Haptic;
 using Code.Players.AttackSystem;
 using Code.Players.Modules;
 using Code.Skills.Core;
 using Code.Skills.PlayerSkills.DashSkills;
 using Code.Utility.Properties;
-using Lofelt.NiceVibrations;
 using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerDashState : PlayerCanPreInputState
     {
         private PlayerSkillManagement _skillManagement;
@@ -20,8 +19,9 @@ namespace Code.Players.States
         private bool _isJumpPressed;
         private bool _isAttackPressed;
 
-        public PlayerDashState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _skillManagement = entity.GetModule<PlayerSkillManagement>();
             _attackComponent = entity.GetModule<PlayerAttackComponent>();
             
@@ -56,7 +56,7 @@ namespace Code.Players.States
         {
             _preInputModule.ClearActionBuffer();
             
-            _attackComponent.SetNextLinkageAttackType(AttackComboType.DASH_ATTACK);
+            _attackComponent.SetNextLinkageAttack(_attackComponent.DashAttackCombo);
             _preInputModule.AddToBuffer("LINKAGE_ATTACK", 1);
 
             _isAttackPressed = true;
@@ -90,8 +90,7 @@ namespace Code.Players.States
 
             if (_isAttackPressed)
             {
-                _attackComponent.SetNextLinkageAttackType(AttackComboType.DASH_ATTACK);
-                _player.ChangeState("LINKAGE_ATTACK");
+                NextState();
             }
         }
         

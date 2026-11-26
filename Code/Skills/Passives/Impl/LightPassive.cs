@@ -1,93 +1,176 @@
-using System;
 using Code.Combat;
 using Code.Combat.Attacks;
+using Code.Combat.KnockBacks;
 using Code.Contexts.Combats;
 using Code.Effects;
-using Code.Entities.Modules;
 using Code.Entities.StatSystem;
+using Code.Feedbacks;
 using Code.Modules;
 using Code.Skills.Core;
+using Code.Utility;
+using EventSystem;
 using GondrLib.ObjectPool.RunTime;
-using Lofelt.NiceVibrations;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Skills.Passives.Impl
 {
+    public struct ComboState
+    {
+        public int comboCount;
+        public float lastAttackTime;
+
+        public ComboState(int comboCount, float lastAttackTime)
+        {
+            this.comboCount = comboCount;
+            this.lastAttackTime = lastAttackTime;
+        }
+
+        public void AddComboCount()
+        {
+            comboCount++;
+            lastAttackTime = Time.time;
+        }
+    }
+
     [Serializable]
     public class LightPassive : DamageContextModifyPassive, IAttackable
     {
         public Transform AttackerTrm => _owner.transform;
-        
+
+        [SerializeField] private List<AttackDataSO> burstTargets;
         [SerializeField] private AttackDataSO burstAttackData;
         [SerializeField] private PoolItemSO effectItem;
-        [SerializeField] private float burstCnt;
+        [SerializeField] private StatSO burstHitCountStat;
+        [SerializeField] private GameEventChannelSO combatChannel;
+        [SerializeField] private float comboKeepDuration;
+        [SerializeField] private string feedbackName;
 
-        private IAttackSource _attackSource;
-        private EntityMovement _ownerMovement;
-        
-        private float _airComboCnt;
-        private bool _isBurst;
+        private IAttackSource _ownerSource;
+        private HealthModule _ownerHealth;
+        private FeedbackModule _ownerFeedbackModule;
+
+        private StatSO _burstHitCount;
+        private Dictionary<IDamageable, ComboState> _comboStatePairs = new Dictionary<IDamageable, ComboState>();
+        private List<IDamageable> _deleteTargets = new List<IDamageable>();
 
         public override void InitializeSkill(ModuleOwner owner, SkillDataSO skillData)
         {
             base.InitializeSkill(owner, skillData);
-            
-            _attackSource = owner as IAttackSource;
-            Debug.Assert(_attackSource != null, $"Owner is not attack source");
-            
-            _ownerMovement = owner.GetModule<EntityMovement>();
+
+            _ownerSource = owner as IAttackSource;
+            Debug.Assert(_ownerSource != null, $"Owner is not attack source");
+
+            _ownerHealth = owner.GetModule<HealthModule>();
+            _ownerFeedbackModule = owner.GetModule<FeedbackModule>();
+
+            EntityStatCompo statCompo = owner.GetModule<EntityStatCompo>();
+            _burstHitCount = statCompo.GetStat(burstHitCountStat) ?? burstHitCountStat;
         }
 
-        public override void Equip(ModuleOwner target)
+        protected override void OnActivate(ModuleOwner target)
         {
-            base.Equip(target);
+            base.OnActivate(target);
 
-            _ownerMovement.OnLandedEvent.AddListener(HandleLanded);
+            _ownerHealth.OnHitEvent.AddListener(HandleHit);
+            combatChannel.AddListener<AttackSuccessEvent>(HandleAttackSuccess);
         }
 
-        public override void UnEquip(ModuleOwner target)
+        protected override void OnDeactivate(ModuleOwner target)
         {
-            base.UnEquip(target);
-            
-            _ownerMovement.OnLandedEvent.RemoveListener(HandleLanded);
+            base.OnDeactivate(target);
+
+            _ownerHealth.OnHitEvent.RemoveListener(HandleHit);
+
+            _comboStatePairs.Clear();
+            combatChannel.RemoveListener<AttackSuccessEvent>(HandleAttackSuccess);
         }
 
-        private void HandleLanded()
+        public override void UpdateSkill()
         {
-            Debug.Log($"Player Landing!!!!!!!!!!!!!!!!!!!!!!!");
-            _airComboCnt = 0;
-            _isBurst = false;
+            base.UpdateSkill();
+            CheckComboTimeLimited();
         }
 
-        protected override void HandleBeforeDamageCalculate(DamageContext context)
+        private void CheckComboTimeLimited()
         {
-            if (targetAttacks is null || targetAttacks.Count == 0 || targetAttacks.Contains(context.AttackData))
+            foreach (KeyValuePair<IDamageable, ComboState> kvp in _comboStatePairs)
             {
-                modifier.Modify(context);
-                
-                _airComboCnt++;
+                if (Time.time > kvp.Value.lastAttackTime + comboKeepDuration)
+                    _deleteTargets.Add(kvp.Key);
+            }
 
-                if (_airComboCnt >= burstCnt && _isBurst == false)
+            foreach (IDamageable target in _deleteTargets)
+                _comboStatePairs.Remove(target);
+
+            _deleteTargets.Clear();
+        }
+
+        private void HandleAttackSuccess(AttackSuccessEvent evt)
+        {
+            if (evt.dmgContext is not DamageContext context || context.Source != _ownerSource) return;
+            if (IsEmptyTargetAttacks() == false && burstTargets.Contains(evt.dmgContext.AttackData) == false) return;
+
+            foreach (IDamageable damageable in evt.damageables)
+            {
+                if (AddComboCount(damageable) == false) return;
+
+                if (_comboStatePairs[damageable].comboCount >= Mathf.RoundToInt(_burstHitCount.Value))
                 {
-                    _isBurst = true;
+                    _comboStatePairs.Remove(damageable);
+
+                    context.ForceColor = _passiveData.signatureColor;
                     context.ReplaceAttackData(burstAttackData);
-                    context.DamageModifiers.Add(HandleDamageModify);
+
+                    if (damageable.TakeDamage(context))
+                    {
+                        Knockback(damageable, context.KnockbackMultiplier);
+                        PlayEffect(damageable);
+                    }
                 }
             }
         }
 
-        private float HandleDamageModify(IDamageable damageable)
+        private bool AddComboCount(IDamageable damageable)
         {
-            if (damageable is MonoBehaviour mono == false) return 0.0f;
-            
+            if (_comboStatePairs.ContainsKey(damageable) == false)
+                _comboStatePairs.Add(damageable, new ComboState(0, Time.time));
+
+            if(_comboStatePairs.TryGetValue(damageable, out ComboState comboState))
+            {
+                comboState.AddComboCount();
+                _comboStatePairs[damageable] = comboState;
+            }
+
+            return true;
+        }
+
+        private void HandleHit(IDamageContext context, int dmg) => _comboStatePairs.Clear();
+
+        private void Knockback(IDamageable target, float knockbackMultiplier)
+        {
+            if(target is IKnockBackable knockBackable)
+            {
+                float xDir = EntityUtility.GetFacingDirection(_owner).x;
+                knockBackable.KnockBack(burstAttackData.knockBackData, xDir, knockbackMultiplier);
+            }
+        }
+
+        private void PlayEffect(IDamageable target)
+        {
+            MonoBehaviour mono = target as MonoBehaviour;
+            Debug.Assert(mono != null, $"Target is not MonoBehaviour");
+
             PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(effectItem);
             effect.PlayVFX(mono.transform.position, Quaternion.identity, mono.transform);
-            
-            // todo 이거 지워
-            HapticController.Play();
 
-            return 0.0f;
+            _ownerFeedbackModule.PlayFeedback(feedbackName);
         }
+
+        public void AddBurstTarget(AttackDataSO attackData) => burstTargets.Add(attackData);
+        public void RemoveBurstTarget(AttackDataSO attackData) => burstTargets.Remove(attackData);
     }
 }

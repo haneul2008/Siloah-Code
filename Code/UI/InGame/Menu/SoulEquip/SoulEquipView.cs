@@ -15,45 +15,52 @@ namespace Code.UI.InGame.Menu.SoulEquip
     {
         [Header("UI Styles")] [SerializeField] private Canvas canvas;
         [SerializeField] private UIViewElement canvasElement;
-        [SerializeField] private SoulListSection soulListSection;
-        [SerializeField] private SoulDescSection soulDescSection;
+        [SerializeField] private SoulList soulList;
+        [SerializeField] private SoulDescs soulDescs;
+        [SerializeField] private EquipText equipText;
         [SerializeField] private SoulEquipSectionGroup soulEquipSectionGroup;
-        
+
         public UIStateType StateType => UIStateType.SoulEquip;
         public bool IsOpen => canvas.enabled;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
 
         public Action<SoulDataSO> OnSoulFocused;
         public Action<SoulDataSO> OnSoulClick;
         public Action OnOpened;
 
+        private SoulType _currentSoulType;
+
         public Selectable DefaultFocusable => soulEquipSectionGroup.DefaultFocusable;
+
         protected override List<IUIBindable> InitializeBindables()
         {
             var result = base.InitializeBindables();
-            result.Add(soulListSection);
-            soulListSection.OnFocused += HandleSoulFocused;
-            soulListSection.OnClick += HandleSoulClick;
-            result.AddRange(soulListSection.GetListBindable());
-            soulDescSection.OnCancel += HandleCancel;
-            result.Add(soulDescSection);
+            result.Add(soulList);
+            soulList.OnFocused += HandleSoulFocused;
+            soulList.OnClick += HandleSoulClick;
+            result.AddRange(soulList.GetListBindable());
+            result.Add(soulDescs);
+            result.Add(equipText);
             return result;
-        }
-
-        private void HandleCancel()
-        {
-            SetSection(SoulEquipSectionType.SoulList);
         }
 
         private void OnDestroy()
         {
-            soulListSection.OnFocused -= HandleSoulFocused;
-            soulListSection.OnClick -= HandleSoulClick;
-            soulDescSection.OnCancel -= HandleCancel;
+            soulList.OnFocused -= HandleSoulFocused;
+            soulList.OnClick -= HandleSoulClick;
         }
 
+        private void HandleSoulFocused(SoulDataSO obj)
+        {
+            OnSoulFocused?.Invoke(obj);
+            if (obj != null && _currentSoulType == obj.soulType) return;
+            _currentSoulType = obj.soulType;
+            if (_currentSoulType == SoulType.GOD)
+                soulEquipSectionGroup.SetSection(SoulEquipSectionType.God);
+            else
+                soulEquipSectionGroup.SetSection(SoulEquipSectionType.Devil);
+        }
 
-        private void HandleSoulFocused(SoulDataSO obj) => OnSoulFocused?.Invoke(obj);
         private void HandleSoulClick(SoulDataSO obj) => OnSoulClick?.Invoke(obj);
 
         public async UniTask OnEnter()
@@ -69,8 +76,5 @@ namespace Code.UI.InGame.Menu.SoulEquip
             await canvasElement.AddState(UIStringKeys.HideKey);
             canvas.enabled = false;
         }
-
-        public void SetSection(SoulEquipSectionType section) => soulEquipSectionGroup.SetSection(section);
-        public SoulEquipSectionType GetSection() => soulEquipSectionGroup.GetSection();
     }
 }

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.WaterSouls.WaterLaserSkills
 {
-    public class WaterLaserSkill : Skill<WaterLaserSkillDataSO>
+    public class WaterLaserSkill : ActiveSkill<WaterLaserSkillDataSO>
     {
         [SerializeField] private Transform summonTrm;
 

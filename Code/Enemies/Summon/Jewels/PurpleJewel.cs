@@ -32,8 +32,10 @@ namespace Code.Enemies.Summon.Jewels
             base.Attack();
             Vector3 pos = _purpleJewelData.crystalSpawnPos;
             await ThrowTo(pos);
+            _visual.enabled = false;
+            decalShadow.gameObject.SetActive(false);
             
-            bossChannel.RaiseEvent(BossEvents.CrystalInteractEvent);
+            bossChannel.RaiseEvent(BossEvents.CrystalInteractEvent.Initializer(_jeweler));
             
             if (_purpleJewelData.soundId.IsValid())
                 BroAudio.Play(_purpleJewelData.soundId);

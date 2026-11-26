@@ -15,7 +15,7 @@ namespace Code.UI.InGame.StageIntro
         [SerializeField] private Canvas canvas;
         [SerializeField] private UIViewElement rootElement;
         [SerializeField] private TextMeshProUGUI stageNameText;
-        [SerializeField] private MapMissionList missionList;
+        [SerializeField] private IntroMissionList missionList;
         [SerializeField] private float stageNameDuration = 1.2f;
         [SerializeField] private float holdDuration = 1.25f;
         [SerializeField] private bool pauseGame = true;
@@ -78,17 +78,24 @@ namespace Code.UI.InGame.StageIntro
                     await missionList.SetMissions(_missions, true);
 
                     if (_missions.Count > 0)
-                        await missionList.PlayIntro();
+                    {
+                        bool lastTextEffectCompleted = await missionList.PlayIntro();
+                        if (!lastTextEffectCompleted)
+                            await rootElement.RemoveState(UIStringKeys.ShowKey, true);
+                    }
                 }
 
-                if (holdDuration > 0f)
+                if (holdDuration > 0f &&
+                    (missionList == null || _missions.Count == 0 ||
+                     rootElement.HasState(UIStringKeys.ShowKey)))
                     await UniTask.WaitForSeconds(holdDuration, true);
 
                 await rootElement.RemoveState(UIStringKeys.ShowKey, true);
             }
             finally
             {
-                canvas.enabled = false;
+                if (canvas != null)
+                    canvas.enabled = false;
 
                 if (pauseGame)
                     Time.timeScale = previousTimeScale;

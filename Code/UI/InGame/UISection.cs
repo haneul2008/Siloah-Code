@@ -43,10 +43,12 @@ namespace Code.UI.InGame
             if (value)
             {
                 FirstSelectable?.Select();
+                uiViewElement.PlayEffect(UIStringKeys.FocusKey).Forget();
                 await uiViewElement.AddState(UIStringKeys.FocusKey);
             }
             else
             {
+                uiViewElement.PlayEffect(UIStringKeys.DefocusKey).Forget();
                 await uiViewElement.RemoveState(UIStringKeys.FocusKey);
             }
         }

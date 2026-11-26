@@ -22,7 +22,7 @@ namespace Code.UI.InGame.Conversation.Dialogue
         [SerializeField] private ChoiceList choiceList;
 
         public UIStateType StateType => UIStateType.Dialogue;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public bool DoesStop => false;
         public bool OffPlayerInput => true;
 
@@ -62,7 +62,7 @@ namespace Code.UI.InGame.Conversation.Dialogue
             if (!_isOpened)
                 uiChannel.RaiseEvent(UIEvents.UIStateChangeEvent.Initializer(UIStateType.Dialogue));
             choiceList.ReadyForEnd();
-            dialogueBox.SetDialogue(obj.Text, obj.Character, obj.Side);
+            dialogueBox.SetDialogue(obj.Text, obj.Character, obj.Side).Forget();
             _choices = obj.ChoicesText;
         }
 

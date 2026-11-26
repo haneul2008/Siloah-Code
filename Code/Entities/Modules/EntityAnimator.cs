@@ -86,6 +86,9 @@ namespace Code.Entities.Modules
                 _animator.Update(deltaTime);
         }
 
+        public AnimatorStateInfo GetCurrentAnimatorStateInfo()
+            => _animator.GetCurrentAnimatorStateInfo(0);
+
         public void StartPlayAnimator() => _animator.StopPlayback();
         public void StopPlayAnimator() => _animator.StartPlayback();
 

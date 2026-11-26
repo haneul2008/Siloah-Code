@@ -15,7 +15,7 @@ namespace Code.Skills.Requirements
             Debug.Assert(movement != null, $"movement is not found : {owner.name}");
 
             //만약 그라운드가 아니라면
-            failType = !movement.IsGrounded ? SkillUseFailType.NONE : SkillUseFailType.AIR_STATE;
+            failType = !movement.IsForceCheckGround() ? SkillUseFailType.NONE : SkillUseFailType.AIR_STATE;
             return failType == SkillUseFailType.NONE;
         }
     }

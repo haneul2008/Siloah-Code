@@ -24,7 +24,7 @@ namespace Code.Interactable.Destructibles
         private void Awake()
         {
             combatChannel.AddListener<StartBattlefieldEvent>(HandleStartBattlefield);
-            _battlefieldManager.OnSpawnEnemyEvent.AddListener(HandleSpawnEnemy);
+            _battlefieldManager?.OnSpawnEnemyEvent.AddListener(HandleSpawnEnemy);
         }
 
         private void OnDestroy()

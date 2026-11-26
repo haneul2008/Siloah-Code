@@ -60,9 +60,9 @@ namespace Code.Entities
             return targetPos;
         }
 
-        public virtual void TakeDamage(IDamageContext context)
+        public virtual bool TakeDamage(IDamageContext context)
         {
-            _healthModule?.TakeDamage(context);
+            return _healthModule?.TakeDamage(context) ?? false;
         }
 
         protected virtual void HandleHitEvent(IDamageContext context, int finalDamage)
@@ -70,7 +70,7 @@ namespace Code.Entities
             OnHitEvent?.Invoke(finalDamage);
         }
 
-        protected virtual void HandleDeathEvent()
+        protected virtual void HandleDeathEvent(IDamageContext _)
         {
             if (IsDead) return;
             IsDead = true;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Code.Setting;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using DeviceType = Code.Setting.DeviceType;
 
@@ -63,7 +64,7 @@ namespace Code.UI.InGame.Models
         public void SetLanguage(LanguageType language)
         {
             Language = language;
-            settingSo.SetLanguage(language);
+            settingSo.SetLanguageAsync(language).Forget();
         }
 
         public void SetDevice(DeviceType device)

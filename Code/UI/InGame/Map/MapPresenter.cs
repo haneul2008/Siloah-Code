@@ -17,7 +17,6 @@ namespace Code.UI.InGame.Map
 
         private void HandleStageFocus(StageDataSO obj)
         {
-            Debug.Log("hey yo");
             model.FocusedStage = obj;
         }
 

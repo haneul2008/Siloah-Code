@@ -20,7 +20,16 @@ namespace Code.Statuses.Impl
 
         public override void Apply(StatusPayLoad payLoad)
         {
-            _statCompo.AddModifier(moveSpeedMultiplierStat, this, payLoad.value);
+            base.Apply(payLoad);
+            
+            _statCompo.AddPercentModifier(moveSpeedMultiplierStat, this, payLoad.value);
+        }
+
+        public override void Refresh(StatusPayLoad payLoad)
+        {
+            _statCompo.RemoveModifier(moveSpeedMultiplierStat, this);
+            
+            base.Refresh(payLoad);
         }
 
         public override void End()

@@ -30,11 +30,11 @@ namespace Code.Explorations.AreaUnlocks.Impl
             OnHitEvent?.Invoke();
         }
 
-        protected virtual void HandleDead()
+        protected virtual void HandleDead(IDamageContext context)
         {
             OnDeadEvent?.Invoke();
         }
 
-        public abstract void TakeDamage(IDamageContext context);
+        public abstract bool TakeDamage(IDamageContext context);
     }
 }

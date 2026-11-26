@@ -1,3 +1,4 @@
+using Code.Collectibles.CollectableItems;
 using Code.ManaSystem;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
@@ -16,10 +17,10 @@ namespace Feedbacks
         {
             if (dropPercent < Random.value) return;
             
-            var item = PoolManagerMono.Instance.Pop<AddManaCollectItem>(manaItem);
+            var item = PoolManagerMono.Instance.Pop<DropCollectItem>(manaItem);
             item.transform.position = transform.position + startPosOffset;
-
-            Vector3 force = Random.insideUnitSphere* forcePower;
+            
+            Vector3 force = Random.insideUnitSphere * forcePower;
             force.y = Mathf.Abs(force.y);
             item.AddForce(force);
         }

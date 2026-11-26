@@ -57,9 +57,8 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.BlackHoleSkills
             
             ShaderPropertyModule propertyModule = GetModule<ShaderPropertyModule>();
 
-            _dissolveTween = DOTween.To(() => propertyModule.GetValue<float>(_castedData.dissolveProperty),
-                value => propertyModule.SetValue(_castedData.dissolveProperty, value),
-                1, _castedData.dissolveDuration);
+            _dissolveTween = propertyModule.SetValueTo(_castedData.dissolveProperty,
+                1f, _castedData.dissolveDuration);
         }
 
         private void ActiveBlackHole()
@@ -160,15 +159,9 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.BlackHoleSkills
         private void Explosion()
         {
             GameObject explosionInstance = Instantiate(_castedData.blackHoleExplosionPrefab);
-            DefaultExplosion explosion = explosionInstance.GetComponent<DefaultExplosion>();
-
-            ExplosionDataSO explosionData = _castedData.explosionData;
-            
-            DamageContext dmgContext = _ownerDamageModule.GetDamageContext(_castedData.majorDamageStat, explosionData.attackData,
-                _attackSource, explosion, out _);
+            Explosion explosion = explosionInstance.GetComponent<Explosion>();
                 
-            ExplosionContext context = new ExplosionContext(Owner, explosionTrm.position, Vector3.zero,
-                explosionData, _attackSource, dmgContext, true);
+            ExplosionContext context = new ExplosionContext(Owner, explosionTrm.position, Vector3.zero, _attackSource);
             
             explosion.SetUp(context);
         }

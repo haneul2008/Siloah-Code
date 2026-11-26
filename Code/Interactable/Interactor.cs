@@ -7,12 +7,15 @@ using Code.Detectors.Detections;
 using Code.Modules;
 using EventSystem;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Code.Interactable
 {
     [RequireComponent(typeof(SphereCollider))]
     public class Interactor : DetectController, IModule
     {
+        public UnityEvent OnInteractSuccessEvent;
+        
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private DetectorDataSO detectorData;
         [SerializeField] private float interactCheckRadius = 1f;
@@ -45,8 +48,12 @@ namespace Code.Interactable
 
             _canInteractableItems.Remove(_curInteractableItem);
             _curInteractableItem = null;
+
+            bool isInteract = interactable != null;
+            if (isInteract)
+                OnInteractSuccessEvent?.Invoke();
             
-            return (interactable != null);
+            return (isInteract);
         }
 
         public IInteractable GetCurrentInteractableItem()
@@ -88,7 +95,12 @@ namespace Code.Interactable
         
         private void SetItemsSelect()
         {
-            _curInteractableItem = GetCurrentInteractableItem();
+            IInteractable newInteractable = GetCurrentInteractableItem();
+
+            if (_curInteractableItem == newInteractable)
+                return;
+
+            _curInteractableItem = newInteractable;
             if(_curInteractableItem != null)
                 SetSelectItem(_curInteractableItem, true);
 

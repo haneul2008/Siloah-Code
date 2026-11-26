@@ -1,7 +1,6 @@
 using Ami.BroAudio;
 using Code.Combat;
 using Code.Enemies.Core;
-using Code.Enemies.Core.NormalEnemies;
 using Code.Enemies.Core.Spawner;
 using Code.Entities.StatSystem;
 using EventSystem;
@@ -12,7 +11,6 @@ namespace Code.Enemies.Summon.Jewels
     public class GreenJewel : Jewel
     {
         [SerializeField] private GameEventChannelSO feedbackChannel;
-        [SerializeField] private GameEventChannelSO combatChannel;
         
         private GreenJewelSummonDataSO _greenJewelData;
         
@@ -37,6 +35,8 @@ namespace Code.Enemies.Summon.Jewels
             pos.y = _greenJewelData.yPos;
             
             await ThrowTo(pos);
+            _visual.enabled = false;
+            decalShadow.gameObject.SetActive(false);
             
             Explosion();
             
@@ -52,8 +52,7 @@ namespace Code.Enemies.Summon.Jewels
                 spawnPos = transform.position,
                 spawnType = EnemySpawnType.Create
             };
-            NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData);
-            combatChannel.RaiseEvent(CombatEvents.AddEnemyBattlefieldEvent.Initializer(enemy));
+            EnemyManager.Instance.SpawnEnemy(spawnData);
             
             if (_greenJewelData.soundId.IsValid())
                 BroAudio.Play(_greenJewelData.soundId);

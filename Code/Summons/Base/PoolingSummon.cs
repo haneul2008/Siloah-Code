@@ -9,7 +9,7 @@ namespace Code.Summons.Base
         [field: SerializeField] public PoolItemSO PoolItem { get; private set; }
         public GameObject GameObject => gameObject;
 
-        private Pool _myPool;
+        protected Pool _myPool;
         
         public virtual void SetUpPool(Pool pool)
         {

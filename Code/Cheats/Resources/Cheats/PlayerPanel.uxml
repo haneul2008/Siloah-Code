@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement>
+        <ui:Label text="무적" class="cheat-section-title" />
+        <ui:Toggle name="invincible-toggle" label="무적 활성화" />
+        <ui:Label text="플레이어 스탯" class="cheat-section-title" />
+        <ui:VisualElement name="stat-list" />
+    </ui:VisualElement>
+</ui:UXML>

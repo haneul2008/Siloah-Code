@@ -8,8 +8,9 @@ namespace Code.UI.InGame.CustomElements.Navigation
         protected override void Initialize()
         {
             base.Initialize();
-            if(inversedChildren) slots.Reverse();
+            if (inversedChildren) slots.Reverse();
         }
+
         protected override void UpdateNavigation()
         {
             foreach (var slot in slots)
@@ -33,21 +34,21 @@ namespace Code.UI.InGame.CustomElements.Navigation
                 if (i <= 0) continue;
                 var prevSlot = slots[i - 1];
                 if (!prevSlot.IsActive) continue;
-                prevSlot.SetNavigationTarget(slot.PointerHandler, NavigateDirection.Right);
-                slot.SetNavigationTarget(prevSlot.PointerHandler, NavigateDirection.Left);
+                prevSlot.SetNavigationTarget(slot.Selectable, NavigateDirection.Right);
+                slot.SetNavigationTarget(prevSlot.Selectable, NavigateDirection.Left);
             }
 
             if (firstSlotIndex != slots.Count && neighbors.TryGetValue(NavigateDirection.Right, out var rNeighbor))
             {
                 if (rNeighbor.IsActive && rNeighbor.DefaultSlot != null)
                     slots[firstSlotIndex]
-                        .SetNavigationTarget(rNeighbor.DefaultSlot.PointerHandler, NavigateDirection.Right);
+                        .SetNavigationTarget(rNeighbor.DefaultSlot.Selectable, NavigateDirection.Right);
             }
 
             if (lastSlotIndex != -1 && neighbors.TryGetValue(NavigateDirection.Left, out var lNeighbor))
             {
                 if (lNeighbor.IsActive && lNeighbor.DefaultSlot != null)
-                    slots[lastSlotIndex].SetNavigationTarget(lNeighbor.DefaultSlot.PointerHandler,
+                    slots[lastSlotIndex].SetNavigationTarget(lNeighbor.DefaultSlot.Selectable,
                         NavigateDirection.Left);
             }
         }
@@ -62,7 +63,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
             var neighbor = neighborList.GetHorizontalSlot(i, dir);
             if (neighbor.IsActive)
             {
-                slot.SetNavigationTarget(neighbor.PointerHandler, dir);
+                slot.SetNavigationTarget(neighbor.Selectable, dir);
             }
         }
 

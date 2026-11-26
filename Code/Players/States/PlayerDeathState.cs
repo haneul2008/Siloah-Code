@@ -1,12 +1,17 @@
+using System;
 using Code.Entities;
 using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerDeathState : PlayerCanInvincibilityState
     {
-        public PlayerDeathState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        private bool _isCompleteDeath;
+
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()
@@ -15,14 +20,14 @@ namespace Code.Players.States
             _movement.SetCanManualMove(false);
             SetLayer(_GhostLayer);
         }
-
+        
         public override void Update()
         {
             base.Update();
 
-            if (_isTriggerCall)
+            if (IsAnimationComplete() && _isCompleteDeath == false)
             {
-                _isTriggerCall = false;
+                _isCompleteDeath = true;
                 _player.OnDeathEndEvent?.Invoke();
             }
         }

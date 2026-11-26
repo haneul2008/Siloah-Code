@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using Code.Stages;
-using Code.UI.InGame.Map;
 using Code.UI.InGame.Models;
-using Code.UI.InGame.Reward;
 using Code.UI.Visual;
 using Cysharp.Threading.Tasks;
 using Input;
@@ -18,7 +16,7 @@ namespace Code.UI.InGame.StageResult
         [SerializeField] private UIViewElement stageNameElement;
         [SerializeField] private UIViewElement continueButtonElement;
         [SerializeField] private TextMeshProUGUI stageNameText;
-        [SerializeField] private MapMissionList missionList;
+        [SerializeField] private ResultMissionList missionList;
         [SerializeField] private RewardList rewardList;
         [SerializeField] private UIInputSO uiInput;
 
@@ -39,6 +37,9 @@ namespace Code.UI.InGame.StageResult
 
             missionList?.Initialize();
             rewardList?.Initialize();
+
+            if (rewardList != null)
+                rewardList.OnRewardShown += HandleRewardShown;
 
             if (rootElement != null)
                 rootElement.RemoveState(UIStringKeys.ShowKey).Forget();
@@ -101,13 +102,16 @@ namespace Code.UI.InGame.StageResult
                     await rootElement.AddState(UIStringKeys.ShowKey, 10, true);
 
                 await stageNameElement.AddState(UIStringKeys.ShowKey, 10, true);
-                
+
                 if (missionList != null)
-                    await missionList.SetMissions(_missions);
-                
+                {
+                    await missionList.SetMissions(_missions, true);
+                    await missionList.PlayResult();
+                }
+
                 if (rewardList != null)
                     await rewardList.ShowRewards();
-                
+
                 continueButtonElement.AddState(UIStringKeys.ShowKey, 10, true).Forget();
 
                 if (uiInput != null)
@@ -170,6 +174,11 @@ namespace Code.UI.InGame.StageResult
                 return;
 
             rewardList.SetRewards(rewards);
+        }
+        
+        private void HandleRewardShown()
+        {
+            rootElement.PlayEffect(UIStringKeys.EffectKey, true).Forget();
         }
     }
 }

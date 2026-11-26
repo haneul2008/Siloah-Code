@@ -13,7 +13,7 @@ namespace Code.Enemies.Core.Addon
     public class HolyGolemDeathSpawnAddonSO : EnemyAddonSO
     {
         [SerializeField] private PoolItemSO summonItem;
-        [SerializeField] private HolyGolemSpawnSummonDataSO summonData;
+        [SerializeField] private HolyGolemEnemySpawnSummonDataSo summonData;
         [SerializeField] private Vector3 leftSpawnOffset = new(-0.65f, 0.2f, 0f);
         [SerializeField] private Vector3 rightSpawnOffset = new(0.65f, 0.2f, 0f);
 
@@ -31,7 +31,8 @@ namespace Code.Enemies.Core.Addon
 
         public override void Deactivate()
         {
-            if (_hasSpawned || _owner == null || summonItem == null || summonData == null)
+            if (_hasSpawned || _owner == null || _owner.IsDeathSpawnSuppressed
+                || summonItem == null || summonData == null)
                 return;
 
             _hasSpawned = true;

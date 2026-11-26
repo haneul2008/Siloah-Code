@@ -1,3 +1,4 @@
+using Ami.BroAudio;
 using DG.Tweening;
 using EventSystem;
 using GondrLib.ObjectPool.RunTime;
@@ -10,6 +11,7 @@ namespace Code.Enemies.Core.Addon
     {
         [SerializeField] private GameEventChannelSO feedbackChannel;
         [SerializeField] private PoolItemSO deadEffectItem;
+        [SerializeField] private SoundID deadSoundID;
         [SerializeField] private float minDeadTime, maxDeadTime;
         [SerializeField] private Vector3 effectPos;
 

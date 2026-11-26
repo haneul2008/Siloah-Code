@@ -1,29 +1,25 @@
+using System;
 using Code.Combat.Attacks;
-using Code.Entities;
-using Code.Entities.FSM;
-using Code.Players.AttackSystem;
-using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerAttackState : PlayerMovementAttackState
     {
         private bool _isJumpPressed;
 
-        public PlayerAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
-        {
-        }
-
         public override void Enter()
         {
-            AttackComboType comboType;
-            if (_movement.IsGrounded)
-                comboType = _attackCompo.IsLastAttackSuccess ? AttackComboType.GROUND_HIT : AttackComboType.GROUND_MISS;
-            else
-                comboType = _attackCompo.IsLastAttackSuccess ? AttackComboType.FLY_HIT : AttackComboType.FLY_MISS;
+            bool isGrounded = _movement.IsGrounded;
+            float height = 0f;
+            
+            if (!isGrounded && !_movement.TryGetGroundHeight(out height))
+                height = float.PositiveInfinity;
+            
+            var comboGroup = _attackCompo.ResolveNormalComboGroup(isGrounded, height);
 
-            if (_movement.IsGrounded) _attackCompo.SetCanAttack(true);
+            if (isGrounded) _attackCompo.SetCanAttack(true);
 
             if (!_attackCompo.CanAttack)
             {
@@ -31,7 +27,7 @@ namespace Code.Players.States
                 return;
             }
 
-            _currentAttackData = _attackCompo.Attack(comboType) as MovementAttackDataSO;
+            _currentAttackData = _attackCompo.Attack(comboGroup) as MovementAttackDataSO;
             _attackCompo.OnAttackSuccessEvent.AddListener(HandleAttackSuccess);
 
             base.Enter();
@@ -46,6 +42,14 @@ namespace Code.Players.States
             _movement.StopMovement();
 
             SetFacingRight();
+
+            if (_currentAttackData == null)
+            {
+                _attackCompo.CancelAttackInput();
+                ChangeIdleState();
+                return;
+            }
+            _attackCompo.NotifyNormalAttackStarted(_movement.IsGrounded);
 
             if (!_currentAttackData || _attackCompo.IsImmovableTargetCheck()) return;
             ApplyAttackMovement(_currentAttackData.startAttackForce);
@@ -82,10 +86,10 @@ namespace Code.Players.States
 
             if (_isAttackEndTrigger)
             {
-                AttackEnd();
+                if (AttackEnd()) return;
             }
             
-            if (_isTriggerCall)
+            if (IsAnimationComplete())
                 AnimationEnd();
         }
 
@@ -100,13 +104,12 @@ namespace Code.Players.States
 
         private void AnimationEnd()
         {
-            _isTriggerCall = false;
             CheckJumpPressed();
 
             if (CheckCanNextAttack()) return;
 
             _attackCompo.ClearComboNumber();
-            _player.ChangeState("IDLE");
+            ChangeIdleState();
         }
 
         private void CheckJumpPressed()
@@ -122,40 +125,23 @@ namespace Code.Players.States
         {
             if (!_attackCompo.IsLastAttackSuccess && !_movement.IsGrounded)
             {
+                _attackCompo.CancelAttackInput();
                 _preInputModule.ClearActionBuffer();
                 return false;
             }
+            
+            return TryContinueAttack(_attackCompo.CurrentActionData?.canContinueAttack ?? false,
+                _movement.IsGrounded);
+        }
 
-            //다음 상태가 공격인데 콤보가 이어질 수 없다면 선입력 버퍼 초기화 
-            if (!_attackCompo.CurrentActionData.canContinueAttack
-                && _preInputModule.IsSameAsNextBuffer("ATTACK"))
-            {
-                _preInputModule.ClearActionBuffer();
-                return false;
-            }
-
-            var stateChangeable = _skillManagement.CurrentUseActiveSkill?.SkillData as IStateChangeable;
-
-            bool isNextAttack = _preInputModule.IsSameAsNextBuffer("ATTACK");
-            bool isNextSkill = stateChangeable != null &&
-                               _preInputModule.IsSameAsNextBuffer(stateChangeable.StateData.stateName);
-
-            if (_preInputModule.HasActionBuffer() && !isNextAttack && !isNextSkill)
-            {
-                _attackCompo.ClearComboNumber();
-            }
-
-            //다음 상태가 있다면 변경.
-            if (NextState())
-                return true;
-
-            _preInputModule.ClearActionBuffer();
-            return false;
+        private void ChangeIdleState()
+        {
+            _player.ChangeState(_movement.IsGrounded ? "IDLE" : "FALL");
         }
 
         public override void Exit()
         {
-            StopMovementOnHit(_attackCompo.CurrentComboType);
+            StopMovementOnHit(_attackCompo.CurrentComboData);
             _movement.SetCanManualMove(true);
 
             _attackCompo.RefreshComboTimer();

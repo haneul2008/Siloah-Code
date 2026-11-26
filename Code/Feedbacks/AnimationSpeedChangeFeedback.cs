@@ -1,5 +1,5 @@
 using System.Collections;
-using Code.Players.Modules;
+using Code.Combat;
 using UnityEngine;
 
 namespace Feedbacks
@@ -11,7 +11,7 @@ namespace Feedbacks
         [SerializeField] private float changeSpeed;
         [Tooltip("현재 공격 데이터가 포즈 정지를 덮어쓰도록 설정된 경우 공격별 시간을 사용합니다.")]
         [SerializeField] private bool useAttackActionData;
-        [SerializeField] private PlayerAttackComponent attackComponent;
+        [SerializeField] private ComboAttackComponent attackComponent;
         
         private Coroutine _changeCoroutine;
         

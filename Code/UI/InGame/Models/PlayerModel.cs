@@ -111,6 +111,7 @@ namespace Code.UI.InGame.Models
 
         private void OnDestroy()
         {
+            if (_playerData == null) return;
             _playerData.OnPlayerHealthChanged -= HandleHealthChange;
             _playerData.RemoveManaChangeListener(SoulType.GOD, HandleGodManaChange);
             _playerData.RemoveManaChangeListener(SoulType.DEVIL, HandleDevilManaChange);

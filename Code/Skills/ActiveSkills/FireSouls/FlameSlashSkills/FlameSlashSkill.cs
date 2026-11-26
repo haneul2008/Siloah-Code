@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.FireSouls.FlameSlashSkills
 {
-    public class FlameSlashSkill : Skill<FlameSlashSkillDataSO>, IAttackable
+    public class FlameSlashSkill : ActiveSkill<FlameSlashSkillDataSO>, IAttackable
     {
         public Transform AttackerTrm => _entity.transform;
         

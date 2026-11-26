@@ -10,9 +10,12 @@ using UnityEngine.SceneManagement;
 
 namespace Code.UI.InGame.Fade
 {
+    [DefaultExecutionOrder(-1000)]
     public class FadeUI : MonoBehaviour
     {
         private static FadeUI instance;
+
+        public static bool IsSceneTransitionActive { get; private set; }
 
         [SerializeField] private GameEventChannelSO uiEventChannel;
         [SerializeField] private UIViewElement fadeUIElement;
@@ -43,7 +46,6 @@ namespace Code.UI.InGame.Fade
                 return;
             }
 
-            Debug.Log("setting active");
             fadeUIElement.gameObject.SetActive(true);
 
             instance = this;
@@ -69,7 +71,10 @@ namespace Code.UI.InGame.Fade
         private void OnDestroy()
         {
             if (instance == this)
+            {
                 instance = null;
+                IsSceneTransitionActive = false;
+            }
 
             if (!_isPrimaryInstance)
                 return;
@@ -105,19 +110,48 @@ namespace Code.UI.InGame.Fade
 
         private async UniTask RunStartFadeSequence(Scene scene)
         {
-            if (controlInputOnStartFade)
-            {
-                playerInput.SetEnabled(false);
-                uiInput.SetEnabled(false);
-            }
+            float previousTimeScale = Time.timeScale;
+            IsSceneTransitionActive = true;
+            Time.timeScale = 0f;
 
-            await fadeUIElement.AddState(UIStringKeys.ShowKey, 10, true);
-            await UniTask.NextFrame();
-            if (fadeLoadingUI != null)
-                await fadeLoadingUI.HideAsync();
-            if (stageIntroUI != null)
-                await stageIntroUI.PlayPresentation();
-            await FadeOut(null, true, controlInputOnStartFade);
+            try
+            {
+                if (controlInputOnStartFade)
+                {
+                    playerInput.SetEnabled(false);
+                    uiInput.SetEnabled(false);
+                }
+
+                fadeUIElement.PlayEffect(UIStringKeys.ShowKey).Forget();
+                await fadeUIElement.AddState(UIStringKeys.ShowKey, 10, true);
+                await UniTask.NextFrame();
+                if (fadeLoadingUI != null)
+                    await fadeLoadingUI.HideAsync();
+                if (stageIntroUI != null)
+                    await stageIntroUI.PlayPresentation();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            finally
+            {
+                try
+                {
+                    await FadeOut(null, true, controlInputOnStartFade);
+                }
+                finally
+                {
+                    Time.timeScale = previousTimeScale;
+                    IsSceneTransitionActive = false;
+                }
+            }
+        }
+
+        private void Update()
+        {
+            if (IsSceneTransitionActive && Time.timeScale != 0f)
+                Time.timeScale = 0f;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -225,6 +259,7 @@ namespace Code.UI.InGame.Fade
         {
             if (fadeUIElement == null) return;
             // fadeUIElement.PlayFeedback(UIStringKeys.FadeKey);
+            fadeUIElement.PlayEffect(UIStringKeys.HideKey).Forget();
             await UniTask.WhenAll(fadeUIElement.RemoveState(UIStringKeys.ShowKey));
             if (canvas)
                 canvas.enabled = false;
@@ -246,6 +281,7 @@ namespace Code.UI.InGame.Fade
             playerInput.SetEnabled(false);
             uiInput.SetEnabled(false);
             await fadeUIElement.AddState(UIStringKeys.ShowKey, 10, true);
+            fadeUIElement.PlayEffect(UIStringKeys.ShowKey).Forget();
             uiEventChannel.RaiseEvent(UIEvents.UIFadeCompleteEvent.Initializer(true));
             if (callback != null)
                 callback();

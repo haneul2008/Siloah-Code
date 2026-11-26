@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Code.Enemies.Core.Attack.AttackerData
 {
     [CreateAssetMenu(fileName = "CastAttackerDataSO", menuName = "SO/Enemy/Attacker/CastAttackerDataSO", order = 0)]
-    public class CastAttackerDataSO : AbstactAttackerDataSO
+    public class CastAttackerDataSO : AbstractAttackerDataSO
     {
         [Header("Attack")]
         public AttackDataSO attackData;

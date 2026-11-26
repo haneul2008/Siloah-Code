@@ -22,20 +22,22 @@ namespace Code.Explorations.AreaUnlocks.Impl
             _targetSkillSet = targetSkills.ToHashSet();
         }
 
-        protected override void HandleDead()
+        protected override void HandleDead(IDamageContext _)
         {
-            base.HandleDead();
+            base.HandleDead(_);
             
             RequestUnlock();
             Destroy(gameObject);
         }
 
-        public override void TakeDamage(IDamageContext context)
+        public override bool TakeDamage(IDamageContext context)
         {
             if (context.Source is Skill skill && _targetSkillSet.Contains(skill.SkillData))
             {
-                _health.TakeDamage(context);
+                return _health.TakeDamage(context);
             }
+
+            return false;
         }
     }
 }

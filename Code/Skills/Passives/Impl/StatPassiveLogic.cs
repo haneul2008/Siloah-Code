@@ -13,7 +13,7 @@ namespace Code.Skills.Passives.Impl
         [SerializeField] private List<StatPair> targetStats;
         [SerializeField] private string modifierKey;
         
-        public override void Equip(ModuleOwner target)
+        protected override void OnActivate(ModuleOwner target)
         {
             EntityStatCompo statCompo = target.GetModule<EntityStatCompo>();
 
@@ -21,12 +21,14 @@ namespace Code.Skills.Passives.Impl
             
             foreach (StatPair pair in targetStats)
             {
-                float value = pair.isMultiplier ? statCompo.GetStat(pair.stat).Value * pair.value : pair.value;
-                statCompo.AddModifier(pair.stat, modifierKey, value);
+                if (pair.isMultiplier)
+                    statCompo.AddPercentModifier(pair.stat, modifierKey, pair.value);
+                else
+                    statCompo.AddModifier(pair.stat, modifierKey, pair.value);
             }
         }
 
-        public override void UnEquip(ModuleOwner target)
+        protected override void OnDeactivate(ModuleOwner target)
         {
             EntityStatCompo statCompo = target.GetModule<EntityStatCompo>();
 

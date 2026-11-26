@@ -36,7 +36,7 @@ namespace Code.Combat
             // gameObject.SetActive(false);
             // Destroy(gameObject);
             _isTriggered = true;
-            
+
             _battlefieldManager.StartCombat(battlefieldData, transform.parent.position);
         }
 

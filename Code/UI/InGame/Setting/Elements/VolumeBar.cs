@@ -43,6 +43,7 @@ namespace Code.UI.InGame.Setting.Elements
 
         private void HandleSliderDefocus()
         {
+            pointerHandler.Select();
             element.RemoveState(UIStringKeys.SubFocusKey).Forget();
             OnSubElementFocus?.Invoke(false);
         }

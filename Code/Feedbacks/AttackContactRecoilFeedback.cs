@@ -1,4 +1,4 @@
-using Code.Players.Modules;
+using Code.Combat;
 using DG.Tweening;
 using UnityEngine;
 
@@ -10,9 +10,11 @@ namespace Feedbacks
     /// </summary>
     public class AttackContactRecoilFeedback : Feedback
     {
-        [SerializeField] private PlayerAttackComponent attackComponent;
+        [SerializeField] private ComboAttackComponent attackComponent;
         [Tooltip("비워 두면 PlayerAttackComponent의 EntityRenderer 비주얼을 자동으로 사용합니다.")]
         [SerializeField] private Transform visualTarget;
+        [Tooltip("기본 콤보 전용 연결입니다. 짧은 피격 연출을 사용하는 일반 적중에만 반동을 적용합니다.")]
+        [SerializeField] private bool compactNormalHitsOnly;
 
         private Sequence _recoilSequence;
         private Vector3 _restLocalPosition;
@@ -24,7 +26,13 @@ namespace Feedbacks
 
             var actionData = attackComponent?.CurrentActionData;
             if (actionData == null || !actionData.useContactRecoilFeedback ||
-                !attackComponent.IsLastAttackSuccess)
+                !attackComponent.IsCurrentHitSuccess)
+                return;
+
+            if (compactNormalHitsOnly &&
+                (!actionData.useCompactHitReaction || attackComponent.HasCurrentAttackKill ||
+                 attackComponent.IsCurrentAttackCritical || attackComponent.IsCurrentAttackPower ||
+                 attackComponent.IsCurrentAttackFinisher()))
                 return;
 
             Transform target = ResolveVisualTarget();
@@ -74,7 +82,7 @@ namespace Feedbacks
             if (visualTarget != null)
                 return visualTarget;
 
-            return attackComponent?.Renderer?.visual?.transform;
+            return attackComponent?.Renderer?.Visual?.transform;
         }
     }
 }

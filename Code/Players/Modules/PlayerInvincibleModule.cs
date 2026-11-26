@@ -1,7 +1,6 @@
 using System.Collections;
 using Code.Entities.Modules;
 using Code.Modules;
-using DG.Tweening;
 using UnityEngine;
 
 namespace Code.Players.Modules
@@ -19,8 +18,6 @@ namespace Code.Players.Modules
         private GameObject _player;
         private Coroutine _invincibleCoroutine;
 
-        private Color _defaultColor;
-        
         public void Initialize(ModuleOwner owner)
         {
             _invincibleLayer = LayerMask.NameToLayer("DashState");
@@ -37,8 +34,8 @@ namespace Code.Players.Modules
                 StopCoroutine(_invincibleCoroutine);
                 _invincibleCoroutine = null;
                 SetLayer(_PlayerLayer);
-                _renderer.visual.enabled = true;
-                _renderer.Color = _defaultColor;
+                _renderer.Visual.enabled = true;
+                _renderer.StopColorFlash(this);
             }
             
             if (gameObject.activeInHierarchy && enabled)
@@ -47,27 +44,28 @@ namespace Code.Players.Modules
 
         private IEnumerator StartInvincibleCoroutine()
         {
-            _defaultColor = _renderer.Color;
             SetLayer(_invincibleLayer);
-            // _renderer.Color = invincibleColor;
-            
-            float time = duration/count;
-            
-            _renderer.visual.DOColor(invincibleColor, time).SetLoops(count, LoopType.Yoyo).OnComplete(() =>
-            {
-                _renderer.Color = _defaultColor;
-            });
+            if (count > 0)
+                _renderer.PlayColorFlash(this, invincibleColor, duration / count, count);
             yield return new WaitForSeconds(duration);
             
-            /*for (int i = 0; i < count; i++)
-            {
-                _renderer.visual.enabled = !_renderer.visual.enabled;
-                yield return new WaitForSeconds(time);
-            }*/
-            
-            _renderer.visual.enabled = true;
-            _renderer.Color = _defaultColor;
+            _renderer.Visual.enabled = true;
+            _renderer.StopColorFlash(this);
             SetLayer(_PlayerLayer);
+            _invincibleCoroutine = null;
+        }
+
+        private void OnDisable()
+        {
+            if (_invincibleCoroutine != null)
+            {
+                StopCoroutine(_invincibleCoroutine);
+                if (_player != null)
+                    SetLayer(_PlayerLayer);
+            }
+            _invincibleCoroutine = null;
+            if (_renderer != null)
+                _renderer.StopColorFlash(this);
         }
 
         private void SetLayer(int layer)

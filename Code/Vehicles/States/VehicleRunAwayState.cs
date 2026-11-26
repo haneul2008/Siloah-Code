@@ -1,16 +1,19 @@
+using System;
 using Code.Entities;
 using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Vehicles.States
 {
+    [Serializable]
     public class VehicleRunAwayState : VehicleState
     {
         private Vector2 _moveDir;
-        private readonly int _GhostLayer;
+        private int _GhostLayer;
         
-        public VehicleRunAwayState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _GhostLayer = LayerMask.NameToLayer("Ghost");
         }
 
@@ -22,7 +25,7 @@ namespace Code.Vehicles.States
 
             _entity.gameObject.layer = _GhostLayer;
             
-            int dir = Random.Range(-1, 1);
+            int dir = UnityEngine.Random.Range(-1, 1);
             dir = (dir == 0) ? 1 : -1;
             _moveDir = Vector2.right * dir;
         }

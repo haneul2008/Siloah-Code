@@ -16,7 +16,6 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
         
         public GameObject shieldPrefab;
         public GameObject explosionPrefab;
-        public ExplosionDataSO explosionData;
         public KnockBackDataSO ownerKnockBackData;
         public PropertyDataSO bottomMaskProperty;
 

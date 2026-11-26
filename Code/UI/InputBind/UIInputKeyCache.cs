@@ -19,19 +19,31 @@ namespace Code.UI.InputBind
 
         public Dictionary<string, string> ForDevice(DeviceType deviceType)
         {
-            return deviceType switch
+            return ForScheme(deviceType == DeviceType.Keyboard
+                ? BindingScheme.KeyboardMouse
+                : BindingScheme.Gamepad);
+        }
+
+        public Dictionary<string, string> ForScheme(BindingScheme scheme)
+        {
+            return scheme switch
             {
-                DeviceType.Keyboard => _keyboardInputKeys,
-                DeviceType.Xbox or DeviceType.PS => _gamepadInputKeys,
-                _ => throw new ArgumentOutOfRangeException(nameof(deviceType), deviceType, null)
+                BindingScheme.KeyboardMouse => _keyboardInputKeys,
+                BindingScheme.Gamepad => _gamepadInputKeys,
+                _ => throw new ArgumentOutOfRangeException(nameof(scheme), scheme, null)
             };
         }
 
         public void Update(string key, string keyboardValue, string gamepadValue)
         {
-            // Debug.Log($"kEY: {key}, keyboardValue: {keyboardValue}, gamepadValue: {gamepadValue}");
             _keyboardInputKeys[key] = keyboardValue;
             _gamepadInputKeys[key] = gamepadValue;
+        }
+
+        public void Clear()
+        {
+            _keyboardInputKeys.Clear();
+            _gamepadInputKeys.Clear();
         }
     }
 }

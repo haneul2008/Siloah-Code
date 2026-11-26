@@ -9,6 +9,7 @@ namespace Code.Tests
     {
         [SerializeField] private string speechId;
         [SerializeField] private string dialogueId;
+        [SerializeField] private string fragmentId;
         [SerializeField] private SpeechPositionData[] positionDatas;
         [SerializeField] private GameEventChannelSO dialogueChannel;
         [SerializeField] private GameEventChannelSO statusChannel;
@@ -27,6 +28,10 @@ namespace Code.Tests
             if (Keyboard.current.oKey.wasPressedThisFrame)
                 dialogueChannel.RaiseEvent(
                     DialogueEvents.DialogueStartRequestEvent.Initializer(dialogueId));
+            if (Keyboard.current.yKey.wasPressedThisFrame)
+            {
+                dialogueChannel.RaiseEvent(DialogueEvents.FragmentShowRequestEvent.Initializer(fragmentId));
+            }
             if (Keyboard.current.iKey.wasPressedThisFrame)
                 uiChannel.RaiseEvent(UIEvents.InteractionShowEvent.Initializer(interactionActionName, target));
             if (Keyboard.current.uKey.wasPressedThisFrame)

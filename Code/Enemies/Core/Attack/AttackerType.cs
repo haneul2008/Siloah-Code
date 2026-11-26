@@ -9,5 +9,9 @@ namespace Code.Enemies.Core.Attack
         Temp2,
         JewelerRushAttack,
         JewelerActiveAngryAttack,
+        EnemySpawnAttack,
+        CrystalLaserAttack,
+        TurtleShellAttacker,
+        TurtleSpinAttacker
     }
 }

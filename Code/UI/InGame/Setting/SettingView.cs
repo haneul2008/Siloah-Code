@@ -70,7 +70,6 @@ namespace Code.UI.InGame.Setting
 
         private async void HandleDisplayApply(bool fullScreen, ResolutionType resolution)
         {
-            Debug.Log("Yo");
             HandleSubElementFocused(true);
             var confirm = await displayConfirmor.ApplySetting(fullScreen, resolution);
             HandleSubElementFocused(false);
@@ -106,11 +105,13 @@ namespace Code.UI.InGame.Setting
         private void HandleRebind(DeviceType obj)
         {
             if(IsCanceling) return;
-            if (_rebindingControls[obj].IsShowing) return;
+            if (!_rebindingControls.TryGetValue(obj, out var control)) return;
+            if (!control.CanShow) return;
+            if (control.IsShowing) return;
 
             HandleSubElementFocused(true);
-            _rebindingControls[obj].Show();
-            _rebindingControls[obj].OnBindingComplete += HandleBindingComplete;
+            control.Show();
+            control.OnBindingComplete += HandleBindingComplete;
         }
 
         private void HandleBindingComplete()

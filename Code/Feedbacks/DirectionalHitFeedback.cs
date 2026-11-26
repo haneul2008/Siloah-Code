@@ -17,6 +17,8 @@ namespace Feedbacks
     /// </summary>
     public class DirectionalHitFeedback : Feedback<HitFeedbackContext>, IEnemyDataSettable
     {
+        private const float CompactDeformationMultiplier = 0.5f;
+
         [Header("Target")]
         [Tooltip("피격 연출을 적용할 렌더링 Transform입니다. 비워두면 EntityRenderer의 visual을 자동으로 사용합니다.")]
         [SerializeField] private Transform visualTarget;
@@ -175,6 +177,9 @@ namespace Feedbacks
             IDamageContext damageContext = hitContext.DamageContext;
             bool isHeavy = damageContext.AttackData?.attackType == AttackType.Power;
             bool isCritical = damageContext.IsCritical;
+            bool useCompactReaction = damageContext is DamageContext { UseCompactHitReaction: true }
+                                      && damageContext.AttackData?.attackType == AttackType.Normal
+                                      && !isCritical && !_owner.IsDead;
             float awayDirection = Mathf.Sign(
                 _owner.transform.position.x - damageContext.Attacker.AttackerTrm.position.x);
             if (Mathf.Approximately(awayDirection, 0f))
@@ -227,6 +232,12 @@ namespace Feedbacks
 
             Vector3 impactScale = CreateImpactScale(silhouette);
             Vector3 counterScale = CreateCounterScale(silhouette * counterStretchRatio);
+            if (useCompactReaction)
+            {
+                // Reduce the final deformation, including capped hits, without changing timing.
+                impactScale = Vector3.Lerp(_originLocalScale, impactScale, CompactDeformationMultiplier);
+                counterScale = Vector3.Lerp(_originLocalScale, counterScale, CompactDeformationMultiplier);
+            }
             Vector3 echoScale = Vector3.Lerp(_originLocalScale, impactScale, echoSquashRatio);
 
             float rotation = awayDirection * _reactionPreset.RotationDegrees * rotationMultiplier;
@@ -263,7 +274,24 @@ namespace Feedbacks
             ApplyPose(impactPosition, impactScale, impactRotation);
             _reactionSequence = DOTween.Sequence().SetUpdate(useUnscaledTime);
 
-            if (useSteppedRecovery)
+            if (useCompactReaction)
+            {
+                // Opted-in normals have a fixed time budget, independent of the 12 fps
+                // special-hit poses. Fit counter-stretch and echo inside the short
+                // deformation budget while position/rotation settle independently.
+                float compactImpactHold = Mathf.Min(impactHold, deformationDuration);
+                Quaternion settleRotation = Quaternion.Slerp(
+                    _originLocalRotation, impactRotation, secondSettleDistanceRatio);
+                _reactionSequence
+                    .AppendInterval(compactImpactHold)
+                    .AppendCallback(() => ApplyMotionPose(counterPosition, settleRotation))
+                    .AppendInterval(duration - compactImpactHold)
+                    .AppendCallback(RestoreVisual)
+                    .InsertCallback(deformationDuration * 0.38f, () => visualTarget.localScale = counterScale)
+                    .InsertCallback(deformationDuration * 0.62f, () => visualTarget.localScale = echoScale)
+                    .InsertCallback(deformationDuration, () => visualTarget.localScale = _originLocalScale);
+            }
+            else if (useSteppedRecovery)
             {
                 float impactPoseHold = QuantizePoseHold(impactHold);
                 float counterPoseHold = QuantizePoseHold(counterHold);
@@ -379,7 +407,7 @@ namespace Feedbacks
 
             _owner = GetComponentInParent<Entity>();
             if (visualTarget == null)
-                visualTarget = _owner?.GetModule<EntityRenderer>()?.visual?.transform;
+                visualTarget = _owner?.GetModule<EntityRenderer>()?.Visual?.transform;
             if (visualTarget == null)
                 return false;
 

@@ -1,7 +1,7 @@
+using Code.Combat;
 using Code.Contexts.Combats;
 using Code.Entities.Modules;
 using Code.Modules;
-using Code.Players.Modules;
 using EventSystem;
 using Feedbacks.Contexts;
 using UnityEngine;
@@ -16,7 +16,7 @@ namespace Feedbacks
 
         [Header("Attack Action Data")]
         [SerializeField] private bool useAttackActionData;
-        [SerializeField] private PlayerAttackComponent attackComponent;
+        [SerializeField] private ComboAttackComponent attackComponent;
 
         [SerializeField] private ModuleOwner owner;
         [SerializeField] private Vector3 impulseDirection;

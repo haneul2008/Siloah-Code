@@ -43,7 +43,6 @@ namespace Code.UI.InGame.MainHud
             }
 
             Dictionary<MissionDataSO, MissionViewData> missionList = missions.ToDictionary(x => x.Mission);
-            // Debug.Log($"missions coutn  ; {missionList.Count()}");
             if (missionList.Count == 0)
             {
                 ClearMissions();
@@ -83,6 +82,7 @@ namespace Code.UI.InGame.MainHud
                 return;
             }
 
+            missionItem.SetMission(missionData);
             ApplyMissionState(missionData, missionItem);
             UpdateVisibility();
         }
@@ -114,7 +114,6 @@ namespace Code.UI.InGame.MainHud
                 return null;
             }
 
-            missionItem.SetMission(mission);
             _missionItems[mission.Mission] = missionItem;
 
             if (element != null)
@@ -151,13 +150,8 @@ namespace Code.UI.InGame.MainHud
                     hasAnyMission = true;
                     break;
                 }
-
-                // Debug.Log($"Is mission item not null ? {missionItem != null}\n" +
-                //           $"Is mission in mission itme not null ? {missionItem.MissionView.Mission != null}\n" +
-                //           $"Is mission game object active ? {missionItem.gameObject.activeSelf}");
             }
 
-            // Debug.Log($"Has any mission ?? :{hasAnyMission}");
             if (hasAnyMission)
                 element.AddState(UIStringKeys.ShowKey).Forget();
             else

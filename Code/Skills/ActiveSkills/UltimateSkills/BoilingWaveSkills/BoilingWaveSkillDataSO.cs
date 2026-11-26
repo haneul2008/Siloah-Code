@@ -8,6 +8,5 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
     public class BoilingWaveSkillDataSO : ActiveSkillDataSO
     {
         public GameObject wavePrefab;
-        public ProjectileDataSO waveProjectileData;
     }
 }

@@ -15,12 +15,22 @@ namespace Code.UI.InGame.Title
 
         public override void SetIcon(string key, DeviceType deviceType = DeviceType.None)
         {
+            if (_keySprite == null)
+                _keySprite = GetComponent<SpriteRenderer>();
+
+            if (_keySprite == null || iconData == null || string.IsNullOrWhiteSpace(key))
+                return;
+
             _key = key.ToLower();
             _deviceType = deviceType; 
             if (deviceType == DeviceType.None)
+            {
                 _keySprite.sprite = iconData.GetIcon(key);
+            }
             else
+            {
                 _keySprite.sprite = iconData.GetIcon(key, deviceType);
+            }
         }
     }
 }

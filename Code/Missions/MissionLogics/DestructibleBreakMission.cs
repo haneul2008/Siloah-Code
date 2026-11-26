@@ -1,12 +1,16 @@
 using System;
+using System.Collections.Generic;
 using Code.Interactable.Destructibles;
+using Code.Utility;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Code.Missions.MissionLogics
 {
     [Serializable]
     public class DestructibleBreakMission : MissionLogic
     {
+        [SerializeField, TypeSelector(typeof(Destructible), IncludeBaseType = true)] private string targetDestructibleType;
         [SerializeField] private int targetCnt;
         
         private int _currentCnt;
@@ -14,12 +18,24 @@ namespace Code.Missions.MissionLogics
         public override void StartMission()
         {
             _currentCnt = 0;
+
+            Type targetType = Type.GetType(targetDestructibleType);
+            Debug.Assert(targetType != null, $"Target type is null : {targetDestructibleType}");
             
-            Destructible[] destructibles = GameObject.FindObjectsByType<Destructible>(FindObjectsSortMode.None);
+            Destructible[] destructibles = GameObject.FindObjectsByType<Destructible>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None);
 
             foreach (Destructible destructible in destructibles)
             {
-                destructible.OnDeadEvent.AddListener(HandleDestructibleBreak);
+                Type destructibleType = destructible.GetType();
+                
+                if (destructibleType != targetType && destructibleType.IsSubclassOf(targetType) == false) continue;
+                
+                // Persisted destruction is restored before missions start, without replaying death events.
+                if (destructible.IsDead)
+                    HandleDestructibleBreak(destructible);
+                else if (destructible.isActiveAndEnabled)
+                    destructible.OnDeadEvent.AddListener(HandleDestructibleBreak);
             }
         }
 

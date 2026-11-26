@@ -3,6 +3,7 @@ using Code.Combat.Attacks;
 using Code.Contexts.Combats;
 using Code.Entities.StatSystem;
 using Code.Modules;
+using Code.Souls.Core;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -49,7 +50,7 @@ namespace Code.Combat
 
         public virtual DamageContext GetDamageContext(StatSO damageStat, AttackDataSO attackData, IAttackSource source,
             IAttackable attacker, out bool isCritical, bool isSelfKnockback = false,
-            float knockbackXDir = 0f)
+            float knockbackXDir = 0f, SoulType attackerType = SoulType.NONE, Color color = default)
         {
             StatSO realStat = _statCompo.GetStat(damageStat);
             Debug.Assert(realStat != null, $"stat is null : {damageStat}");
@@ -57,12 +58,12 @@ namespace Code.Combat
             int baseDamage = Mathf.RoundToInt(realStat.Value);
 
             return GetDamageContext(baseDamage, attackData, source, attacker, out isCritical, 
-                isSelfKnockback, knockbackXDir);
+                isSelfKnockback, knockbackXDir, attackerType, color);
         }
         
         public virtual DamageContext GetDamageContext(int baseDamage, AttackDataSO attackData, IAttackSource source,
             IAttackable attacker, out bool isCritical, bool isSelfKnockback = false,
-            float knockbackXDir = 0f)
+            float knockbackXDir = 0f, SoulType attackerType = SoulType.NONE, Color color = default)
         {
             isCritical = Random.value < _criticalPercent;
 
@@ -70,7 +71,7 @@ namespace Code.Combat
                 baseDamage = Mathf.RoundToInt(baseDamage * _criticalDamagePercent);
             
             DamageContext context = new DamageContext(baseDamage, source, attacker, attackData,
-                isSelfKnockback, knockbackXDir, isCritical);
+                isSelfKnockback, knockbackXDir, isCritical, attackerType, color);
             
             OnBeforeDamageCalculate?.Invoke(context);
 

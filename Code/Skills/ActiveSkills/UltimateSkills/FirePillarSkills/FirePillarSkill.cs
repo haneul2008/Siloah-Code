@@ -12,7 +12,7 @@ using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Skills.ActiveSkills.UltimateSkills.FirePillarSkills
 {
-    public class FirePillarSkill : Skill<FirePillarSkillDataSO>
+    public class FirePillarSkill : ActiveSkill<FirePillarSkillDataSO>
     {
         [SerializeField] private Transform spawnTrm;
 

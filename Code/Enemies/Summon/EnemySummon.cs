@@ -10,6 +10,7 @@ namespace Code.Enemies.Summon
 {
     public abstract class EnemySummon : PoolingSummon<SummonContext>, IAttackable
     {
+        protected EnemySummonDataSO _summonData;
         protected DamageModule _damageModule;
         protected StatSO _damageStat;
         protected Enemy _enemy;
@@ -19,6 +20,7 @@ namespace Code.Enemies.Summon
         public virtual void SetEnemySummon(Enemy enemy, DamageModule damageModule, StatSO damageStat, EnemySummonDataSO summonData)
         {
             _damageModule = damageModule;
+            _summonData =  summonData;
             _damageStat = damageStat;
             _enemy = enemy;
         }

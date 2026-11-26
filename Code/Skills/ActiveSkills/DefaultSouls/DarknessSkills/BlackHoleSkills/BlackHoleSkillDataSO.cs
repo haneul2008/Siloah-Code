@@ -13,7 +13,6 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.BlackHoleSkills
         public GameObject blackHolePrefab;
         public GameObject blackHoleExplosionPrefab;
         public AttackDataSO pullAttackData;
-        public ExplosionDataSO explosionData;
         public PropertyDataSO dissolveProperty;
 
         [Header("BlackHole settings")] 

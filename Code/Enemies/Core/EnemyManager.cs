@@ -32,7 +32,9 @@ namespace Code.Enemies.Core
 
         public NormalEnemy SpawnEnemy(EnemySpawnData spawnData, SpawnDirection dir = SpawnDirection.None)
         {
-            var enemy = poolManager.Pop(enemyPoolItem) as NormalEnemy;
+            PoolItemSO targetItem = spawnData.enemyData.targetItem;
+            
+            var enemy = poolManager.Pop(targetItem ?? enemyPoolItem) as NormalEnemy;
             
             enemy.gameObject.name = spawnData.enemyData.objName;
             EnemySpawnerSO spawner = _spawnerDict[spawnData.spawnType].Clone() as EnemySpawnerSO;
@@ -40,13 +42,13 @@ namespace Code.Enemies.Core
             enemy.SetSpawner(spawner);
             enemy.SetUpData(spawnData.enemyData);
             enemy.SetBattleManager(_battleManager);
-            
+
             if (spawnData.spawnType == EnemySpawnType.Create)
                 _battleFieldManager.AddBattleEnemy(enemy);
-            
+
             return enemy;
         }
-        
+
 #if UNITY_EDITOR
         [Header("Test")]
         [SerializeField] private EnemySpawnData testData;

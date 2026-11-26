@@ -12,15 +12,14 @@ using UnityEngine.Events;
 
 namespace Code.Skills.Core
 {
-    public abstract class Skill : MonoBehaviour, ISkillLogic, IAttackSource, IEquippable
+    public abstract class Skill : MonoBehaviour, ISkillLogic, IAttackSource, IEquippable, ICooldownable
     {
-        public UnityEvent OnCoolDownCompleteEvent;
+        public IAttackSource Source { get; private set; }
 
-        public UnityEvent OnCoolDownStartEvent;
-
-        //상속 받은 스킬에서 스킬 지속 시간 끝날 때 OnSkillEndEvent 호출해주세요.
         public UnityEvent<Skill> OnSkillEndEvent;
         public UnityEvent OnSkillStartEvent;
+        public event Action OnCoolDownCompleteEvent;
+        public event Action OnCoolDownStartEvent;
 
         public ActiveSkillDataSO SkillData { get; private set; }
 
@@ -45,6 +44,8 @@ namespace Code.Skills.Core
             OnSkillEndEvent.AddListener(SkillEndHandle);
 
             transform.SetParent(owner.transform, false);
+
+            if (_entity is IAttackSource source) Source = source;
         }
 
         protected virtual void OnDestroy()
@@ -80,7 +81,7 @@ namespace Code.Skills.Core
         public virtual bool CanUseSkill(out SkillUseFailType type)
         {
             type = SkillUseFailType.NONE;
-            
+
             if (_isUsing)
                 type |= SkillUseFailType.IN_USE;
             else if (IsCoolDown)
@@ -98,13 +99,12 @@ namespace Code.Skills.Core
         public virtual bool UseSkill()
         {
             if (!CanUseSkill(out _)) return false;
-            
+
             _isUsing = true;
 
-            //비용 소비
             foreach (var consume in SkillData.costConsumptions)
                 consume.Execute(_entity, SkillData);
-            
+
             OnSkillStartEvent?.Invoke();
 
             ExecuteSkill();
@@ -135,7 +135,7 @@ namespace Code.Skills.Core
         {
             isCritical = false;
             return _damageModule?.GetDamageContext(SkillData.majorDamageStat, attackData, this, attacker,
-                out isCritical, isSelfKnockback, knockbackDir);
+                out isCritical, isSelfKnockback, knockbackDir, SkillData.attackerSoulType, SkillData.signatureColor);
         }
 
         protected virtual SkillSummonContext GetSummonContext(Vector3 pos, Vector3 rot, DamageContext dmgContext)
@@ -152,32 +152,19 @@ namespace Code.Skills.Core
                 _endTween = null;
             }, false);
         }
-        
+
         public virtual void Equip(ModuleOwner target)
         {
-            
+
         }
 
         public virtual void UnEquip(ModuleOwner target)
         {
             _endTween?.Kill();
             _endTween = null;
-            
+
             if(_isUsing)
                 OnSkillEndEvent?.Invoke(this);
-        }
-    }
-
-    public abstract class Skill<T> : Skill where T : ActiveSkillDataSO
-    {
-        protected T _castedData;
-
-        public override void InitializeSkill(ModuleOwner owner, SkillDataSO skillData)
-        {
-            base.InitializeSkill(owner, skillData);
-
-            _castedData = SkillData as T;
-            Debug.Assert(_castedData != null, $"Casted data is null : {SkillData}");
         }
     }
 }

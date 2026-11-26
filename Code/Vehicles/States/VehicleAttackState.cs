@@ -1,44 +1,31 @@
+using System;
 using Code.Combat.Attacks;
 using Code.Entities;
-using Code.Entities.Modules;
 using Code.Players.AttackSystem;
-using Code.Players.Modules;
 using Code.Utility.Properties;
+using Code.Vehicles.Modules;
 using UnityEngine;
 
 namespace Code.Vehicles.States
 {
+    [Serializable]
     public class VehicleAttackState : VehicleState
     {
         private MovementAttackDataSO _currentAttackData;
-        private PlayerAttackComponent _attackCompo;
+        private VehicleAttackComponent _attackCompo;
         private bool _isJumpPressed;
 
-        public VehicleAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
-            _attackCompo = entity.GetModule<PlayerAttackComponent>();
+            base.InitState(entity, animParam);
+            _attackCompo = entity.GetModule<VehicleAttackComponent>();
             
             Debug.Assert(_attackCompo != null, "attack component is not found");
         }
 
         public override void Enter()
         {
-            AttackComboType comboType = AttackComboType.GROUND_HIT;
-            
-            /*if (_movement.IsGrounded)
-                comboType = _attackCompo.IsLastAttackSuccess ? AttackComboType.GROUND_HIT : AttackComboType.GROUND_MISS;
-            else
-                comboType = _attackCompo.IsLastAttackSuccess ? AttackComboType.FLY_HIT : AttackComboType.FLY_MISS;
-
-            if (_movement.IsGrounded) _attackCompo.SetCanAttack(true);
-
-            if (!_attackCompo.CanAttack)
-            {
-                _owner.ChangeState("IDLE");
-                return;
-            }*/
-
-            _currentAttackData = _attackCompo.Attack(comboType) as MovementAttackDataSO;
+            _currentAttackData = _attackCompo.Attack(_attackCompo.DefaultAttackCombo) as MovementAttackDataSO;
             _attackCompo.OnAttackSuccessEvent.AddListener(HandleAttackSuccess);
 
             base.Enter();
@@ -81,14 +68,12 @@ namespace Code.Vehicles.States
         {
             base.Update();
             
-            if (_isTriggerCall)
+            if (IsAnimationComplete())
                 AnimationEnd();
         }
 
         private void AnimationEnd()
         {
-            _isTriggerCall = false;
-            
             _attackCompo.ClearComboNumber();
             _owner.ChangeState("IDLE");
         }
@@ -100,6 +85,7 @@ namespace Code.Vehicles.States
             _movement.SetCanManualMove(true);
 
             _attackCompo.UnSubscribeAttackTrigger();
+            _attackCompo.RefreshComboTimer();
 
             _attackCompo.OnAttackSuccessEvent.RemoveListener(HandleAttackSuccess);
 

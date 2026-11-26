@@ -24,7 +24,7 @@ namespace Code.Feedbacks.Managers
         {
             PlayDefaultBGM();
         }
-
+        
         private void OnDestroy()
         {
             feedbackChannel.RemoveListener<BGMChangeEvent>(HandleBGMChange);

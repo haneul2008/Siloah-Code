@@ -60,11 +60,9 @@ namespace Code.UI.InGame.Pause
             {
                 if (CurrentState is not ISelectableState focusableState)
                 {
-                    Debug.Log("[PauseView] Current state is not ISelectableState");
                     return null;
                 }
 
-                Debug.Log("[PauseView] Current state is ISelectableState");
                 return focusableState.DefaultFocusable;
             }
         }

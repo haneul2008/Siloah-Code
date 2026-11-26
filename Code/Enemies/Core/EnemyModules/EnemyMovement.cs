@@ -10,6 +10,7 @@ namespace Code.Enemies.Core.EnemyModules
             SetUseGravity(enemyData.isUseGravity);
             SetIsStatic(enemyData.isStatic);
             _wallBoundDistance = (enemyData.colliderData.GetHorSize() / 2f);
+            InitGroundState();
         }
     }
 }

@@ -36,6 +36,7 @@ namespace Code.Players
         public Transform AttackerTrm { get; private set; }
         public PlayerData PlayerData { get; private set; }
         public Vector3 LastHitDirection { get; private set; } = Vector3.right;
+        public IAttackSource Source => null;
 
         private PlayerSoulManagement _soulManagement;
         private EntityRenderer _renderer;
@@ -77,22 +78,27 @@ namespace Code.Players
             base.KnockBack(knockBackData, xDirection, knockbackMultiplier); 
         }
         
-        public async override void TakeDamage(IDamageContext context)
+        public override bool TakeDamage(IDamageContext context)
         {
-            if(!IsDead)
-                base.TakeDamage(context);
-            
-            if (_healthModule.CanDamageable)
+            if (IsDead || !base.TakeDamage(context)) return false;
+
+            Transform attackerTrm = context.Attacker?.AttackerTrm;
+            if (attackerTrm != null)
+                FaceAttackerNextFrame(attackerTrm.position.x > AttackerTrm.position.x);
+
+            return true;
+        }
+
+        private async void FaceAttackerNextFrame(bool isFacingRight)
+        {
+            try
             {
-                try
-                {
-                    await Awaitable.NextFrameAsync(destroyCancellationToken);
-                    _renderer.SetFacingRight(context.Attacker.AttackerTrm.position.x > AttackerTrm.position.x);
-                }
-                catch (OperationCanceledException)
-                {
-                    return; 
-                }
+                await Awaitable.NextFrameAsync(destroyCancellationToken);
+                if (_renderer != null)
+                    _renderer.SetFacingRight(isFacingRight);
+            }
+            catch (OperationCanceledException)
+            {
             }
         }
 
@@ -172,15 +178,15 @@ namespace Code.Players
             OnGroundImpactFeedbackEvent?.Invoke();
         }
         
-        protected override void HandleDeathEvent()
+        protected override void HandleDeathEvent(IDamageContext _)
         {
             AfterTakeDamage();
-            base.HandleDeathEvent();
+            base.HandleDeathEvent(_);
         }
 
         private void AfterTakeDamage()
         {
-            if (CheckIsAirborne())
+            if (CheckIsAirborne() || (!IsDead && !CanKnockback))
                 return;
             ChangeState("HIT");
         }

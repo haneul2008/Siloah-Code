@@ -9,20 +9,29 @@ namespace Code.Missions.MissionLogics
         [SerializeField] private float timeLimit;
 
         private float _startTime;
+        private int _lastProgressSecond;
         
         public override void StartMission()
         {
-            ChangeState(MissionState.Success);
             _startTime = Time.time;
+            _lastProgressSecond = 0;
         }
 
         public override void UpdateMission()
         {
             if(State == MissionState.Fail) return;
             
-            ChangeProgress();
-            
-            if (Time.time > _startTime + timeLimit)
+            float elapsed = Time.time - _startTime;
+            int elapsedSecond = Mathf.FloorToInt(elapsed);
+            bool isFail = Time.time > _startTime + timeLimit;
+
+            if (elapsedSecond != _lastProgressSecond || isFail)
+            {
+                _lastProgressSecond = elapsedSecond;
+                ChangeProgress();
+            }
+
+            if (isFail)
             {
                 ChangeState(MissionState.Fail);
             }
@@ -32,8 +41,8 @@ namespace Code.Missions.MissionLogics
 
         public override string BindProgress(string baseDesc)
         {
-            int currentTime = (int)Mathf.Clamp(timeLimit - _startTime, 0, timeLimit);
-            return String.Format(baseDesc, currentTime);
+            int currentTime = Mathf.CeilToInt(Mathf.Clamp(timeLimit - (Time.time - _startTime), 0, timeLimit));
+            return string.Format(baseDesc, currentTime);
         }
 
         public override bool TryComplete()

@@ -9,7 +9,7 @@ namespace Code.UI.InGame.Setting
     {
         [SerializeField] private GameEventChannelSO uiChannel;
         public UIStateType StateType => UIStateType.Setting;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public bool DoesStop => true;
         public bool OffPlayerInput => true;
         private bool _subElementFocused;

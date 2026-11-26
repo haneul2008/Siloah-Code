@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
 {
-    public class LightShieldSkill : Skill<LightShieldSKillDataSO>
+    public class LightShieldSkill : ActiveSkill<LightShieldSKillDataSO>
     {
         [SerializeField] private Transform shieldSpawnTrm;
 

@@ -9,9 +9,10 @@ namespace Code.Players.States
     public abstract class PlayerGroundedState : PlayerCanAttackState
     {
         private Interactor _interactor;
-        
-        public PlayerGroundedState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _interactor = entity.GetModule<Interactor>();
             Debug.Assert(_interactor != null, "state variable: interactor is null");
         }
@@ -39,17 +40,16 @@ namespace Code.Players.States
             var skill = _skillManagement.GetEquipSkill<Skill>(SkillKeyType.DASH);
             if (skill == null || skill.IsCoolDown)
             {
-                //스킬 없음 Feedback보내기
                 return;
             }
-            
-            if (_movement.IsGrounded)
+
+            if (_movement.IsForceCheckGround())
                 _player.ChangeState("DASH");
         }
-        
+
         private void HandleJumpPressed()
         {
-            if (_movement.IsGrounded)
+            if (_movement.IsForceCheckGround())
             {
                 _player.ChangeState("JUMP");
             }
@@ -57,14 +57,15 @@ namespace Code.Players.States
 
         private void HandleInteractPressed()
         {
-            if (_movement.IsGrounded && _interactor.GetCurrentInteractableItem() != null)
+            if (_movement.IsForceCheckGround() && _interactor.GetCurrentInteractableItem() != null)
             {
                 _player.ChangeState("INTERACT");
             }
         }
-        
+
         protected override void HandleAttackPressed()
         {
+            if (!_attackCompo.BeginNormalAttack()) return;
             _player.ChangeState("ATTACK");
         }
 
@@ -77,7 +78,7 @@ namespace Code.Players.States
         protected override void HandleUltimateSkillPressed(bool isPressed)
         {
             base.HandleUltimateSkillPressed(isPressed);
-            if (NextState()) return; 
+            if (NextState()) return;
         }
 
         public override void Exit()

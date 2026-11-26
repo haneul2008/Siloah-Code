@@ -12,9 +12,9 @@ namespace Code.Dialogue
         [field : SerializeField] public bool IsFacingLeft { get; private set; }
         public string CharacterName { get; private set; }
 
-        public CharacterDataSO GetData(CSVItemSO csv, string lang)
+        public CharacterDataSO GetData(CSVItemSO csv, LanguageType language)
         {
-            CharacterName = csv.GetValue(characterId, lang);
+            CharacterName = LocalizationService.GetSheetValue(csv, characterId, language);
             return this;
         }
     }

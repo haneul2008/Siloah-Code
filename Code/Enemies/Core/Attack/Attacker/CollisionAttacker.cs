@@ -9,7 +9,7 @@ namespace Code.Enemies.Core.Attack.Attacker
         
         private const float CastTime = 2f;
         
-        public override void StartAttack()
+        public override void AttackTriggered()
         {
             _isCasting = true;
             damageCaster.StartCasting();

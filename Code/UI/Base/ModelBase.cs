@@ -66,7 +66,7 @@ namespace Code.UI
             OnPropertyChanged(propertyName);
         }
 
-        protected void MutateProperty<T>(Enum propertyName, Action<T> mutator) where T : class
+        public void MutateProperty<T>(Enum propertyName, Action<T> mutator) where T : class
         {
             if (propertyName == null || mutator == null) return;
             if (_propertyStorage.TryGetValue(propertyName, out var currentValue) == false) return;

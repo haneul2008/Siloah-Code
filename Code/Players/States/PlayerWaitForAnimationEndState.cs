@@ -5,8 +5,9 @@ namespace Code.Players.States
 {
     public abstract class PlayerWaitForAnimationEndState : PlayerCanInvincibilityState
     {
-        protected PlayerWaitForAnimationEndState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()
@@ -19,7 +20,7 @@ namespace Code.Players.States
         public override void Update()
         {
             base.Update();
-            if (_isTriggerCall)
+            if (IsAnimationComplete())
             {
                 AnimationEnd();
                 return;

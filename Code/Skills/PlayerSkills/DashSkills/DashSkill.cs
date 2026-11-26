@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Code.Skills.PlayerSkills.DashSkills
 {
-    public abstract class DashSkill : Skill<DashSkillDataSO>
+    public abstract class DashSkill : ActiveSkill<DashSkillDataSO>
     {
         protected EntityMovement _movement;
         protected EntityRenderer _renderer;

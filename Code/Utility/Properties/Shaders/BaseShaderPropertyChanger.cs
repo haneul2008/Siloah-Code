@@ -60,6 +60,8 @@ namespace Code.Utility.Properties.Shaders
                 targetRenderer.SetPropertyBlock(null);
             else if (index >= 0 && index < (targetRenderer.sharedMaterials?.Length ?? 0))
                 targetRenderer.SetPropertyBlock(null, index);
+
+            Entities.Modules.SpriteSortingDepthBias.NotifyRendererChanged(targetRenderer);
         }
     }
 }

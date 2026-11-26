@@ -12,10 +12,10 @@ namespace Code.UI.InGame.Menu.SoulEquip
 {
     public class UltimateSkillDesc : MonoBehaviour, IUIBindable
     {
-        [SerializeField] private Image image;
         [SerializeField] private TextMeshProUGUI nameText;
         [SerializeField] private TextMeshProUGUI descText;
         [SerializeField] private UIViewElement element;
+        [SerializeField] private SkillDescriptionStyle descriptionStyle = SkillDescriptionStyle.CP;
 
         public Enum BindKey => SoulUIProperty.UltimateSkill;
 
@@ -27,18 +27,19 @@ namespace Code.UI.InGame.Menu.SoulEquip
                 return;
             }
             SetEmpty(false);
-            image.sprite = skillData.Icon;
             nameText.text = skillData.DisplayName;
-            descText.text = skillData.Description;
+            descText.text = SkillDesc.GetStyledDescription(skillData, descriptionStyle);
         }
 
         private void SetEmpty(bool empty)
         {
             if (empty)
-                element.AddState(UIStringKeys.HideKey).Forget();
+            {
+                element.gameObject.SetActive(false);
+            }
             else
             {
-                element.RemoveState(UIStringKeys.HideKey).Forget();
+                element.gameObject.SetActive(true);
                 element.EffectState(UIStringKeys.EffectKey).Forget();
             }
         }

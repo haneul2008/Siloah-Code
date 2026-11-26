@@ -12,13 +12,20 @@ using UnityEngine;
 
 namespace Code.Enemies.Core.Attack
 {
+    public enum AttackerControlType
+    {
+        Start,
+        AttackImmediately,
+        End
+    }
+
     public class EnemyAttackController : MonoBehaviour, IModule, IAfterInitModule, IEnemyDataSettable
     {
         [SerializeField] private StatSO damageStat;
         [SerializeField] private GameEventChannelSO feedbackChannel;
         
         private Dictionary<AttackerType, AbstractAttacker> _attackerDict;
-        private List<AbstactAttackerDataSO> _attackerDataList;
+        private List<AbstractAttackerDataSO> _attackerDataList;
         
         private EntityAnimatorTrigger _trigger;
         private AbstractAttacker _attacker;
@@ -53,15 +60,15 @@ namespace Code.Enemies.Core.Attack
         
         public void AfterInitialize()
         {
-            _trigger.OnAttackTrigger += StartAttack;
+            _trigger.OnAttackTrigger += HandleAttackTrigger;
         }
 
         private void OnDestroy()
         {
-            _trigger.OnAttackTrigger -= StartAttack;
+            _trigger.OnAttackTrigger -= HandleAttackTrigger;
         }
 
-        public void StartAttack()
+        public void HandleAttackTrigger()
         {
             if (_attackerDataList == null || _attackIndex < 0 || _attackIndex >= _attackerDataList.Count)
             {
@@ -69,31 +76,25 @@ namespace Code.Enemies.Core.Attack
                 return;
             }
 
-            AbstactAttackerDataSO attackerData = _attackerDataList[_attackIndex];
-            if (attackerData == null)
-            {
-                Debug.LogError($"Attack data at index {_attackIndex} is missing for {_enemy?.name}.", this);
-                return;
-            }
-            
-            // 어태커를 찾아오기
-            if (_attackerDict.TryGetValue(attackerData.AttackerType, out AbstractAttacker attacker) == false)
-            {
-                Debug.LogWarning("Do not have attacker for type");
-                return;
-            }
-            
-            // 만약에 이전 공격과 같은 형태의 공격이면 세팅 안하게 
-            if (attacker.PrevAttackerData != attackerData)
-                attacker.SetupAttacker(attackerData);
+            AbstractAttackerDataSO attackerData = _attackerDataList[_attackIndex];
+
+            if (SetUpAttacker(attackerData, out AbstractAttacker attacker) == false) return;
             
             // 실질적 공격
-            attacker.StartAttack();
+            attacker.AttackTriggered();
             if (attackerData.startAttackForce != Vector3.zero)
             {
                 ApplyAttackMovement(attackerData.startAttackForce);
             }
-            _attacker = attacker;
+        }
+
+        // 지속되는 공격 방식일 경우에 사용하기 위해서 만듬
+        public void StartAttack()
+        {
+            if (_attacker == null)
+                return;
+
+            _attacker.StartAttack();
         }
 
         // 지속되는 공격 방식일 경우에 사용하기 위해서 만듬
@@ -109,8 +110,36 @@ namespace Code.Enemies.Core.Attack
         public void SelectAttackData(int idx)
         {
             _attackIndex = idx;
+
+            //Start를 위해 미리 찾아놓기, 기존 BT 안해치려고 공격할때 찾는건 유지
+            SetUpAttacker(_attackerDataList[_attackIndex], out _);
         }
-        
+
+        private bool SetUpAttacker(AbstractAttackerDataSO attackerData, out AbstractAttacker attacker)
+        {
+            attacker = null;
+            if (attackerData == null)
+            {
+                Debug.LogError($"Attack data at index {_attackIndex} is missing for {_enemy?.name}.", this);
+                return false;
+            }
+
+            // 어태커를 찾아오기
+            if (_attackerDict.TryGetValue(attackerData.AttackerType, out attacker) == false)
+            {
+                Debug.LogWarning("Do not have attacker for type");
+                return false;
+            }
+
+            // 만약에 이전 공격과 같은 형태의 공격이면 세팅 안하게 
+            if (attacker.PrevAttackerData != attackerData)
+                attacker.SetupAttacker(attackerData);
+
+            _attacker = attacker;
+
+            return true;
+        }
+
         private void ApplyAttackMovement(Vector3 force)
         {
             Debug.Log("적 공격, 이동");

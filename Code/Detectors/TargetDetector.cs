@@ -1,28 +1,21 @@
 using System.Collections.Generic;
-using System.Linq;
 using Code.Detectors.Datas;
 using Code.Detectors.Detections;
-using UnityEngine;
 
 namespace Code.Detectors
 {
     public class TargetDetector : DetectController
     {
-        public bool CheckTargetDetected(DetectorDataSO detectorData, out HashSet<GameObject> results)
+        private readonly HashSet<DetectContext> _results = new HashSet<DetectContext>();
+
+        public bool CheckTargetDetected(DetectorDataSO detectorData, out HashSet<DetectContext> results)
         {
-            results = new HashSet<GameObject>();
+            _results.Clear();
+            foreach (DetectContext context in Detect(detectorData))
+                _results.Add(context);
 
-            var contexts = Detect(detectorData);
-
-            var detectContexts = contexts as DetectContext[] ?? contexts.ToArray();
-            if(!detectContexts.Any()) return false;
-
-            foreach (var context in detectContexts)   
-            {
-                results.Add(context.Collider.gameObject);
-            }
-            
-            return true;
+            results = _results;
+            return results.Count > 0;
         }
     }
 }

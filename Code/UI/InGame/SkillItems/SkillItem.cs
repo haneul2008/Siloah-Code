@@ -6,7 +6,7 @@ namespace Code.UI.InGame.SkillItems
 {
     public abstract class SkillItem : MonoBehaviour
     {
-        [SerializeField] protected Image icon;
+        // [SerializeField] protected Image icon;
         [SerializeField] protected SkillKeyType targetType;
         public SkillKeyType TargetType => targetType;
         public SkillKeyMatchData SkillData { get; private set; }
@@ -21,7 +21,7 @@ namespace Code.UI.InGame.SkillItems
 
             SetEmpty(false);
             SkillData = skillData;
-            icon.sprite = skillData.skillData.Icon;
+            // icon.sprite = skillData.skillData.Icon;
         }
 
         protected abstract void SetEmpty(bool empty);

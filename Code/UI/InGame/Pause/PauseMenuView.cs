@@ -33,7 +33,7 @@ namespace Code.UI.InGame.Pause
         private bool _isClosing;
 
         public UIStateType StateType => UIStateType.Pause;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public Selectable DefaultFocusable => pauseButtons?[0].PointerHandler;
 
         private void Awake()
@@ -56,7 +56,6 @@ namespace Code.UI.InGame.Pause
             switch (obj)
             {
                 case UIStateType.Setting:
-                    Debug.Log("Going to Setting");
                     uiChannel.RaiseEvent(UIEvents.SubUIChangeEvent.Initializer(UIStateType.Setting));
                     break;
                 case UIStateType.None:
@@ -132,7 +131,6 @@ namespace Code.UI.InGame.Pause
         private void HandlePause()
         {
             BeginClose();
-            Debug.Log("pause");
             uiChannel.RaiseEvent(UIEvents.UIStateChangeEvent.Initializer(defaultState));
             // uiChannel.RaiseEvent(UIEvents.SubUICancelEvent);
         }

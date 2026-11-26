@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
 {
-    public class ComboSlashSkill : Skill<ComboSlashSkillDataSO>
+    public class ComboSlashSkill : ActiveSkill<ComboSlashSkillDataSO>
     {
         [SerializeField] private Transform slashTrm;
 

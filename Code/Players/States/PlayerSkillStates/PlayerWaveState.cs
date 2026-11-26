@@ -1,3 +1,4 @@
+using System;
 using Code.Entities;
 using Code.Players.Modules;
 using Code.Skills.ActiveSkills.WaterSouls.WaveSkills;
@@ -8,13 +9,15 @@ using UnityEngine;
 
 namespace Code.Players.States.PlayerSkillStates
 {
+    [Serializable]
     public class PlayerWaveState : PlayerStandActiveSkillState
     {
         private WaveSkillDataSO _waveSkillData;
         private float _waveSpeed;
         
-        public PlayerWaveState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
         }
 
         public override void Enter()

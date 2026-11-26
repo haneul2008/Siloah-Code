@@ -7,7 +7,7 @@ namespace Code.UI.UIStateMachine
 {
     public abstract class SubUIStateMachine : UIStateMachine<ISubUIState, SubUIChangeEvent>, IMainUIState
     {
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public abstract UIStateType StateType { get; }
         public abstract bool DoesStop { get; }
         public abstract bool OffPlayerInput { get; }
@@ -22,6 +22,9 @@ namespace Code.UI.UIStateMachine
             List<UniTask> tasks = new List<UniTask>();
             foreach (var state in StateDictionary.Values)
             {
+                if (!TryGetLiveGameObject(state, out _))
+                    continue;
+
                 tasks.Add(state.OnExit());
             }
 

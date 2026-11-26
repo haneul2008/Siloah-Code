@@ -5,6 +5,13 @@ namespace Code.UI.InGame.Menu.SoulEquip
 {
     public class SoulCell : ItemCell<SoulDataSO>
     {
+        public void SetNext(bool isNext)
+        {
+            if (isNext)
+                element.AddState(UIStringKeys.NextKey).Forget();
+            else
+                element.RemoveState(UIStringKeys.NextKey).Forget();
+        }
         public void SetEmpty(bool empty)
         {
             if (empty)

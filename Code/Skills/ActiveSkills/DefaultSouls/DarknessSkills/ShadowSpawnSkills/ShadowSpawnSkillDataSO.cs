@@ -16,7 +16,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
         public PropertyDataSO phaseProperty;
         public List<PropertyDataSO> recordTargetAnims;
         public float phaseSpeed;
-        public float spawnDuration;
+        public float ignoreTime;
         public float actionDelay;
         
         [Header("Tracking settings")]

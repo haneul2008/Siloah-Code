@@ -38,6 +38,8 @@ namespace Code.Souls.SoulPieces
             
             visualTrm.DOKill();
             visualTrm.DOScale(Vector3.one * scale, 0.2f).SetEase(Ease.OutSine);
+            
+            base.Select(isSelect);
         }
 
         private void SetActive(GameObject obj, bool isActive) => obj.SetActive(isActive);

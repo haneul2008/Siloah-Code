@@ -23,20 +23,20 @@ namespace Code.UI.InGame.CustomElements.Navigation
                 if (i > 0)
                 {
                     var prev = slots[i - 1];
-                    prev.SetNavigationTarget(slot.PointerHandler, NavigateDirection.Right);
-                    slot.SetNavigationTarget(prev.PointerHandler, NavigateDirection.Left);
+                    prev.SetNavigationTarget(slot.Selectable, NavigateDirection.Right);
+                    slot.SetNavigationTarget(prev.Selectable, NavigateDirection.Left);
                 }
 
                 if (i + _colCount < slots.Count)
                 {
                     var down  = slots[i + _colCount];
-                    down.SetNavigationTarget(slot.PointerHandler, NavigateDirection.Up);
-                    slot.SetNavigationTarget(down.PointerHandler, NavigateDirection.Down);
+                    down.SetNavigationTarget(slot.Selectable, NavigateDirection.Up);
+                    slot.SetNavigationTarget(down.Selectable, NavigateDirection.Down);
                 }
                 else if (slots.Count >= _colCount)
                 {
                     var down  = slots[^1];
-                    slot.SetNavigationTarget(down.PointerHandler, NavigateDirection.Down);
+                    slot.SetNavigationTarget(down.Selectable, NavigateDirection.Down);
                 }
             }
                 //TODO: 나중에 만들기 
@@ -49,8 +49,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
                 {
                     for (var i = 0; i < _colCount; i++)
                     {
-                        var targetSlot = upNeighbors.GetHorizontalSlot(i, NavigateDirection.Up).PointerHandler;
-                        Debug.Log($"Target slot : {targetSlot}");
+                        var targetSlot = upNeighbors.GetHorizontalSlot(i, NavigateDirection.Up).Selectable;
                         slots[i].SetNavigationTarget(targetSlot, NavigateDirection.Up);
                     }
                 }
@@ -63,7 +62,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
                     for (var i = 0; i < slots.Count % _colCount; i++)
                     {
                         slots[i].SetNavigationTarget(
-                            downNeighbors.GetHorizontalSlot(i, NavigateDirection.Down).PointerHandler,
+                            downNeighbors.GetHorizontalSlot(i, NavigateDirection.Down).Selectable,
                             NavigateDirection.Down);
                     }
                 }

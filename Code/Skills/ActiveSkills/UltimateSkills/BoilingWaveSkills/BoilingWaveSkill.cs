@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
 {
-    public class BoilingWaveSkill : Skill<BoilingWaveSkillDataSO>
+    public class BoilingWaveSkill : ActiveSkill<BoilingWaveSkillDataSO>
     {
         [SerializeField] private Transform fireTrm;
         
@@ -15,16 +15,11 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
         {
             GameObject instance = Instantiate(_castedData.wavePrefab);
             BoilingWave wave = instance.GetComponent<BoilingWave>();
-
-            ProjectileDataSO projectileData = _castedData.waveProjectileData;
-            
-            DamageContext dmgContext = _damageModule.GetDamageContext(_castedData.majorDamageStat, projectileData.attackData
-                , this, wave, out _);
             
             Vector3 dir = EntityUtility.GetFacingDirection(_entity);
 
             ProjectileContext context = new ProjectileContext(_entity, fireTrm.position, transform.eulerAngles,
-                _castedData.waveProjectileData, this, dmgContext, true, dir);
+                this, dir);
             
             wave.SetUp(context);
             

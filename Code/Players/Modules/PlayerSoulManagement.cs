@@ -91,7 +91,7 @@ namespace Code.Players.Modules
 
             CurrentSoulType = tempSlot;
 
-            ActiveSkill(CurrentActiveSoul);
+            ActiveSkill(CurrentActiveSoul, true);
         }
 
         public bool CanChangeSlot()
@@ -138,10 +138,10 @@ namespace Code.Players.Modules
             return matches;
         }
 
-        private void ActiveSkill(SoulDataSO soul)
+        private void ActiveSkill(SoulDataSO soul, bool isSwitch = false)
         {
             var changeEvt =
-                SkillEvents.PlayerSoulChangeEvent.Initializer(soul, CreateCurrentSkillMatches(soul));
+                SkillEvents.PlayerSoulChangeEvent.Initializer(soul, CreateCurrentSkillMatches(soul), isSwitch);
             skillChannel.RaiseEvent(changeEvt);
 
             OnActiveSoulChangedEvent?.Invoke();

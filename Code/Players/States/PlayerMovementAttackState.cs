@@ -1,7 +1,6 @@
 using Code.Combat.Attacks;
-using Code.Entities;
 using Code.Players.AttackSystem;
-using Code.Utility.Properties;
+using Code.Players.AttackSystem.Data;
 using UnityEngine;
 
 namespace Code.Players.States
@@ -9,11 +8,7 @@ namespace Code.Players.States
     public abstract class PlayerMovementAttackState : PlayerCanAttackState
     {
         protected MovementAttackDataSO _currentAttackData;
-        
-        protected PlayerMovementAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
-        {
-        }
-        
+
         protected void ApplyAttackMovement(Vector3 force)
         {
             float moveDirection = _renderer.IsFacingRight ? 1f : -1f;
@@ -21,20 +16,39 @@ namespace Code.Players.States
             var movementVelocity = force;
             movementVelocity.x *= moveDirection;
 
-            _movement.AddForce(movementVelocity);
+            _movement.AddForceUntilWall(movementVelocity);
+        }
+
+        protected bool TryContinueAttack(bool allowNormalAttack, bool allowCharge)
+        {
+            if (_preInputModule.TryPeekNextAction(out var next) &&
+                next.StateName != "ATTACK" && next.Priority <= 1)
+                return NextState();
+
+            if (allowCharge && _attackCompo.TryEnterChargePrepare()) return true;
+            if (!allowNormalAttack) _attackCompo.ClearBufferedAttacks();
+            
+            return NextState();
         }
         
-        protected void StopMovementOnHit(AttackComboType comboType)
+        protected void StopMovementOnHit(AttackComboDataSO combo)
         {
-            if(comboType is AttackComboType.GROUND_HIT or AttackComboType.FLY_HIT or AttackComboType.DASH_ATTACK)
+            if (combo == null) return;
+            if (combo.stopMovementOnExit)
             {
                 _movement.StopMovement();
             }
 
-            if (comboType is AttackComboType.FLY_MISS or AttackComboType.FLY_HIT or AttackComboType.RUN_ATTACK && _movement.IsGrounded)
+            if (combo.notifyLandingOnGroundedExit && _movement.IsGrounded)
             {
                 _movement.OnLandedEvent?.Invoke();
             }
+        }
+
+        public override void Exit()
+        {
+            _movement.ClearWallStoppedForce();
+            base.Exit();
         }
     }
 }

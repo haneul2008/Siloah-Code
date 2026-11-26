@@ -13,13 +13,13 @@ namespace Code.Detectors
     {
         [SerializeField] private List<DetectorSO> detectorList;
         [SerializeField] private List<DetectorDataSO> detectorDataList;
-        
+
         private Dictionary<DetectorShapeType, DetectorSO> _baseDetectorDict;
         private Dictionary<DetectorDataSO, DetectorSO> _cloneDetectorDict;
 
         private static DetectorManager _instance;
         public static DetectorManager Instance => _instance;
-        
+
         private void Awake()
         {
             if (_instance != null)
@@ -28,7 +28,7 @@ namespace Code.Detectors
                 _instance = this;
 
             _cloneDetectorDict = new Dictionary<DetectorDataSO, DetectorSO>();
-            _baseDetectorDict = detectorList.ToDictionary(so => so.ShapeType,  so => so);
+            _baseDetectorDict = detectorList.ToDictionary(so => so.ShapeType, so => so);
             SetupDetector();
         }
 
@@ -39,37 +39,51 @@ namespace Code.Detectors
                 Debug.LogWarning("DetectData is not found");
                 return;
             }
-            
+
             foreach (DetectorDataSO detectorData in detectorDataList)
             {
                 // 모양에 맞는 Detector가 있다면
-                if (_baseDetectorDict.TryGetValue(detectorData.detectorShapeType, out DetectorSO baseDetector))
-                {
-                    // 타입에 맞는 디텍터를 복사, 세팅 후 딕셔러니 저장
-                    DetectorSO detector = baseDetector.Clone() as DetectorSO;
-                    detector.SetDetectorData(detectorData);
-                    _cloneDetectorDict.Add(detectorData, detector);
-                }
+                SetDetectorData(detectorData);
             }
         }
 
+        public void SetDetectorData(DetectorDataSO detectorData)
+        {
+            if (!_baseDetectorDict.TryGetValue(detectorData.detectorShapeType, out DetectorSO baseDetector)) return;
+
+            // 타입에 맞는 디텍터를 복사, 세팅 후 딕셔러니 저장
+            DetectorSO detector = baseDetector.Clone() as DetectorSO;
+            detector.SetDetectorData(detectorData);
+            _cloneDetectorDict.Add(detectorData, detector);
+        }
+        
         public DetectorSO GetDetector(DetectorDataSO detectorData)
         {
-            DetectorSO detector = _cloneDetectorDict[detectorData];
+            if (!_cloneDetectorDict.TryGetValue(detectorData, out DetectorSO detector))
+            {
+                SetDetectorData(detectorData);
+                detector = _cloneDetectorDict[detectorData];
+
+#if UNITY_EDITOR
+                
+                Debug.LogWarning($"There is no registered {detectorData}, so it has been loaded anew.");
+                
+#endif
+            }
+
             Debug.Assert(detector != null, $"{detectorData} is not found");
             return detector;
         }
 
-        #if UNITY_EDITOR
-        
+#if UNITY_EDITOR
+
         [ContextMenu("Detector Data all Find")]
         private void GetAllDetectorData()
         {
             detectorDataList = EditorAssetsFinder.GetAllAssetsOfType<DetectorDataSO>();
             EditorUtility.SetDirty(this);
         }
-        
-        #endif
-        
+
+#endif
     }
 }

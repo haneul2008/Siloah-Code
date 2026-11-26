@@ -10,8 +10,9 @@ namespace Code.Players.States
         protected PlayerPreInputModule _preInputModule;
         protected bool _isAttackEndTrigger;
         
-        protected PlayerCanPreInputState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _preInputModule = entity.GetModule<PlayerPreInputModule>();
             Debug.Assert(_preInputModule != null, $"Pre-Input module is not found: {entity.name}");
         }
@@ -30,7 +31,7 @@ namespace Code.Players.States
             base.Exit();
         }
         
-        protected bool NextState()
+        protected virtual bool NextState()
         {
             if (_preInputModule.CheckNextAction(out string stateName))
             {

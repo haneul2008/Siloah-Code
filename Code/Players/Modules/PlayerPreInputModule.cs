@@ -8,12 +8,14 @@ namespace Code.Players.Modules
 {
     public struct StateBufferInputData
     {
+        public int Id { get; private set; }
         public string StateName { get; private set; }
         public float InputTime { get; private set; }
         public int Priority { get; private set; }
 
-        public StateBufferInputData(string stateName, float inputTime, int priority)
+        public StateBufferInputData(string stateName, float inputTime, int priority, int id = 0)
         {
+            Id = id;
             StateName = stateName;
             InputTime = inputTime;
             Priority = priority;
@@ -31,6 +33,7 @@ namespace Code.Players.Modules
 
         private Player _player;
         private List<StateBufferInputData> _inputBuffer;
+        private int _nextInputId;
 
         public void Initialize(ModuleOwner owner)
         {
@@ -59,8 +62,21 @@ namespace Code.Players.Modules
             return false;
         }
 
-        public void AddToBuffer(string stateName, int priority, bool canOverlapState = true)
+        public bool TryPeekNextAction(out StateBufferInputData input)
         {
+            _inputBuffer.RemoveAll(data => Time.time - data.InputTime > bufferWindow);
+            input = _inputBuffer.FirstOrDefault();
+            return _inputBuffer.Count > 0;
+        }
+
+        public void AddToBuffer(string stateName, int priority, bool canOverlapState = true)
+            => TryAddToBuffer(stateName, priority, out _, canOverlapState);
+
+        public bool TryAddToBuffer(string stateName, int priority, out int inputId,
+            bool canOverlapState = true)
+        {
+            inputId = 0;
+            _inputBuffer.RemoveAll(data => Time.time - data.InputTime > bufferWindow);
             float currentTime = Time.time;
             int sameStateCount = 0;
             bool alreadyExists = false;
@@ -80,11 +96,12 @@ namespace Code.Players.Modules
                 }
             }
 
-            if (!canOverlapState && alreadyExists) return;
-            if (sameStateCount >= maxSameStateCount) return;
-            if (isTooFast) return;
+            if (!canOverlapState && alreadyExists) return false;
+            if (sameStateCount >= maxSameStateCount) return false;
+            if (isTooFast) return false;
 
-            var newData = new StateBufferInputData(stateName, currentTime, priority);
+            inputId = ++_nextInputId;
+            var newData = new StateBufferInputData(stateName, currentTime, priority, inputId);
 
             int insertIndex = _inputBuffer.Count;
             for (int i = 0; i < _inputBuffer.Count; i++)
@@ -97,7 +114,11 @@ namespace Code.Players.Modules
             }
             
             _inputBuffer.Insert(insertIndex, newData);
+            return true;
         }
+
+        public void ClearStateBuffer(string stateName)
+            => _inputBuffer.RemoveAll(data => data.StateName == stateName);
 
         public bool IsSameAsNextBuffer(string checkStateName) 
             => NextChangeStateName.Equals(checkStateName, StringComparison.Ordinal);

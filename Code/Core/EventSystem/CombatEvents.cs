@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using Code.Battlefield;
+using Code.Combat;
+using Code.Combat.Attacks;
+using Code.Contexts.Combats;
 using Code.Enemies.Core;
 using Code.Enemies.Core.NormalEnemies;
 using EventSystem;
@@ -12,6 +15,7 @@ namespace EventSystem
         public static readonly CombatEndEvent CombatEndEvent = new CombatEndEvent();
         public static readonly StartBattlefieldEvent StartBattlefieldEvent = new StartBattlefieldEvent();
         public static readonly AddEnemyBattlefieldEvent AddEnemyBattlefieldEvent = new AddEnemyBattlefieldEvent();
+        public static readonly AttackSuccessEvent AttackSuccessEvent = new AttackSuccessEvent();
     }
 
     public class CombatStartEvent : GameEvent
@@ -43,5 +47,18 @@ namespace EventSystem
             spawnEnemies = enemies;
             return this;
         }
+    }
+
+    public class AttackSuccessEvent : GameEvent
+    {
+        public AttackSuccessEvent Initializer(IDamageContext dmgContext, HashSet<IDamageable> damageables)
+        {
+            this.dmgContext = dmgContext;
+            this.damageables = damageables;
+            return this;
+        }
+        
+        public IDamageContext dmgContext;
+        public HashSet<IDamageable> damageables;
     }
 }

@@ -15,12 +15,27 @@ namespace Code.UI.Visual
         [SerializeField] private Color lineColor = Color.white;
         [SerializeField] private Color inactiveLineColor = new Color(0.35f, 0.6f, 0.7f, 1f);
         [SerializeField] private bool connectInactiveSlotsWhenNeeded = true;
+        [SerializeField, Tooltip("Slot pairs that keep their navigation links but do not render a line.")]
+        private List<LineExclusion> excludedConnections = new List<LineExclusion>();
 
         private readonly List<UILineRenderer> _lineRenderers = new List<UILineRenderer>();
         private readonly List<SlotConnection> _connections = new List<SlotConnection>();
         private readonly Dictionary<Selectable, CustomNaviSlot> _slotBySelectable = new Dictionary<Selectable, CustomNaviSlot>();
 
         private RectTransform _lineRoot;
+
+        [Serializable]
+        private sealed class LineExclusion
+        {
+            [SerializeField] private CustomNaviSlot first;
+            [SerializeField] private CustomNaviSlot second;
+
+            public bool Matches(CustomNaviSlot from, CustomNaviSlot to)
+            {
+                return (ReferenceEquals(first, from) && ReferenceEquals(second, to)) ||
+                       (ReferenceEquals(first, to) && ReferenceEquals(second, from));
+            }
+        }
 
         private sealed class SlotConnection
         {
@@ -104,8 +119,8 @@ namespace Code.UI.Visual
             _slotBySelectable.Clear();
             foreach (var slot in slots.Slots)
             {
-                if (slot == null || slot.PointerHandler == null) continue;
-                _slotBySelectable[slot.PointerHandler] = slot;
+                if (slot == null || slot.Selectable == null) continue;
+                _slotBySelectable[slot.Selectable] = slot;
             }
         }
 
@@ -116,9 +131,12 @@ namespace Code.UI.Visual
             var connectedPairs = new HashSet<ulong>();
             foreach (var slot in slots.Slots)
             {
-                if (slot == null || !slot.IsActive) continue;
+                if (slot == null || (!slot.IsActive && !connectInactiveSlotsWhenNeeded)) continue;
 
-                var navigation = slot.GetNavigation();
+                var navigation = connectInactiveSlotsWhenNeeded && slots is CustomExplicitSlotList explicitSlotList &&
+                                 explicitSlotList.TryGetOriginalNavigation(slot, out var originalNavigation)
+                    ? originalNavigation
+                    : slot.GetNavigation();
                 TryAddConnection(slot, navigation.selectOnUp, connectedPairs);
                 TryAddConnection(slot, navigation.selectOnDown, connectedPairs);
                 TryAddConnection(slot, navigation.selectOnLeft, connectedPairs);
@@ -154,12 +172,33 @@ namespace Code.UI.Visual
         {
             if (target == null) return;
             if (!_slotBySelectable.TryGetValue(target, out var to)) return;
-            if (to == null || !to.IsActive || ReferenceEquals(from, to)) return;
+            TryAddConnection(from, to, connectedPairs);
+        }
+
+        private bool TryAddConnection(CustomNaviSlot from, CustomNaviSlot to, HashSet<ulong> connectedPairs)
+        {
+            if (from == null || to == null || !(to.IsActive || connectInactiveSlotsWhenNeeded) ||
+                ReferenceEquals(from, to) || IsConnectionExcluded(from, to))
+                return false;
 
             var pairKey = GetPairKey(from, to);
-            if (!connectedPairs.Add(pairKey)) return;
+            if (!connectedPairs.Add(pairKey)) return false;
 
             _connections.Add(new SlotConnection(from, to));
+            return true;
+        }
+
+        private bool IsConnectionExcluded(CustomNaviSlot from, CustomNaviSlot to)
+        {
+            if (excludedConnections == null) return false;
+
+            foreach (var exclusion in excludedConnections)
+            {
+                if (exclusion != null && exclusion.Matches(from, to))
+                    return true;
+            }
+
+            return false;
         }
 
         private void BuildFallbackConnections(HashSet<ulong> connectedPairs)
@@ -192,12 +231,7 @@ namespace Code.UI.Visual
 
                 if (previousSlot != null)
                 {
-                    var pairKey = GetPairKey(previousSlot, slot);
-                    if (connectedPairs.Add(pairKey))
-                    {
-                        _connections.Add(new SlotConnection(previousSlot, slot));
-                        connectionAdded = true;
-                    }
+                    connectionAdded |= TryAddConnection(previousSlot, slot, connectedPairs);
                 }
 
                 previousSlot = slot;
@@ -208,6 +242,7 @@ namespace Code.UI.Visual
 
         private void EnsureLineRenderers(int count)
         {
+            Debug.Log($"Ensure line renderers : {count}");
             while (_lineRenderers.Count < count)
             {
                 _lineRenderers.Add(CreateLineRenderer(_lineRenderers.Count));

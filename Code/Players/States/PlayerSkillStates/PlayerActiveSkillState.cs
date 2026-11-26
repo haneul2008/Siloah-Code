@@ -1,3 +1,4 @@
+using System;
 using Code.Entities;
 using Code.Players.Modules;
 using Code.Skills.Core;
@@ -6,19 +7,20 @@ using UnityEngine;
 
 namespace Code.Players.States.PlayerSkillStates
 {
+    [Serializable]
     public class PlayerActiveSkillState : PlayerCanMoveState
     {
-        protected readonly PlayerSkillManagement _skillManagement;
-        
-        public PlayerActiveSkillState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        protected PlayerSkillManagement _skillManagement;
+
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _skillManagement = entity.GetModule<PlayerSkillManagement>();
             Debug.Assert(_skillManagement != null, "state variable: skill management is null");
         }
 
         public override void Enter()
         {
-            //여기서 스킬 사용 조건을 확인한다.
             if(!_skillManagement.CanUseCurrentSkill())
             {
                 _skillManagement.CurrentUseActiveSkill.CancelSkill();
@@ -29,7 +31,7 @@ namespace Code.Players.States.PlayerSkillStates
 #endif
                 return;
             }
-            
+
             base.Enter();
             OnUseSkill();
         }
@@ -37,7 +39,7 @@ namespace Code.Players.States.PlayerSkillStates
         protected virtual void OnUseSkill()
         {
             _movement.StopMovement();
-            
+
             Skill currentSkill = _skillManagement.CurrentUseActiveSkill;
             Debug.Assert(currentSkill != null, "current skill is null");
             if (currentSkill == null) return;
@@ -48,8 +50,8 @@ namespace Code.Players.States.PlayerSkillStates
         public override void Update()
         {
             base.Update();
-            
-            if(_isTriggerCall)
+
+            if(IsAnimationComplete())
                 _player.ChangeState("IDLE");
         }
     }

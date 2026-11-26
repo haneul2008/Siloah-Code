@@ -1,17 +1,22 @@
+using System;
 using Code.Combat;
 using Code.Entities;
-using Code.Entities.Modules;
 using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerRidingState : PlayerCanInvincibilityState
-    { 
-        private HealthModule _healthModule;
+    {
+        [SerializeField] private PropertyDataSO rideRunProperty;
         
-        public PlayerRidingState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        private HealthModule _healthModule;
+        private bool _isMovement;
+        
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _healthModule = entity.GetModule<HealthModule>();
             
             Debug.Assert(_healthModule != null, "health module is not found");
@@ -27,6 +32,17 @@ namespace Code.Players.States
             _player.transform.localRotation = Quaternion.identity;
             
             SetLayer(_GhostLayer);
+        }
+
+        public override void Update()
+        {
+            base.Update();
+
+            bool isMovement = _player.PlayerInput.MovementKey.magnitude > 0;
+            
+            if (_isMovement == isMovement) return;
+            _isMovement = isMovement;
+            _entityAnimator.SetParam(rideRunProperty, _isMovement);
         }
 
         private void HandleInteractPressed()

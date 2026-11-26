@@ -18,6 +18,8 @@ namespace Code.UI.InGame.CustomElements.Navigation
             get
             {
                 if (slots == null || slots.Count == 0) return false;
+                var result = slots.Any(slot => slot.IsActive);
+                // if(result) Debug.Log($"{slots.FirstOrDefault(slot=>slot.IsActive)} is active in {name}");
                 return slots.Any(slot => slot.IsActive);
             }
         }
@@ -26,23 +28,43 @@ namespace Code.UI.InGame.CustomElements.Navigation
             new Dictionary<NavigateDirection, CustomSlotList>();
 
         private bool _needUpdate;
+        private bool _isInitialized = false;
+        private bool _areSlotsCollected;
+
+        protected virtual bool IncludeInactiveSlots => false;
         
         public Action OnUpdate;
 
         private void Awake()
         {
-            slots = GetComponentsInChildren<CustomNaviSlot>().ToList();
+            CollectSlots();
+        }
+
+        private void CollectSlots()
+        {
+            if (_areSlotsCollected) return;
+
+            slots = GetComponentsInChildren<CustomNaviSlot>(IncludeInactiveSlots).ToList();
             foreach (var slot in slots)
             {
                 slot.OnActivated += HandleActivatedChange;
             }
 
-            Initialize();
+            _areSlotsCollected = true;
+        }
 
+        private void Start()
+        {
+            if(!_isInitialized) Initialize();
             _needUpdate = true;
         }
 
-        protected virtual void Initialize() { }
+        protected virtual void Initialize()
+        {
+            // MVPComposer can initialize this list before its Awake runs.
+            CollectSlots();
+            _isInitialized = true;
+        }
 
         private void OnDestroy()
         {
@@ -54,6 +76,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
 
         private void LateUpdate()
         {
+            if(!_isInitialized) Initialize();
             if (!_needUpdate) return;
             UpdateNavigation();
             OnUpdate?.Invoke();
@@ -99,6 +122,7 @@ namespace Code.UI.InGame.CustomElements.Navigation
 
         public void UpdateNavigationWithoutNotification()
         {
+            if(!_isInitialized) Initialize();
             UpdateNavigation();
             _needUpdate = false;
         }

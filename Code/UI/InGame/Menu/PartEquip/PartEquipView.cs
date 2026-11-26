@@ -25,7 +25,7 @@ namespace Code.UI.InGame.Menu.PartEquip
         private Dictionary<PartUIProperty, PartSlotList> _slotLists = new();
 
         public UIStateType StateType => UIStateType.PartEquip;
-        public GameObject GameObject => gameObject;
+        public GameObject GameObject => this ? gameObject : null;
         public Action<PartDataSO> OnItemFocused;
         public Action<PartDataSO> OnItemClick;
         public Action<int, PartUIProperty> OnSlotClick;

@@ -46,13 +46,13 @@ namespace Code.UI.InGame.Map
 
         private void HandleFocused()
         {
-            Debug.Log($"Target data {TargetData} selected");
             OnFocus?.Invoke(this);
         }
 
         public void SetInteractable(bool value)
         {
             pointerHandler.interactable = value;
+            pointerHandler.SetInteractable(value);
         }
 
         private void RefreshTitle()

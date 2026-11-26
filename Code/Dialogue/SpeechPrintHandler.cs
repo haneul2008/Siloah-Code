@@ -55,5 +55,25 @@ namespace Code.Dialogue
             dialogueChannel.RaiseEvent(
                 DialogueEvents.SpeechStartRequestEvent.Initializer(speechID, positionDatas));
         }
+#if UNITY_EDITOR
+        private void OnDrawGizmosSelected()
+        {
+            if (positionDatas == null)
+                return;
+
+            Gizmos.color = Color.cyan;
+
+            foreach (var positionData in positionDatas)
+            {
+                if (positionData.Transform == null)
+                    continue;
+
+                Gizmos.DrawLine(positionData.Transform.position, positionData.WorldPosition);
+                Gizmos.DrawSphere(positionData.WorldPosition, 0.1f);
+            }
+
+            Gizmos.color = Color.white;
+        }
+#endif
     }
 }

@@ -30,7 +30,7 @@ namespace Code.Feedbacks.Managers
             
             if(evt.isFollowMoveParent && evt.parent != null) 
                 effect.SetParent(evt.parent);
-            effect.PlayVFX(evt.position, evt.rotation, useUnscaledTime: evt.useUnscaledTime);
+            effect.PlayVFX(evt.position, evt.rotation, evt.parent, useUnscaledTime: evt.useUnscaledTime);
         }
     }
 }

@@ -7,6 +7,7 @@ namespace Code.Enemies.Core.Spawner
     {
         public override void Spawn()
         {
+            if (IsSpawnCancelled) return;
             base.Spawn();
             
             _enemy.transform.position = _spawnPos;

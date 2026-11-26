@@ -12,11 +12,13 @@ namespace Code.Tests
         [SerializeField] private SoulDataListSO soulDataListData;
         [SerializeField] private GameEventChannelSO skillChannel;
 
+#if UNITY_EDITOR
         private void Update()
         {
             if(Keyboard.current.equalsKey.wasPressedThisFrame)
                 TestActiveSkills();
         }
+#endif
 
         [ContextMenu("Active Skill")]
         private void TestActiveSkills()

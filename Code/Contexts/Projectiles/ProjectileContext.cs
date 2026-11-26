@@ -8,13 +8,13 @@ using UnityEngine;
 
 namespace Code.Contexts.Projectiles
 {
-    public class ProjectileContext : CombatSummonContext<ProjectileDataSO>
+    public class ProjectileContext : CombatSummonContext
     {
         public Vector3 Dir { get; private set; }
 
-        public ProjectileContext(ModuleOwner owner, Vector3 position, Vector3 rotation, ProjectileDataSO data
-            , IAttackSource source, DamageContext damageContext, bool canStackCombo, Vector3 dir) 
-            : base(owner, position, rotation, data, source, damageContext, canStackCombo)
+        public ProjectileContext(ModuleOwner owner, Vector3 position, Vector3 rotation
+            , IAttackSource source, Vector3 dir)
+            : base(owner, position, rotation, source)
         {
             Dir = dir;
         }

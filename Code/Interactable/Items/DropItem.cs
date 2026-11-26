@@ -47,6 +47,8 @@ namespace Code.Interactable.Items
             
             visualTrm.DOKill();
             visualTrm.DOScale(Vector3.one * scale, 0.2f).SetEase(Ease.OutSine);
+            
+            base.Select(isSelect);
         }
         
         public void AddForce(Vector3 force)

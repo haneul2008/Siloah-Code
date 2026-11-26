@@ -15,8 +15,10 @@ namespace Code.Detectors
 
         private void SetDetectorTransform(DetectorDataSO detectorData)
         {
-            transform.localPosition = detectorData.localPosition;
-            transform.localRotation = Quaternion.Euler(detectorData.localRotation);
+            Quaternion localRotation = Quaternion.Euler(detectorData.localRotation);
+
+            transform.localPosition = localRotation * detectorData.localPosition;
+            transform.localRotation = localRotation;    
         }
 
         public IEnumerable<DetectContext> Detect(DetectorDataSO detectorData)

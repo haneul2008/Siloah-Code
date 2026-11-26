@@ -14,7 +14,7 @@ public partial class CanJewelerAngryCondition : Condition
     
     public override bool IsTrue()
     {
-        bool isHalfHp =  _healthModule.CurrentHealth / _healthModule.MaxHealth <= 0.5f;
+        bool isHalfHp =  (float)_healthModule.CurrentHealth / _healthModule.MaxHealth <= 0.5f;
 
         return Jeweler.Value.IsAngry == false && isHalfHp;
     }

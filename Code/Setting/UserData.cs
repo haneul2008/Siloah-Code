@@ -6,8 +6,10 @@ namespace Code.Setting
 {
     public enum LanguageType
     {
-        ko,
-        en
+        ko = 0,
+        en = 1,
+        cn = 2,
+        ja = 3
     }
     public enum DeviceType
     {
@@ -20,7 +22,7 @@ namespace Code.Setting
     public class UserData : SaveData
     {
         public LanguageType language;
-        [NonSerialized] public DeviceType deviceType;
+        public DeviceType deviceType;
 
         public void SetLanguage(LanguageType lan) => language = lan;
         public void SetDeviceType(DeviceType dtype) => deviceType = dtype;

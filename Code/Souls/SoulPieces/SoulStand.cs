@@ -12,9 +12,17 @@ namespace Code.Souls.SoulPieces
         [Inject] private SoulInventory _soulInventory;
         [SerializeField] private SoulPiece targetSoulPiece;
         [SerializeField] private UnityEvent<bool> OnSoulActive;
-
+        
         private void Start()
         {
+            SoulActiveCheck();
+        }
+        
+        private void SoulActiveCheck()
+        {
+            if (targetSoulPiece == null || _soulInventory == null)
+                return;
+
             bool hasSoul = targetSoulPiece.TargetSoulDataList.All(s => _soulInventory.Has(s));
             targetSoulPiece?.gameObject.SetActive(!hasSoul);
             OnSoulActive?.Invoke(!hasSoul);

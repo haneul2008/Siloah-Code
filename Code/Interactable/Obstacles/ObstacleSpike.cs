@@ -24,6 +24,7 @@ namespace Code.Interactable.Obstacles
         [SerializeField] private AttackDataSO attackData;
 
         public Transform AttackerTrm => transform;
+        public IAttackSource Source => null;
 
         private float _lastChangeTime;
         private bool _isSpike;

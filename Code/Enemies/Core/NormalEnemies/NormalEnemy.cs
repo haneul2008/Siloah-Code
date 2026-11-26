@@ -1,5 +1,5 @@
+using System;
 using System.Collections;
-using Code.Combat.Attacks;
 using Code.Combat.KnockBacks;
 using Code.Contexts.Combats;
 using Code.Enemies.Core.Spawner;
@@ -15,80 +15,25 @@ namespace Code.Enemies.Core.NormalEnemies
         [field:SerializeField] public PoolItemSO PoolItem { get; private set; }
 
         private Pool _pool;
-        private bool _deferHitReactionToKnockback;
         private bool _ignoreKnockbackWhileInvincible;
-        private bool _suppressHitState;
-        private EnemyHitReactionGrade _hitReactionGrade;
         private Coroutine _invincibilityCoroutine;
         
         public GameObject GameObject => gameObject;
         public bool IsInBattle { get; private set; }
         public EnemySpawnType SpawnType { get; set;}
 
-        protected override void AfterTakeDamage()
-        {
-            // Static enemies reject physical knockback, but should still halt immediately
-            // before entering the same hit-state reaction as other enemies.
-            if (_movement.IsStatic)
-                _movement.StopMovement();
+        public event Action<NormalEnemy> OnDespawned;
 
-            if (_deferHitReactionToKnockback || _suppressHitState)
-                return;
-
-            var stateVar = GetBlackboardVariable<EnemyStateEnum>("CurrentState");
-            
-            if (stateVar.Value == EnemyStateEnum.AIRBONE)
-                return;
-            
-            StateChannel.SendEventMessage(EnemyStateEnum.HIT);
-        }
-
-        public override void TakeDamage(IDamageContext context)
+        public override bool TakeDamage(IDamageContext context)
         {
             if (IsInBattle == false)
-                return;
+                return false;
 
-            _suppressHitState = _hitReactionGrade == EnemyHitReactionGrade.Unflinching
-                                && context.AttackData?.attackType != AttackType.Power;
-
-            KnockBackDataSO knockBackData = context.AttackData?.knockBackData;
-            _deferHitReactionToKnockback = context is IKnockbackContext knockbackContext
-                                            && CheckCanKnockback(knockBackData, knockbackContext.KnockbackMultiplier);
-            base.TakeDamage(context);
+            return base.TakeDamage(context);
         }
 
-        public override void SetUpData(EnemyDataSO enemyData)
-        {
-            _hitReactionGrade = enemyData.hitReactionGrade;
-            base.SetUpData(enemyData);
-        }
-        
-        protected override void HandleDeathEvent()
-        {
-            _suppressHitState = false;
-            AfterTakeDamage();
-            base.HandleDeathEvent();
-        }
-
-        public override void KnockBack(KnockBackDataSO knockBackData, float xDirection, float knockbackMultiplier)
-        {
-            if (!IsInBattle || _ignoreKnockbackWhileInvincible) return;
-
-            if (!CheckCanKnockback(knockBackData, knockbackMultiplier))
-            {
-                _deferHitReactionToKnockback = false;
-                return;
-            }
-            
-            base.KnockBack(knockBackData, xDirection, knockbackMultiplier);
-
-            _deferHitReactionToKnockback = false;
-
-            if (knockBackData.useAirBone || _movement.IsGrounded == false)
-                StateChannel.SendEventMessage(EnemyStateEnum.AIRBONE);
-            else
-                StateChannel.SendEventMessage(EnemyStateEnum.HIT);
-        }
+        protected override bool CanApplyKnockback(KnockBackDataSO knockBackData, float knockbackMultiplier)
+            => IsInBattle && !_ignoreKnockbackWhileInvincible;
 
         public override bool CheckCanKnockback(KnockBackDataSO knockBackData, float knockbackMultiplier)
         {
@@ -105,7 +50,20 @@ namespace Code.Enemies.Core.NormalEnemies
                    && !Mathf.Approximately(knockbackMultiplier, 0f);
         }
         
-        public override void DestroySelf() => _pool.Push(this);
+        public void ForceKillEnemy()
+        {
+            if (IsDead) return;
+
+            _healthModule.ForceKill();
+        }
+
+        public override void DestroySelf()
+        {
+            EnemySpawner?.CancelSpawn();
+            _healthModule.ForceKill();
+            OnDespawned?.Invoke(this);
+            _pool.Push(this);
+        }
         public void SetUpPool(Pool pool) => _pool = pool;
         public void SetIsInBattle(bool isInBattle) => IsInBattle = isInBattle;
 
@@ -144,14 +102,15 @@ namespace Code.Enemies.Core.NormalEnemies
         
         public void ResetItem()
         {
+            EnemySpawner?.CancelSpawn();
             IsDead = false;
+            IsDeathSpawnSuppressed = false;
             _suppressHitState = false;
+            _deferHitReactionToKnockback = false;
             SetIsInBattle(false);
             ClearInvincibility();
             _movement.ResetAirborneKnockback();
-
-            // MaterialPropertyBlock values survive SetActive(false) and therefore pooling.
-            // Clear transient effects such as the upgrade totem outline before reuse.
+            
             GetModule<ShaderPropertyModule>()?.ClearValues();
             
             //임시

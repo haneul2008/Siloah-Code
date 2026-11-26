@@ -1,4 +1,4 @@
-using System;
+    using System;
 using EventSystem;
 using UnityEngine;
 using UnityEngine.Events;
@@ -26,9 +26,9 @@ namespace Code.Timelines
                 var evt = TimelineEvents.PlayTimelineEvent.Initializer(timelineAsset, wrapMode);
                 timelineChannel.RaiseEvent(evt);
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                // ignored
+                Debug.LogError(e);
             }
         }
     }

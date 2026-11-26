@@ -1,16 +1,12 @@
+using System;
 using Code.Combat.Attacks;
-using Code.Entities;
 using Code.Players.AttackSystem;
-using Code.Utility.Properties;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerLinkageAttackState : PlayerMovementAttackState
     {
-        public PlayerLinkageAttackState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
-        {
-        }
-
         public override void Enter()
         {
             _currentAttackData = _attackCompo.LinkageAttack() as MovementAttackDataSO;
@@ -18,18 +14,23 @@ namespace Code.Players.States
             base.Enter();
             _attackCompo.SubscribeAttackTrigger();
 
-            _attackCompo.SetNextLinkageAttackType(AttackComboType.NONE);
+            _attackCompo.SetNextLinkageAttack(null);
             
-            if(_attackCompo.CurrentComboType == AttackComboType.DASH_ATTACK)
+            if (_attackCompo.IsCurrentDashAttack)
                 _movement.SetCanManualMove(false);
             
-            if (!_currentAttackData) return;
+            if (!_currentAttackData)
+            {
+                _attackCompo.CancelAttackInput();
+                _player.ChangeState(_movement.IsGrounded ? "IDLE" : "FALL");
+                return;
+            }
             ApplyAttackMovement(_currentAttackData.startAttackForce);
         }
 
         public override void Exit()
         {
-            StopMovementOnHit(_attackCompo.CurrentComboType);
+            StopMovementOnHit(_attackCompo.CurrentComboData);
             
             _movement.SetCanManualMove(true);
             
@@ -41,13 +42,23 @@ namespace Code.Players.States
         public override void Update()
         {
             base.Update();
-            
-            if (_movement.VerticalVelocity < 0 && _attackCompo.CurrentComboType == AttackComboType.RUN_ATTACK)
+
+            if (!_movement.IsGrounded && _movement.VerticalVelocity < 0 &&
+                _attackCompo.IsCurrentRunAndAttack)
             {
                 _player.ChangeState("FALL");
+                return;
             }
 
-            if (_isTriggerCall && _attackCompo.CurrentComboType == AttackComboType.DASH_ATTACK)
+            bool animationComplete = IsAnimationComplete();
+            if (_isAttackEndTrigger || animationComplete)
+            {
+                _isAttackEndTrigger = false;
+                if (TryContinueAttack(_attackCompo.CurrentActionData?.canContinueAttack ?? false,
+                    false)) return;
+            }
+
+            if (animationComplete && _attackCompo.IsCurrentDashAttack)
             {
                 _player.ChangeState("IDLE");
             }

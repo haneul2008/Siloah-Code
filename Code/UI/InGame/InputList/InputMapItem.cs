@@ -1,4 +1,5 @@
 using TMPro;
+using Code.UI.InputBind;
 using UnityEngine;
 
 namespace Code.UI.InGame.InputList
@@ -10,12 +11,13 @@ namespace Code.UI.InGame.InputList
         private string _currentBindKey = string.Empty;
         private string _currentText = string.Empty;
 
-        public bool SetBindKey(string key)
+        public bool SetBindKey(UIInputBindSO bind, UIInputType inputType)
         {
+            string key = bind.GetUIKey(inputType);
             key ??= string.Empty;
             if (_currentBindKey == key) return false;
             _currentBindKey = key;
-            keyIcon.SetIcon(key);
+            keyIcon.SetUIKey(bind, inputType.ToString());
             return true;
         }
         

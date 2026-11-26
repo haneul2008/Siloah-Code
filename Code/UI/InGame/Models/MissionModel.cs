@@ -75,6 +75,7 @@ namespace Code.UI.InGame.Models
             CurrentStageMissions = new List<MissionDataSO>();
             ActiveMissions = new List<MissionDataSO>();
             MissionStates = new Dictionary<MissionDataSO, MissionState>();
+            MissionObjectiveDescriptions = new Dictionary<MissionDataSO, string>();
             MissionProgressDescriptions = new Dictionary<MissionDataSO, string>();
             HasPendingResultPresentation = false;
 

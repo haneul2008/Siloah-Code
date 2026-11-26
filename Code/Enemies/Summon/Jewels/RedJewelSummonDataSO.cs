@@ -29,5 +29,6 @@ namespace Code.Enemies.Summon.Jewels
         [Header("ETC")] 
         public float landingOffset = 1.0f;
         public float yPos;
+        public Vector3 centerPos;
     }
 }

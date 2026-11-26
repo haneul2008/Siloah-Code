@@ -10,6 +10,7 @@ namespace Code.UI.InGame.MainHud
     {
         [SerializeField] private UIViewElement comboElement;
         [SerializeField] private TextMeshProUGUI comboText;
+        [SerializeField] private TextMeshProUGUI effectText; 
         [SerializeField] private int maxComboCount;
         [SerializeField] private Gradient textColorGradient;
 
@@ -35,7 +36,8 @@ namespace Code.UI.InGame.MainHud
             comboText.text = obj.ToString();
             if (maxComboCount > 0)
                 comboText.color = textColorGradient.Evaluate(Mathf.Clamp01((float)obj / maxComboCount));
-
+            effectText.text = comboText.text;
+            
             comboElement.AddState(UIStringKeys.ShowKey).Forget();
             
             await comboElement.AddState(UIStringKeys.EffectSizeKey,10);
@@ -43,12 +45,15 @@ namespace Code.UI.InGame.MainHud
             await comboElement.RemoveState(UIStringKeys.EffectSizeKey);
         }
 
-        private void HandleComboReset()
+        private void HandleComboReset(ComboResetType resetType)
         {
             comboElement?.RemoveState(UIStringKeys.ShowKey).Forget();
             
             comboElement?.RemoveState(UIStringKeys.ShowSizeKey);
             comboElement?.RemoveState(UIStringKeys.EffectSizeKey);
+            
+            if(resetType == ComboResetType.Consume)
+                comboElement?.PlayEffect(UIStringKeys.EffectKey, true).Forget();
         }
     }
 }

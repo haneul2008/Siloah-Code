@@ -1,3 +1,4 @@
+using System;
 using Code.Effects;
 using Code.Entities;
 using Code.Feedbacks;
@@ -7,14 +8,16 @@ using UnityEngine;
 
 namespace Code.Players.States
 {
+    [Serializable]
     public class PlayerBrakingState : PlayerState
     {
         private ParticleControlModule _particleControl;
         private HapticControlModule _hapticControl;
         private LongSoundControlModule _longSoundControl;
         
-        public PlayerBrakingState(Entity entity, PropertyDataSO animParam) : base(entity, animParam)
+        public override void InitState(Entity entity, PropertyDataSO animParam)
         {
+            base.InitState(entity, animParam);
             _particleControl = entity.GetModule<ParticleControlModule>();
             _hapticControl = entity.GetModule<HapticControlModule>();
             _longSoundControl = entity.GetModule<LongSoundControlModule>();
@@ -49,7 +52,7 @@ namespace Code.Players.States
         public override void Update()
         {
             base.Update();
-            if (_isTriggerCall)
+            if (IsAnimationComplete())
             {
                 _player.ChangeState("IDLE");
             }

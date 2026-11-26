@@ -1,5 +1,6 @@
 using Code.Entities;
 using Code.Entities.Modules;
+using Code.Entities.StatSystem;
 using Code.Modules;
 using Code.Souls.Core;
 using UnityEngine;

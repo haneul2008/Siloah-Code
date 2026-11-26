@@ -44,8 +44,10 @@ namespace Code.Timelines
                 return;
             }
 
+            director.Stop();
             director.extrapolationMode = evt.wrapMode;
             director.playableAsset = evt.timelineAsset;
+            director.time = 0d;
             director.Play();
             
             //Timeline 실행 중일 땐 키 안 먹히도록 설정

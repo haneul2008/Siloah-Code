@@ -45,7 +45,7 @@ namespace Code.UI.InGame.InputList
                     _infos.Add(type, info);
                 }
 
-                info.SetBindKey(uiInputBind.GetUIKey(type));
+                info.SetBindKey(uiInputBind, type);
                 if (info.gameObject.activeSelf)
                     info.gameObject.SetActive(false);
             }

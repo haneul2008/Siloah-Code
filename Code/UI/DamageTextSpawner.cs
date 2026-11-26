@@ -55,7 +55,7 @@ namespace Code.UI
 
         private void HandleDamageTextFeedback(DamageTextFeedbackEvent evt)
         {
-            ShowPopupText(evt.damage, evt.position, evt.isCritical, evt.isPower, evt.isKill);
+            ShowPopupText(evt.damage, evt.position, evt.isCritical, evt.isPower, evt.isKill, evt.forceColor);
         }
 
         public void ShowPopupText(int damage, Vector3 position, bool isCritical)
@@ -63,7 +63,7 @@ namespace Code.UI
             ShowPopupText(damage, position, isCritical, false, false);
         }
 
-        public void ShowPopupText(int damage, Vector3 position, bool isCritical, bool isPower, bool isKill)
+        public void ShowPopupText(int damage, Vector3 position, bool isCritical, bool isPower, bool isKill, Color forceColor = default)
         {
             TextObject textObject = PoolManagerMono.Instance.Pop<TextObject>(textItemData);
 
@@ -87,6 +87,9 @@ namespace Code.UI
                 color = criticalColor;
             else if (isPower)
                 color = powerColor;
+
+            if (forceColor != default)
+                color = forceColor;
 
             float rxPos = Random.Range(-randomPosOffset.x, randomPosOffset.x);
             float ryPos = Random.Range(-randomPosOffset.y, randomPosOffset.y);

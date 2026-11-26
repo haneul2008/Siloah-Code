@@ -11,33 +11,59 @@ namespace Code.UI.Visual
         [SerializeField] private Transform[] styleContainers;
         [SerializeField] private UIViewElement[] childElements;
         private readonly HashSet<string> _styleClasses = new HashSet<string>();
+        private readonly Dictionary<string, int> _statePriorities = new Dictionary<string, int>();
         private readonly List<IStyle> _styles = new List<IStyle>();
+        private readonly List<IEffect> _effects = new List<IEffect>();
 
         private void Awake()
         {
             _styles.Clear();
-            if (styleContainers == null) return;
-
-            for (var i = 0; i < styleContainers.Length; i++)
+            _effects.Clear();
+            if (styleContainers != null)
             {
-                var container = styleContainers[i];
-                if (container == null) continue;
-                var styleComponents = container.GetComponents<IStyle>();
-                for (var j = 0; j < styleComponents.Length; j++)
+                for (var i = 0; i < styleContainers.Length; i++)
                 {
-                    var styleComponent = styleComponents[j];
-                    styleComponent.Initialize(gameObject);
-                }
+                    var container = styleContainers[i];
+                    if (container == null) continue;
+                    var styleComponents = container.GetComponents<IStyle>();
+                    for (var j = 0; j < styleComponents.Length; j++)
+                    {
+                        var styleComponent = styleComponents[j];
+                        styleComponent.Initialize(gameObject);
+                    }
 
-                _styles.AddRange(styleComponents);
+                    _styles.AddRange(styleComponents);
+
+                    var effectComponents = container.GetComponents<IEffect>();
+                    for (var j = 0; j < effectComponents.Length; j++)
+                    {
+                        var effectComponent = effectComponents[j];
+                        effectComponent.Initialize(gameObject);
+                    }
+
+                    _effects.AddRange(effectComponents);
+                }
+            }
+
+            foreach (var state in _statePriorities)
+            {
+                ApplyState(state.Key, state.Value, true).Forget();
             }
         }
+        
+        public void AddStateVoid(string state) => AddState(state).Forget();
 
         public async UniTask AddState(string state, int priority = 1, bool waitForChildren = false)
         {
             if (!_styleClasses.Add(state))
                 return;
-            List<UniTask> tasks = new List<UniTask>();
+            _statePriorities[state] = priority;
+            await ApplyState(state, priority, waitForChildren);
+        }
+
+        private async UniTask ApplyState(string state, int priority, bool waitForChildren)
+        {
+            var tasks = new List<UniTask>();
 
             if (childElements != null && childElements.Length > 0)
             {
@@ -56,7 +82,7 @@ namespace Code.UI.Visual
                     {
                         var child = childElements[i];
                         if (child == null) continue;
-                        child.AddState(state, priority, false).Forget();
+                        child.AddState(state, priority).Forget();
                     }
                 }
             }
@@ -75,11 +101,14 @@ namespace Code.UI.Visual
 
             await UniTask.WhenAll(tasks);
         }
+        
+        public void RemoveStateVoid(string state) => RemoveState(state).Forget();
 
         public async UniTask RemoveState(string state, bool waitForChildren = false)
         {
             if (!_styleClasses.Remove(state))
                 return;
+            _statePriorities.Remove(state);
 
             List<UniTask> tasks = new List<UniTask>();
             if (childElements != null && childElements.Length > 0)
@@ -119,15 +148,18 @@ namespace Code.UI.Visual
             await UniTask.WhenAll(tasks);
         }
 
-        public async UniTask EffectState(string state, int priority = 100, float delay = 0f)
+        public async UniTask EffectState(string state, int priority = 100, bool withChildren = true)
         {
-            if (childElements != null && childElements.Length > 0)
+            if (withChildren)
             {
-                for (var i = 0; i < childElements.Length; i++)
+                if (childElements != null && childElements.Length > 0)
                 {
-                    var child = childElements[i];
-                    if (child == null) continue;
-                    child.EffectState(state).Forget();
+                    for (var i = 0; i < childElements.Length; i++)
+                    {
+                        var child = childElements[i];
+                        if (child == null) continue;
+                        child.EffectState(state).Forget();
+                    }
                 }
             }
 
@@ -165,6 +197,35 @@ namespace Code.UI.Visual
 
                 await UniTask.WhenAll(removeTask);
             }
+        }
+
+        public async UniTask PlayEffect(string effect, bool playEffectState = false)
+        {
+            if (playEffectState)
+                EffectState(effect, 100, false).Forget();
+
+            var tasks = new List<UniTask>();
+
+            if (childElements != null && childElements.Length > 0)
+            {
+                for (var i = 0; i < childElements.Length; i++)
+                {
+                    var child = childElements[i];
+                    if (child == null) continue;
+                    child.PlayEffect(effect, playEffectState).Forget();
+                }
+            }
+
+            if (_effects.Count > 0)
+            {
+                foreach (var ef in _effects)
+                {
+                    if (ef == null) continue;
+                    tasks.Add(ef.PlayEffect(effect));
+                }
+            }
+
+            await UniTask.WhenAll(tasks);
         }
 
         public bool HasState(string state)

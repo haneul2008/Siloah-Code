@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="soul-row">
+        <ui:VisualElement name="soul-icon" class="soul-icon" />
+        <ui:Toggle name="soul-toggle" />
+    </ui:VisualElement>
+</ui:UXML>

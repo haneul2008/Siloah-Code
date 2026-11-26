@@ -10,7 +10,7 @@ namespace Code.Skills.Costs
     {
         public void Execute(ModuleOwner owner, SkillDataSO skillData)
         {
-            ComboManager.Instance.ResetComboCount();
+            ComboManager.Instance.ResetComboCount(ComboResetType.Consume);
         }
     }
 }

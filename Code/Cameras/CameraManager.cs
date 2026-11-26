@@ -42,6 +42,8 @@ namespace Code.Cameras
 
         private void HandleFollowCamChanged(FollowCamChangeEvent evt) => ChangeFollowCam(evt.cam, evt.isForceTransition);
 
+        public void ChangeFollowCamVoid(CinemachineCamOwner cam) => ChangeFollowCam(cam);
+        
         public void ChangeFollowCam(CinemachineCamOwner cam, bool isForceTransition = false)
         {
             if(cam is null) return;

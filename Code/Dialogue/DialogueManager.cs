@@ -27,6 +27,7 @@ namespace Code.Dialogue
 
         private void Awake()
         {
+            _playerLanguage = LocalizationService.CurrentLanguage;
             settingChannel.AddListener<LanguageChangeEvent>(HandleLanguageChange);
             dialogueChannel.AddListener<DialogueStartRequestEvent>(HandleDialogueStart);
             dialogueChannel.AddListener<DialogueInputEvent>(HandleDialogueInput);
@@ -52,6 +53,7 @@ namespace Code.Dialogue
             
             if (_choices == null || _choices.Length == 0)
             {
+                _callback = null;
                 dialogueChannel.RaiseEvent(DialogueEvents.DialogueEndEvent);
                 return;
             }
@@ -79,15 +81,15 @@ namespace Code.Dialogue
             }
 
             var characterId = dialogueSheet.GetValue(id, CharacterKey).Trim();
-            var character = characterDataList.GetCharacter(characterId, _playerLanguage.ToString());
+            var character = characterDataList.GetCharacter(characterId, _playerLanguage);
 
             dialogueChannel.RaiseEvent(DialogueEvents.DialogueShowEvent.Initializer(text, texts, side, character));
         }
 
         private string GetText(string id)
         {
-            var text = dialogueSheet.GetValue(id, _playerLanguage.ToString());
-            text = text.Replace('/', ',');
+            var text = LocalizationService.GetSheetValue(dialogueSheet, id, _playerLanguage);
+            text = LocalizationService.ReplaceSheetTextSeparators(text);
             return text;
         }
 

@@ -35,6 +35,7 @@ namespace Code.UI.InGame.Conversation
                 c.gameObject.SetActive(false);
             element.RemoveState(UIStringKeys.ShowKey).Forget();
             uiInput.OnSubmitPressed -= HandleNext;
+            uiInput.OnSubmitPressed -= HandleSkip;
             uiInput.OnSubmitPressed += HandleSkip;
             nextImage.SetActive(false);
         }
@@ -45,11 +46,12 @@ namespace Code.UI.InGame.Conversation
             await UniTask.NextFrame();
             if (choices == null || choices.Length == 0)
             {
+                uiInput.OnSubmitPressed -= HandleNext;
                 uiInput.OnSubmitPressed += HandleNext;
                 nextImage.SetActive(true);
                 return;
             }
-            
+
             for (int i = 0; i < choices.Length; i++)
             {
                 if (_choices.Count <= i)
@@ -74,6 +76,9 @@ namespace Code.UI.InGame.Conversation
         public void ClearChoiceList()
         {
             uiInput.OnSubmitPressed -= HandleNext;
+            uiInput.OnSubmitPressed -= HandleSkip;
+            _choosing = false;
+            nextImage.SetActive(false);
         }
 
         private void HandleSkip()

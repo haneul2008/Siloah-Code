@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="mission-row">
+        <ui:Toggle name="mission-toggle" />
+        <ui:Label name="mission-reward" class="cheat-muted mission-reward" />
+    </ui:VisualElement>
+</ui:UXML>

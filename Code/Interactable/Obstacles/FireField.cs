@@ -6,11 +6,15 @@ using Code.Statuses;
 using Feedbacks.Decals;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Code.Interactable.Obstacles
 {
     public class FireField : MonoBehaviour, IPoolable
     {
+        public UnityEvent OnStartField;
+        public UnityEvent OnEndField;
+        
         [field: SerializeField] public PoolItemSO PoolItem { get; private set; }
         public GameObject GameObject => gameObject;
         
@@ -45,7 +49,8 @@ namespace Code.Interactable.Obstacles
         private void Update()
         {
             if (_isStartField && Time.time > _startTime + duration)
-            {
+            { 
+                OnEndField?.Invoke();
                 _myPool.Push(this);
             }
         }
@@ -80,6 +85,8 @@ namespace Code.Interactable.Obstacles
 
             _startTime = Time.time;
             _isStartField = true;
+            
+            OnStartField?.Invoke();
         }
         
         private void OnTriggerStay(Collider other)

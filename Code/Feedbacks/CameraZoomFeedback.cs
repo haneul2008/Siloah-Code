@@ -1,6 +1,6 @@
+using Code.Combat;
 using DG.Tweening;
 using EventSystem;
-using Code.Players.Modules;
 using UnityEngine;
 
 namespace Feedbacks
@@ -15,7 +15,7 @@ namespace Feedbacks
 
         [Header("Attack Action Data")]
         [SerializeField] private bool useAttackActionData;
-        [SerializeField] private PlayerAttackComponent attackComponent;
+        [SerializeField] private ComboAttackComponent attackComponent;
 
         public override void PlayFeedback()
         {

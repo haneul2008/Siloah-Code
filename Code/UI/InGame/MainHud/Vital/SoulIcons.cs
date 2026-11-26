@@ -14,40 +14,46 @@ namespace Code.UI.InGame.MainHud.Vital
 {
     public class SoulIcons : MonoBehaviour, IUIBindable
     {
-        [SerializeField] private GameEventChannelSO uiChannel;
+        [SerializeField] private GameEventChannelSO skillChannel;
         [SerializeField] private Image[] soulIcon;
         [SerializeField] private UIViewElement[] elements;
         [SerializeField] private GameObject subIcon;
         [SerializeField] private ManaPointBars manaPointBars;
-        [SerializeField] private StatPointBar powerManaBar;
+        [SerializeField] private GameObject powerManaBar;
 
         private Dictionary<SoulType, EquippedSoulUIData> _soulDatas;
 
         private bool _subIconActive;
         private SoulType _activeSoulType;
+        private int _soulSwapVersion;
+        
         public Action<bool> OnNeedToShow;
+        public Action UpdateSoulSwap;
 
         public Enum BindKey => SoulUIProperty.CurrentSoulSlot;
 
         public void Initialize()
         {
-            uiChannel.AddListener<PlayerSoulChangeEvent>(HandleSoulSwap);
+            skillChannel.AddListener<PlayerSoulChangeEvent>(HandleSoulSwap);
         }
 
         private void OnDestroy()
         {
-            uiChannel.RemoveListener<PlayerSoulChangeEvent>(HandleSoulSwap);
+            _soulSwapVersion++;
+            skillChannel.RemoveListener<PlayerSoulChangeEvent>(HandleSoulSwap);
         }
 
-        private async void HandleSoulSwap(PlayerSoulChangeEvent obj)
+        private void HandleSoulSwap(PlayerSoulChangeEvent obj)
         {
-            _activeSoulType = obj.targetSoul.soulType;
+            var targetSoulType = obj.targetSoul.soulType;
+            _activeSoulType = targetSoulType;
             if (!_subIconActive) return;
             if (_soulDatas == null) return;
+
             Sprite inactiveSoul;
             Sprite activeSoul;
 
-            if (obj.targetSoul.soulType == SoulType.GOD)
+            if (targetSoulType == SoulType.GOD)
             {
                 inactiveSoul = _soulDatas[SoulType.DEVIL].TargetSoul.Icon;
                 activeSoul = _soulDatas[SoulType.GOD].TargetSoul.Icon;
@@ -58,19 +64,30 @@ namespace Code.UI.InGame.MainHud.Vital
                 activeSoul = _soulDatas[SoulType.DEVIL].TargetSoul.Icon;
             }
 
-            manaPointBars.SetMainMana(_activeSoulType);
+            var version = ++_soulSwapVersion;
 
-            UniTask tasks;
-            tasks = AnimateElement(0, activeSoul);
-            tasks = UniTask.WhenAll(tasks, AnimateElement(1, inactiveSoul));
-            await tasks;
+            // Commit the new logical layout immediately. A previous animation may still be running.
+            manaPointBars.SetMainMana(targetSoulType);
+            soulIcon[0].sprite = activeSoul;
+            soulIcon[1].sprite = inactiveSoul;
+            UpdateSoulSwap?.Invoke();
+
+            RestartSoulSwapAnimation(version).Forget();
         }
 
-        private async UniTask AnimateElement(int idx, Sprite sprite)
+        private async UniTask RestartSoulSwapAnimation(int version)
         {
-            await elements[idx].AddState(UIStringKeys.EffectKey);
-            soulIcon[idx].sprite = sprite;
-            await elements[idx].RemoveState(UIStringKeys.EffectKey);
+            // Removing the state cancels any style animation currently applied by the old swap.
+            await UniTask.WhenAll(elements[0].RemoveState(UIStringKeys.EffectKey),
+                elements[1].RemoveState(UIStringKeys.EffectKey));
+            if (version != _soulSwapVersion) return;
+
+            await UniTask.WhenAll(elements[0].AddState(UIStringKeys.EffectKey),
+                elements[1].AddState(UIStringKeys.EffectKey));
+            if (version != _soulSwapVersion) return;
+
+            await UniTask.WhenAll(elements[0].RemoveState(UIStringKeys.EffectKey),
+                elements[1].RemoveState(UIStringKeys.EffectKey));
         }
 
         public void Bind(object v)
@@ -85,7 +102,6 @@ namespace Code.UI.InGame.MainHud.Vital
 
             if (value.Count > elements.Length)
             {
-                Debug.Log($"[SoulIcons] {value.Count} skills are not supported]");
                 return;
             }
 
@@ -101,13 +117,13 @@ namespace Code.UI.InGame.MainHud.Vital
             SetSubIconActive(doesGodExist == doesDevilExist);
             if (doesDevilExist != doesGodExist)
             {
-                if(doesGodExist) god.IsMain = true;
+                if (doesGodExist) god.IsMain = true;
                 else devil.IsMain = true;
             }
 
             if (god != null && god.IsMain) _activeSoulType = SoulType.GOD;
             else if (devil != null && devil.IsMain) _activeSoulType = SoulType.DEVIL;
-            
+
             if (_activeSoulType == SoulType.GOD)
             {
                 soulIcon[0].sprite = doesGodExist ? god.TargetSoul.Icon : null;
@@ -119,8 +135,8 @@ namespace Code.UI.InGame.MainHud.Vital
                 soulIcon[1].sprite = doesGodExist ? god.TargetSoul.Icon : null;
             }
 
-            Debug.Log($"Setting main mana to {_activeSoulType}");
             manaPointBars.SetMainMana(_activeSoulType);
+            UpdateSoulSwap?.Invoke();
             OnNeedToShow.Invoke(true);
         }
 
@@ -128,7 +144,7 @@ namespace Code.UI.InGame.MainHud.Vital
         {
             subIcon.SetActive(v);
             _subIconActive = v;
-            powerManaBar.gameObject.SetActive(v);
+            powerManaBar.SetActive(v);
         }
 
         private void SetEmpty()
