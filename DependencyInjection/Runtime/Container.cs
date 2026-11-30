@@ -55,7 +55,7 @@ namespace DependencyInjection.Runtime
                 if (provideType == ProvideType.Singleton)
                     source = Activator.CreateInstance(type);
                 else if (provideType != ProvideType.CreateClassInstance)
-                    throw new InvalidOperationException($"Class {type} cannot use provider {provideType}.");
+                    Debug.LogError($"Class {type} cannot use provider {provideType}");
             }
 
             AddRegistration(type, provideType, GetProvideAttribute(type), source);
@@ -69,19 +69,11 @@ namespace DependencyInjection.Runtime
                 Debug.LogError($"No provider is registered : {serviceType}");
 
             if (_resolving.Add(serviceType) == false)
-                throw new InvalidOperationException($"Circular dependency detected while resolving {serviceType}.");
+                Debug.LogError($"Circular dependency detected while resolving {serviceType}.");
 
-            using var resolution = new ResolutionScope(_resolving, serviceType);
-            return _providerPairs[info.ProvideType].GetInstance(_injector, info.Source);
-        }
-
-        public void InjectClassSingletons()
-        {
-            foreach (ProvideInfo info in _registryPairs.Values)
-            {
-                if (info.ProvideType == ProvideType.Singleton && info.Source is not Object)
-                    _injector.TryInject(info.Source);
-            }
+            object instance = _providerPairs[info.ProvideType].GetInstance(_injector, info.Source);
+            _resolving.Remove(serviceType);
+            return instance;
         }
 
         private void RegisterClass(Type type, ProvideAttribute attribute)
@@ -105,19 +97,5 @@ namespace DependencyInjection.Runtime
         }
 
         private static ProvideAttribute GetProvideAttribute(Type type) => type.GetCustomAttribute<ProvideAttribute>();
-
-        private readonly struct ResolutionScope : IDisposable
-        {
-            private readonly HashSet<Type> _resolving;
-            private readonly Type _serviceType;
-
-            public ResolutionScope(HashSet<Type> resolving, Type serviceType)
-            {
-                _resolving = resolving;
-                _serviceType = serviceType;
-            }
-
-            public void Dispose() => _resolving.Remove(_serviceType);
-        }
     }
 }

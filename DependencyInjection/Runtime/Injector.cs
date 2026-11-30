@@ -52,8 +52,6 @@ namespace DependencyInjection.Runtime
             foreach (MonoBehaviour target in FindMonoBehaviours().Where(mono => Attribute.IsDefined(mono.GetType(), typeof(ProvideAttribute))))
                 _container.Register(ProvideType.Singleton, target);
 
-            _container.InjectClassSingletons();
-
             foreach (MonoBehaviour client in FindMonoBehaviours().Where(mono => GetInjectMembers(mono.GetType()).Length > 0))
                 TryInject(client);
         }
