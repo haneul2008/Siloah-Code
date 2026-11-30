@@ -1,7 +1,7 @@
 using Code.Extensions;
 using Code.Battlefield;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using UnityEngine.Events;
 

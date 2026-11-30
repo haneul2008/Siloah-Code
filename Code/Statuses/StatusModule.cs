@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Modules;
 using System;
 using System.Collections.Generic;
@@ -8,6 +9,8 @@ namespace Code.Statuses
 {
     public class StatusModule : MonoBehaviour, IModule, IManageStatus
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] protected StatusDataListSO statusDataList;
 
         public event Action<StatusType> OnStatusApply; //상태 적용
@@ -37,7 +40,7 @@ namespace Code.Statuses
 
             foreach (StatusDataSO statusData in statusDataList.statusList)
             {
-                Status status = statusData.factory.GetInstance();
+                Status status = statusData.factory.GetInstance(_injector);
                 if (status == null) continue;
 
                 status.transform.SetParent(transform, false);

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.UI.Visual;
 using Cysharp.Threading.Tasks;
@@ -8,6 +9,8 @@ namespace Code.UI.InGame.MainHud
 {
     public class ComboText : MonoBehaviour
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private UIViewElement comboElement;
         [SerializeField] private TextMeshProUGUI comboText;
         [SerializeField] private TextMeshProUGUI effectText; 
@@ -16,16 +19,16 @@ namespace Code.UI.InGame.MainHud
 
         private void Start()
         {
-            if (ComboManager.Instance == null) return;
-            ComboManager.Instance.OnComboCountChanged += HandleComboCountChange;
-            ComboManager.Instance.OnComboCountResetEvent += HandleComboReset;
+            if (_comboManager == null) return;
+            _comboManager.OnComboCountChanged += HandleComboCountChange;
+            _comboManager.OnComboCountResetEvent += HandleComboReset;
         }
 
         private void OnDestroy()
         {
-            if (ComboManager.Instance == null) return;
-            ComboManager.Instance.OnComboCountChanged -= HandleComboCountChange;
-            ComboManager.Instance.OnComboCountResetEvent -= HandleComboReset;
+            if (_comboManager == null) return;
+            _comboManager.OnComboCountChanged -= HandleComboCountChange;
+            _comboManager.OnComboCountResetEvent -= HandleComboReset;
         }
 
         private async void HandleComboCountChange(int obj)

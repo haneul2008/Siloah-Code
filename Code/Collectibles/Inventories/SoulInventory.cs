@@ -7,15 +7,17 @@ using Code.SaveSystem.SaveableData;
 using Code.Skills.Core;
 using Code.Souls.Core;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Code.Collectibles.Inventories
 {
-    [Provide]
-    public class SoulInventory : MonoBehaviour, IInventory<SoulDataSO>, IDependencyProvider
+    [Provide(typeof(SoulInventory))]
+    public class SoulInventory : MonoBehaviour, IInventory<SoulDataSO>
     {
+        [Inject] private SaveManager _saveManager;
+
         public event Action<SoulDataSO> OnGetSoulEvent;
         public UnityEvent<SoulDataSO> OnSoulAcquired = new();
         
@@ -93,7 +95,7 @@ namespace Code.Collectibles.Inventories
             foreach (var info in data.unlockInfoList)
             {
                 if (info == null || string.IsNullOrEmpty(info.soulData)) continue;
-                _skillActivePairs.Add(SaveManager.Instance.GetAsset<SoulDataSO>(info.soulData), info.isUnlocked);
+                _skillActivePairs.Add(_saveManager.GetAsset<SoulDataSO>(info.soulData), info.isUnlocked);
             }
         }
         

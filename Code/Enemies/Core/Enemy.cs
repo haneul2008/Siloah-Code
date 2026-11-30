@@ -10,6 +10,7 @@ using Code.Entities;
 using Code.Entities.Modules;
 using Code.Souls.Core;
 using Code.Utility.Properties;
+using DependencyInjection.Runtime;
 using EventSystem;
 using Unity.Behavior;
 using UnityEngine;
@@ -20,7 +21,7 @@ namespace Code.Enemies.Core
     {
         [field:SerializeField] public EntityFinderSO PlayerFinder { get; private set; }
         [field:SerializeField] public GameEventChannelSO FeedbackChannel { get; private set; }
-        [field:SerializeField] public BattleManager BattleManager { get; private set; }
+        [field: Inject] public BattleManager BattleManager { get; private set; }
         [SerializeField] private AttackDataSO enemyDeadAttackData;
 
         private EnemyColliderInstaller _colliderInstaller;
@@ -255,7 +256,6 @@ namespace Code.Enemies.Core
 
         public void SuppressDeathSpawns() => IsDeathSpawnSuppressed = true;
 
-        public void SetBattleManager(BattleManager manager) => BattleManager = manager;
         public void DisableCollider() => _colliderInstaller.DisableColliders();
         public abstract void DestroySelf();
         public void SetSpawner(EnemySpawnerSO spawner)

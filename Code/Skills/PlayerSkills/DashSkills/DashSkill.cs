@@ -67,7 +67,7 @@ namespace Code.Skills.PlayerSkills.DashSkills
             DashEnd();
             OnSkillEndEvent?.Invoke(this);
         }
-
+        
         private void DashEnd()
         {
             SetLayer(_defaultLayer);

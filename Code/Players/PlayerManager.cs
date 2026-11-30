@@ -1,6 +1,6 @@
 using Code.Combat;
 using Code.Entities;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Players
@@ -8,7 +8,7 @@ namespace Code.Players
     [DefaultExecutionOrder(-1)]
     public class PlayerManager : MonoBehaviour
     {
-        [SerializeField, Inject] private Player player;
+        [Inject] private Player player;
         [SerializeField] private EntityFinderSO playerFinder;
         [SerializeField] private EntityCombatDataSO combatData;
         

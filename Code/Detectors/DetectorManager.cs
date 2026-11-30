@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using System.Linq;
 using Code.Detectors.Datas;
@@ -9,6 +10,7 @@ using UnityEngine;
 namespace Code.Detectors
 {
     [DefaultExecutionOrder(-10)]
+    [Provide(typeof(DetectorManager))]
     public class DetectorManager : MonoBehaviour
     {
         [SerializeField] private List<DetectorSO> detectorList;
@@ -17,16 +19,8 @@ namespace Code.Detectors
         private Dictionary<DetectorShapeType, DetectorSO> _baseDetectorDict;
         private Dictionary<DetectorDataSO, DetectorSO> _cloneDetectorDict;
 
-        private static DetectorManager _instance;
-        public static DetectorManager Instance => _instance;
-
         private void Awake()
         {
-            if (_instance != null)
-                Debug.LogWarning("DetectorManager is already existing");
-            else
-                _instance = this;
-
             _cloneDetectorDict = new Dictionary<DetectorDataSO, DetectorSO>();
             _baseDetectorDict = detectorList.ToDictionary(so => so.ShapeType, so => so);
             SetupDetector();

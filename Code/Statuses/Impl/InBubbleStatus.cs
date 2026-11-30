@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime.Extensions;
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Combat.Attacks;
 using Code.Contexts.Combats;
@@ -12,6 +14,8 @@ namespace Code.Statuses.Impl
 {
     public class InBubbleStatus : GravityShiftStatus
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private PlayParticleVFX bubbleEffect;
         [SerializeField] private GameObject explosionPrefab;
 
@@ -103,7 +107,7 @@ namespace Code.Statuses.Impl
 
         private void Explode()
         {
-            Explosion explosion = Instantiate(explosionPrefab).GetComponent<Explosion>();
+            Explosion explosion = _injector.Instantiate(explosionPrefab).GetComponent<Explosion>();
 
             ExplosionContext context = new ExplosionContext(_owner, _owner.transform.position, Vector3.zero, (IAttackSource)_owner);
 

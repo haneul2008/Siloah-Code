@@ -12,11 +12,15 @@ using Code.Utility;
 using Code.Utility.Properties.Shaders;
 using DG.Tweening;
 using UnityEngine;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
 {
     public class FlameShield : SkillSummon<FlameShieldSkillDataSO>, IDamageable
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private PlayParticleVFX effect;
 
         private Entity _entity;
@@ -92,7 +96,7 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
 
         private void Explode()
         {
-            GameObject instance = Instantiate(_castedData.explosionPrefab);
+            GameObject instance = _injector.Instantiate(_castedData.explosionPrefab);
             Explosion explosion = instance.GetComponent<Explosion>();
             
             ExplosionContext explosionContext = new ExplosionContext(Owner, transform.position, Vector3.zero, _attackSource);

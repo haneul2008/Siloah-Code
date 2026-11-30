@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Contexts.Combats;
 using Code.Contexts.Projectiles;
@@ -14,6 +15,8 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
     //나중에 리팩토링 하기
     public class BoilingWave : Projectile
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private StatusPayLoad statusPayLoad;
         [SerializeField] private PoolItemSO transitionEffect;
 
@@ -46,7 +49,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
         private void PlayTransitionEffect(Vector3 pos)
         {
             if(transitionEffect == null) return;
-            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(transitionEffect);
+            PoolingEffect effect = _poolManager.Pop<PoolingEffect>(transitionEffect);
             effect.PlayVFX(pos, Quaternion.identity);
         }
     }

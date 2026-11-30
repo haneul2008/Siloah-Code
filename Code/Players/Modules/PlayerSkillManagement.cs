@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using Code.Combat;
@@ -13,6 +14,10 @@ namespace Code.Players.Modules
 {
     public class PlayerSkillManagement : MonoBehaviour, IModule, IAfterInitModule
     {
+        [Inject] private Injector _injector;
+
+        [Inject] private ComboManager _comboManager;
+
         public UnityEvent<int> OnUseSkillEvent;
         public UnityEvent OnEndSkillEvent;
         public UnityEvent<SkillUseFailType> OnSkillUseFailEvent;
@@ -21,7 +26,7 @@ namespace Code.Players.Modules
         public event Action<SkillDataSO> OnEquipSkillChangedEvent;
 
         [SerializeField] private GameEventChannelSO skillChannel;
-        [SerializeField] private SkillManagerSO skillManager;
+        [Inject] private SkillManagerSO skillManager;
 
         private ModuleOwner _owner;
         private ManaModule _manaModule;
@@ -133,7 +138,7 @@ namespace Code.Players.Modules
                 return false;
             }
 
-            int comboCount = ComboManager.Instance.ComboCount;
+            int comboCount = _comboManager.ComboCount;
             bool isSkillUsed = skill.UseSkill();
 
             if (isSkillUsed)
@@ -167,7 +172,10 @@ namespace Code.Players.Modules
             if(TryGetSkill(skillData, out ISkillLogic skillLogic))
                 return skillLogic;
 
-            skillLogic = skillManager.GetLogic(skillData);
+            skillLogic = skillManager.GetLogic(skillData, _injector);
+            if (skillLogic is Skill skill && skillData is ActiveSkillDataSO activeData)
+                skill.ConfigureRuleInjection(activeData, _injector);
+
             skillLogic.InitializeSkill(_owner, skillData);
             _skillDict.TryAdd(skillData, skillLogic);
 

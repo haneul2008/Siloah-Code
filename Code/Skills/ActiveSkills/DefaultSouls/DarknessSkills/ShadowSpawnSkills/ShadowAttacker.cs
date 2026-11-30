@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using Code.Combat;
@@ -21,6 +22,8 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
 {
     public class ShadowAttacker : SkillSummon<ShadowSpawnSkillDataSO>, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
         public UnityEvent OnRushEvent;
         public UnityEvent OnAttackEvent;
         public UnityEvent OnAttackSuccessEvent;
@@ -168,7 +171,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
 
                 if (hits.Count > 0)
                 {
-                    ComboManager.Instance.AddCombo();
+                    _comboManager.AddCombo();
                     OnAttackSuccessEvent?.Invoke();
                 }
                 

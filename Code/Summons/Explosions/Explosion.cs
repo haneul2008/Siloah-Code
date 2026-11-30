@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using Code.Combat;
@@ -15,6 +16,8 @@ namespace Code.Summons.Explosions
 {
     public class Explosion : Summon<ExplosionContext>, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] protected DamageCaster damageCaster;
         [SerializeField] protected PlayParticleVFX particle;
         [SerializeField] protected ExplosionDataSO explosionData;
@@ -63,7 +66,7 @@ namespace Code.Summons.Explosions
             }
             
             if(hits.Count > 0 && explosionData.canStackCombo)
-                ComboManager.Instance.AddCombo();
+                _comboManager.AddCombo();
             
             AfterExplosion(hits);
         }

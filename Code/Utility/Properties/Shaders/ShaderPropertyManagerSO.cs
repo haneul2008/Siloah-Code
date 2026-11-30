@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Utility.Properties.Shaders
 {
     [CreateAssetMenu(fileName = "Shader property manager", menuName = "SO/Property/ShaderPropertyManager", order = 0)]
+    [Provide(typeof(ShaderPropertyManagerSO))]
     public class ShaderPropertyManagerSO : ScriptableObject
     {
         // Retained so existing manager assets keep their registered property list in the inspector.

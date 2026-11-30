@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DependencyInjection.Runtime;
+using System;
 using Assets.Code.Enemies.Core.Attack.AttackerData.Special.Turtle;
 using Assets.Code.Enemies.Core.BossSystem.Bosses;
 using Code.Combat;
@@ -17,6 +18,8 @@ namespace Assets.Code.Enemies.Core.Attack.Attacker.Special.Turtles
 {
     public class TurtleShellAttacker : AbstractAttacker
     {
+        [Inject] private DetectorManager _detectorManager;
+
         [SerializeField] private DamageCaster damageCaster;
         [SerializeField] private Collider shellCollider;
 
@@ -38,7 +41,7 @@ namespace Assets.Code.Enemies.Core.Attack.Attacker.Special.Turtles
             Debug.Assert(_attackerData != null, $"Attacker data is not Turtle shell attacker");
 
             _detectorData = _attackerData.detectorData.Clone() as DetectorDataSO;
-            DetectorManager.Instance.SetDetectorData(_detectorData);
+            _detectorManager.SetDetectorData(_detectorData);
         }
 
         public override void AttackTriggered()

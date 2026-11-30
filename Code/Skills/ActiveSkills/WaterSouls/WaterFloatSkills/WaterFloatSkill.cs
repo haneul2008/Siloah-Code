@@ -1,4 +1,5 @@
-﻿using Code.Combat;
+﻿using DependencyInjection.Runtime;
+using Code.Combat;
 using Code.Combat.Attacks;
 using Code.Contexts.Combats;
 using Code.Detectors;
@@ -15,6 +16,8 @@ namespace Assets.Code.Skills.ActiveSkills.WaterSouls.WaterFloatSkills
 {
     public class WaterFloatSkill : ActiveSkill<WaterFloatSkillDataSO>, IAttackable
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private Transform fireTrm;
         [SerializeField] private DamageCaster damageCaster;
         [SerializeField] private StatusPayLoad gravityShiftPayload;
@@ -32,7 +35,7 @@ namespace Assets.Code.Skills.ActiveSkills.WaterSouls.WaterFloatSkills
 
         protected override void ExecuteSkill()
         {
-            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(_castedData.effectItem);
+            PoolingEffect effect = _poolManager.Pop<PoolingEffect>(_castedData.effectItem);
             effect.PlayVFX(fireTrm.position, transform.rotation);
 
             Fire();

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Entities;
@@ -11,6 +12,8 @@ namespace Code.Vehicles.Modules
 {
     public class VehicleAttackComponent : ComboAttackComponent
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private EntityFinderSO playerFinder;
         [field: SerializeField] public AttackComboDataSO DefaultAttackCombo { get; private set; }
 
@@ -34,7 +37,7 @@ namespace Code.Vehicles.Modules
 
             if (!IsCurrentHitSuccess) return;
 
-            ComboManager.Instance.AddCombo();
+            _comboManager.AddCombo();
             OnAttackSuccessEvent?.Invoke();
 
             if (HasCurrentAttackKill)

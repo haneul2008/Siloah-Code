@@ -3,13 +3,14 @@ using Code.Modules;
 using Code.Utility.Properties;
 using Code.Utility.Properties.Shaders;
 using UnityEngine;
+using DependencyInjection.Runtime;
 
 namespace Code.Enemies.Core.EnemyModules
 {
     public class EnemyRenderer : EntityRenderer, IEnemyDataSettable
     {
         [SerializeField] private PropertyDataSO isDeadProperty;
-        [SerializeField] private ShaderPropertyManagerSO propertyManager;
+        [Inject] private ShaderPropertyManagerSO propertyManager;
         
         private MaterialPropertyBlock _propertyBlock;
 

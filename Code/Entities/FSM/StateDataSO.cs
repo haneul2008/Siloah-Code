@@ -1,11 +1,10 @@
-using Code.Core;
 using Code.Utility.Properties;
 using UnityEngine;
 
 namespace Code.Entities.FSM
 {
     [CreateAssetMenu(fileName = "StateData", menuName = "SO/FSM/StateData", order = 0)]
-    public class StateDataSO : ScriptableObject, IFactory<EntityState>
+    public class StateDataSO : ScriptableObject
     {
         public string stateName;
         public string className;

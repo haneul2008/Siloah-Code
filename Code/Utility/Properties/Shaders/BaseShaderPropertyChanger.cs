@@ -1,14 +1,29 @@
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Utility.Properties.Shaders
 {
     public abstract class BaseShaderPropertyChanger : MonoBehaviour
     {
-        [SerializeField] protected ShaderPropertyManagerSO propertyManager;
+        [Inject] private ShaderPropertyManagerSO _propertyManager;
+#if UNITY_EDITOR
+        [SerializeField] private ShaderPropertyManagerSO propertyManager;
+#endif
         [SerializeField] protected Renderer targetRenderer;
         [SerializeField] protected int index = -1;
         
         protected MaterialPropertyBlock _propertyBlock;
+
+        private ShaderPropertyManagerSO PropertyManager
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (!Application.IsPlaying(gameObject)) return propertyManager;
+#endif
+                return _propertyManager;
+            }
+        }
 
         protected void InitPropertyBlock()
         {
@@ -32,9 +47,9 @@ namespace Code.Utility.Properties.Shaders
             ResolveTargetRenderer();
             InitPropertyBlock();
 
-            if (propertyManager == null || targetRenderer == null || propertyData == null) return;
+            if (PropertyManager == null || targetRenderer == null || propertyData == null) return;
 
-            propertyManager.SetProperty(targetRenderer, _propertyBlock, propertyData, newValue, index);
+            PropertyManager.SetProperty(targetRenderer, _propertyBlock, propertyData, newValue, index);
         }
         
         public virtual T GetValue<T>(PropertyDataSO propertyData)
@@ -42,9 +57,9 @@ namespace Code.Utility.Properties.Shaders
             ResolveTargetRenderer();
             InitPropertyBlock();
 
-            if (propertyManager == null || targetRenderer == null || propertyData == null) return default;
+            if (PropertyManager == null || targetRenderer == null || propertyData == null) return default;
 
-            return propertyManager.GetPropertyValue<T>(targetRenderer, _propertyBlock, propertyData, index);
+            return PropertyManager.GetPropertyValue<T>(targetRenderer, _propertyBlock, propertyData, index);
         }
 
         public virtual void ClearValues()

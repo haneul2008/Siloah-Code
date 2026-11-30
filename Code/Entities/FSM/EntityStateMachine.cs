@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Code.Modules;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 using UnityEngine;
 
 namespace Code.Entities.FSM
@@ -17,7 +19,7 @@ namespace Code.Entities.FSM
         private Dictionary<string, EntityState> _states;
         private Dictionary<string, StateDataSO> _stateDatas;
 
-        public EntityStateMachine(Entity entity, StateDataSO[] stateList)
+        public EntityStateMachine(Entity entity, StateDataSO[] stateList, Injector injector)
         {
             _states = new Dictionary<string, EntityState>();
             _stateDatas = new Dictionary<string, StateDataSO>();
@@ -27,6 +29,9 @@ namespace Code.Entities.FSM
                 Type type = Type.GetType(state.className);
                 Debug.Assert(type != null, $"Finding type is null : {state.className}");
                 EntityState entityState = state.GetInstance();
+                if (Injector.HasInjectableMembers(entityState))
+                    injector.CreateAndInject(entityState);
+
                 entityState.InitState(entity, state.animationParam);
                 _states.Add(state.stateName, entityState);
                 _stateDatas.Add(state.stateName, state);

@@ -4,14 +4,16 @@ using Code.RewardSystem.Datas;
 using Code.Rewards;
 using Code.SaveSystem;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.RewardSystem
 {
-    [Provide]
-    public class RewardManager : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(RewardManager))]
+    public class RewardManager : MonoBehaviour
     {
+        [Inject] private SaveManager _saveManager;
+
         [SerializeField] private GameEventChannelSO rewardChannel;
         [SerializeField] private EntityFinderSO playerFinder;
         [SerializeField] private StageProgressSaveDataSO missionProgressSaveData;
@@ -42,7 +44,7 @@ namespace Code.RewardSystem
                     if (missionProgress.isCompleted == false)
                         continue;
 
-                    MissionDataSO missionData = SaveManager.Instance.GetAsset<MissionDataSO>(missionProgress.missionId);
+                    MissionDataSO missionData = _saveManager.GetAsset<MissionDataSO>(missionProgress.missionId);
                     if (missionData == null)
                     {
                         Debug.LogWarning($"Saved mission asset was not found: {missionProgress.missionId}", this);

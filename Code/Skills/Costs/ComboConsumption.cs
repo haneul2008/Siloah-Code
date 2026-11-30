@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Modules;
@@ -7,13 +8,17 @@ using UnityEngine;
 namespace Code.Skills.Costs
 {
     [Serializable]
-    public class ComboConsumption : ISkillAction
+    public class ComboConsumption : ISkillAction, ICloneable
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private int comboCount;
+
+        public object Clone() => MemberwiseClone();
         
         public void Execute(ModuleOwner owner, SkillDataSO skillData)
         {
-            ComboManager.Instance.AddCombo(-comboCount);
+            _comboManager.AddCombo(-comboCount);
         }
     }
 }

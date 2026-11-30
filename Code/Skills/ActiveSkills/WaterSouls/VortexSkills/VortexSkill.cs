@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Contexts.Combats;
 using Code.Contexts.Projectiles;
 using Code.Skills.Core;
@@ -11,11 +12,13 @@ namespace Code.Skills.ActiveSkills.WaterSouls.VortexSkills
 {
     public class VortexSkill : ActiveSkill<VortexSkillDataSO>
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private Transform fireTrm;
         
         protected override void ExecuteSkill()
         {
-            Projectile projectile = PoolManagerMono.Instance.Pop<Projectile>(_castedData.projectileItem);
+            Projectile projectile = _poolManager.Pop<Projectile>(_castedData.projectileItem);
 
             ProjectileContext context = new ProjectileContext(_entity, fireTrm.position, transform.eulerAngles,
                 this, EntityUtility.GetFacingDirection(_entity));

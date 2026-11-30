@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Contexts.Combats;
 using Code.Effects;
@@ -12,6 +13,8 @@ namespace Code.Statuses.Impl
 {
     public class IgniteStatus : Status
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         public UnityEvent OnExplosionEvent;
         
         [SerializeField] private Transform gaugeTrm;
@@ -112,7 +115,7 @@ namespace Code.Statuses.Impl
 
         private void PlayEffect()
         {
-            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(_castedData.explosionItem);
+            PoolingEffect effect = _poolManager.Pop<PoolingEffect>(_castedData.explosionItem);
             effect.PlayVFX(_owner.transform.position, Quaternion.identity, _owner.transform);
         }
 

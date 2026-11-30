@@ -15,11 +15,15 @@ using Code.Utility.Properties.Shaders;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.BlackHoleSkills
 {
     public class BlackHole : SkillSummon<BlackHoleSkillDataSO>, IAttackable
     {
+        [Inject] private Injector _injector;
+
         public UnityEvent OnPullEvent;
         public UnityEvent OnPressureEvent;
         
@@ -158,7 +162,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.BlackHoleSkills
 
         private void Explosion()
         {
-            GameObject explosionInstance = Instantiate(_castedData.blackHoleExplosionPrefab);
+            GameObject explosionInstance = _injector.Instantiate(_castedData.blackHoleExplosionPrefab);
             Explosion explosion = explosionInstance.GetComponent<Explosion>();
                 
             ExplosionContext context = new ExplosionContext(Owner, explosionTrm.position, Vector3.zero, _attackSource);

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Combat;
 using Code.Combat.Attacks;
@@ -17,6 +18,8 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
 {
     public class LightShield : SkillSummon<LightShieldSKillDataSO>, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
         public Transform AttackerTrm => transform;
 
         public UnityEvent OnMoveStartEvent;
@@ -90,7 +93,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
             if (_isComboStacked == false)
             {
                 _isComboStacked = true;
-                ComboManager.Instance.AddCombo();
+                _comboManager.AddCombo();
             }
             
             if(hit is IStatusHandler statusHandler == false) return;

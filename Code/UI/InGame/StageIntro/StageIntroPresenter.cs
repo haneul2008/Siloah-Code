@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using Code.Missions;
@@ -12,7 +13,7 @@ namespace Code.UI.InGame.StageIntro
 {
     public class StageIntroPresenter : PresenterBase<MissionModel, StageIntroUI>
     {
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
 
         public override async UniTask Initialize(ModelBase m)
         {

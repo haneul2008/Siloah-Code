@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.UI.InGame.StageIntro;
 using Code.UI.InGame.StageResult;
@@ -10,12 +11,11 @@ using UnityEngine.SceneManagement;
 
 namespace Code.UI.InGame.Fade
 {
-    [DefaultExecutionOrder(-1000)]
+    [DefaultExecutionOrder(-900)]
+    [Provide(typeof(FadeUI))]
     public class FadeUI : MonoBehaviour
     {
-        private static FadeUI instance;
-
-        public static bool IsSceneTransitionActive { get; private set; }
+        public bool IsSceneTransitionActive { get; private set; }
 
         [SerializeField] private GameEventChannelSO uiEventChannel;
         [SerializeField] private UIViewElement fadeUIElement;
@@ -29,27 +29,24 @@ namespace Code.UI.InGame.Fade
 
         private bool _listenersRegistered;
         private int _lastInitializedSceneHandle = -1;
-        private bool _isPrimaryInstance;
+        private bool _usesPersistentFade;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetInstance()
+        [Inject]
+        private void UseSceneFade(FadeUI activeFade)
         {
-            instance = null;
+            if (activeFade == this) return;
+
+            _usesPersistentFade = true;
+            activeFade.ApplySceneFadeConfiguration(this);
+            Destroy(gameObject);
         }
 
         private void Awake()
         {
-            if (instance != null && instance != this)
-            {
-                instance.ApplySceneFadeConfiguration(this);
-                Destroy(gameObject);
-                return;
-            }
+            if (_usesPersistentFade) return;
 
             fadeUIElement.gameObject.SetActive(true);
 
-            instance = this;
-            _isPrimaryInstance = true;
             transform.SetParent(null, true);
             DontDestroyOnLoad(gameObject);
 
@@ -70,20 +67,10 @@ namespace Code.UI.InGame.Fade
 
         private void OnDestroy()
         {
-            if (instance == this)
-            {
-                instance = null;
-                IsSceneTransitionActive = false;
-            }
-
-            if (!_isPrimaryInstance)
-                return;
-
-            SceneManager.sceneLoaded -= HandleSceneLoaded;
-
             if (!_listenersRegistered)
                 return;
 
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
             uiEventChannel.RemoveListener<UIFadeStartEvent>(HandleUIFadeStart);
             uiEventChannel.RemoveListener<UIFadeStartAsyncEvent>(HandleUIFadeStartAsync);
             uiEventChannel.RemoveListener<UIFadeInOutEvent>(HandleUIFadeInOut);
@@ -156,22 +143,7 @@ namespace Code.UI.InGame.Fade
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            DestroyDuplicateFadeUIs();
             InitializeSceneState(scene).Forget();
-        }
-
-        private void DestroyDuplicateFadeUIs()
-        {
-            FadeUI[] fadeUIs = FindObjectsByType<FadeUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-
-            foreach (FadeUI fadeUI in fadeUIs)
-            {
-                if (fadeUI == null || fadeUI == this)
-                    continue;
-
-                ApplySceneFadeConfiguration(fadeUI);
-                Destroy(fadeUI.gameObject);
-            }
         }
 
         private void ApplySceneFadeConfiguration(FadeUI sourceFadeUI)

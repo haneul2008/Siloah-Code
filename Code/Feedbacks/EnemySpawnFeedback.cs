@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Enemies.Core;
 using Code.Enemies.Core.NormalEnemies;
 using Code.Enemies.Core.Spawner;
@@ -9,6 +10,8 @@ namespace Code.Feedbacks.Managers
 {
     public class EnemySpawnFeedback : Feedback
     {
+        [Inject] private EnemyManager _enemyManager;
+
         [SerializeField] private EnemyDataSO targetEnemyData;
         [SerializeField] private Vector3 spawnOffset;
         [SerializeField, Min(0f)] private float invincibilityDuration;
@@ -20,7 +23,7 @@ namespace Code.Feedbacks.Managers
             {
                 EnemySpawnData spawnData = CreateSpawnData();
                 
-                NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData);
+                NormalEnemy enemy = _enemyManager.SpawnEnemy(spawnData);
                 
                 enemy.GetModule<EntityMovement>().Jump();
                     

@@ -7,7 +7,7 @@ using Code.Skills.Core;
 using Code.Souls.Core;
 using Cysharp.Threading.Tasks;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;

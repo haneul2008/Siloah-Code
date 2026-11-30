@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Ami.BroAudio;
 using Code.Combat;
 using Code.Contexts.Summons;
@@ -7,7 +8,6 @@ using Code.Entities.Modules;
 using Code.Entities.StatSystem;
 using EventSystem;
 using UnityEngine;
-using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Enemies.Core.Attack.Attacker
 {
@@ -37,7 +37,7 @@ namespace Code.Enemies.Core.Attack.Attacker
             
             Vector3 summonPos = _enemy.transform.position + offset;
             
-            EnemySummon summon = PoolManagerMono.Instance.Pop<EnemySummon>(_summonAttackerData.summonItem);
+            EnemySummon summon = _poolManager.Pop<EnemySummon>(_summonAttackerData.summonItem);
             SummonContext context = new SummonContext(_enemy, summonPos, Vector3.zero);
             summon.SetUp(context);
             summon.SetEnemySummon(_enemy, _damageModule, _damageStat,  _summonAttackerData.summonData);

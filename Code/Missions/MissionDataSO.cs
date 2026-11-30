@@ -9,7 +9,7 @@ using UnityEngine.Serialization;
 namespace Code.Missions
 {
     [CreateAssetMenu(fileName = "Mission data", menuName = "SO/Mission/Data", order = 0)]
-    public class MissionDataSO : LoadableDataSO, IFactory<MissionLogic>
+    public class MissionDataSO : LoadableDataSO
     {
         public StatRewardDataSO rewardData;
 

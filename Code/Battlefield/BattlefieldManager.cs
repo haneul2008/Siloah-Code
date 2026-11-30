@@ -3,15 +3,15 @@ using Code.Enemies.Core.NormalEnemies;
 using Code.Enemies.Core.Spawner;
 using Code.Entities;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Code.Battlefield
 {
-    [Provide]
-    public class BattlefieldManager : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(BattlefieldManager))]
+    public class BattlefieldManager : MonoBehaviour
     {
         public UnityEvent<Entity> OnSpawnEnemyEvent;
 

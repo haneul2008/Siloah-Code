@@ -2,7 +2,7 @@ using Code.Combat;
 using Code.Players;
 using Code.Souls.Core;
 using Cysharp.Threading.Tasks;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.UI.InGame.Models

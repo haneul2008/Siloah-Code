@@ -2,6 +2,8 @@ using System;
 using Code.Core;
 using Code.Skills.Core;
 using Code.Statuses;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 using UnityEngine;
 
 namespace Code.Skills.SkillLogicFactories
@@ -10,9 +12,11 @@ namespace Code.Skills.SkillLogicFactories
     {
         [SerializeField] private GameObject prefab;
         
-        public T GetInstance()
+        public T GetInstance(Injector injector)
         {
-            GameObject instance = GameObject.Instantiate(prefab);
+            GameObject instance = InjectorExtensions.HasInjectionTargets(prefab)
+                ? injector.Instantiate(prefab)
+                : GameObject.Instantiate(prefab);
             return instance.GetComponent<T>();
         }
     }

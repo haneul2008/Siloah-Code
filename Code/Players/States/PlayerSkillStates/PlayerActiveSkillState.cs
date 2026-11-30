@@ -18,14 +18,14 @@ namespace Code.Players.States.PlayerSkillStates
             _skillManagement = entity.GetModule<PlayerSkillManagement>();
             Debug.Assert(_skillManagement != null, "state variable: skill management is null");
         }
-
+        
         public override void Enter()
         {
             if(!_skillManagement.CanUseCurrentSkill())
             {
                 _skillManagement.CurrentUseActiveSkill.CancelSkill();
                 _player.ChangeState("IDLE");
-
+                
 #if UNITY_EDITOR
                 Debug.LogWarning("IStateChangeable에 Condition이 설정 안돼 있을 수 있음");
 #endif
@@ -35,11 +35,11 @@ namespace Code.Players.States.PlayerSkillStates
             base.Enter();
             OnUseSkill();
         }
-
+        
         protected virtual void OnUseSkill()
         {
             _movement.StopMovement();
-
+            
             Skill currentSkill = _skillManagement.CurrentUseActiveSkill;
             Debug.Assert(currentSkill != null, "current skill is null");
             if (currentSkill == null) return;
@@ -50,7 +50,7 @@ namespace Code.Players.States.PlayerSkillStates
         public override void Update()
         {
             base.Update();
-
+            
             if(IsAnimationComplete())
                 _player.ChangeState("IDLE");
         }

@@ -1,12 +1,13 @@
 using Code.Utility.Properties;
 using Code.Utility.Properties.Shaders;
 using UnityEngine;
+using DependencyInjection.Runtime;
 
 namespace Feedbacks
 {
     public class UseOutlineFeedback : Feedback
     {
-        [SerializeField] private ShaderPropertyManagerSO propertyManager;
+        [Inject] private ShaderPropertyManagerSO propertyManager;
         [SerializeField] private SpriteRenderer visual;
         [SerializeField] PropertyDataSO propertyData;
         [SerializeField] private bool useOutline;

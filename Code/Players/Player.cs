@@ -6,15 +6,15 @@ using Code.Entities.FSM;
 using Code.Entities.Modules;
 using Code.Players.Modules;
 using Code.Souls.Core;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using Input;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Code.Players
 {
-    [Provide]
-    public class Player : StateMachineUseEntity, IAttackable, IAttackSource, IDependencyProvider
+    [Provide(typeof(Player))]
+    public class Player : StateMachineUseEntity, IAttackable, IAttackSource
     {
         public UnityEvent<IDamageContext, int> OnAnyHitFeedbackEvent;
         public UnityEvent OnNormalHitFeedbackEvent;

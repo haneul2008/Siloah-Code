@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 using Code.Contexts.Combats;
 using Code.Contexts.Projectiles;
 using Code.Skills.Core;
@@ -9,11 +11,13 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.BoilingWaveSkills
 {
     public class BoilingWaveSkill : ActiveSkill<BoilingWaveSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private Transform fireTrm;
         
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_castedData.wavePrefab);
+            GameObject instance = _injector.Instantiate(_castedData.wavePrefab);
             BoilingWave wave = instance.GetComponent<BoilingWave>();
             
             Vector3 dir = EntityUtility.GetFacingDirection(_entity);

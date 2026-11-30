@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,6 +15,8 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.FirePillarSkills
 {
     public class FirePillarSkill : ActiveSkill<FirePillarSkillDataSO>
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private Transform spawnTrm;
 
         private readonly HashSet<FirePillar> _pillars = new HashSet<FirePillar>();
@@ -44,7 +47,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.FirePillarSkills
             
             foreach (Vector3 offset in _castedData.spawnOffsets)
             {
-                FirePillar firePillar = PoolManagerMono.Instance.Pop<FirePillar>(_castedData.firePillarItem);
+                FirePillar firePillar = _poolManager.Pop<FirePillar>(_castedData.firePillarItem);
 
                 Vector3 targetPos = spawnPos + new Vector3(offset.x * ownerDir, offset.y, offset.z);
                 summonContext.Position = targetPos;

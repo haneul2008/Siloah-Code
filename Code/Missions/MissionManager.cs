@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,7 +7,7 @@ using Code.Missions.MissionLogics;
 using Code.RewardSystem.Datas;
 using Code.Stages;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Missions
@@ -18,9 +19,11 @@ namespace Code.Missions
         Fail
     }
     
-    [Provide]
-    public class MissionManager : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(MissionManager))]
+    public class MissionManager : MonoBehaviour
     {
+        [Inject] private Injector _injector;
+
         private class MissionRuntimeContext
         {
             public StageDataSO StageData { get; }
@@ -86,6 +89,9 @@ namespace Code.Missions
             if (evt.targetStage == null || evt.targetMission == null) return;
 
             MissionLogic logic = evt.targetMission.GetInstance();
+            if (Injector.HasInjectableMembers(logic))
+                _injector.CreateAndInject(logic);
+
             bool wasAlreadyCompleted = progressSaveData.IsMissionCompleted(evt.targetStage.ID, evt.targetMission.ID);
             MissionRuntimeContext context = new MissionRuntimeContext(evt.targetStage, evt.targetMission, wasAlreadyCompleted);
 

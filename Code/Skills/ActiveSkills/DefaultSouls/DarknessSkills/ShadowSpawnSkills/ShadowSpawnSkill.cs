@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime.Extensions;
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Contexts.Combats;
 using Code.Contexts.Summons;
@@ -15,6 +17,10 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
 {
     public class ShadowSpawnSkill : ActiveSkill<ShadowSpawnSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
+        [Inject] private ComboManager _comboManager;
+
         private ComboAttackComponent _attackCompo;
         private EntityAnimator _animator;
         private HealthModule _health;
@@ -33,7 +39,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
 
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_castedData.shadowPrefab);
+            GameObject instance = _injector.Instantiate(_castedData.shadowPrefab);
             _shadow = instance.GetComponent<ShadowAttacker>();
 
             SkillSummonContext context = GetSummonContext(transform.position, Vector3.zero, null);
@@ -43,7 +49,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
             _attackCompo.OnAttackEvent.AddListener(HandleAttackEvent);
             _animator.OnAnimationPlay += HandleAnimPlay;
 
-            ComboManager.Instance.OnComboCountResetEvent += HandleComboCountReset;
+            _comboManager.OnComboCountResetEvent += HandleComboCountReset;
             _health.OnHitEvent.AddListener(HandleOwnerHit);
 
             _startTime = Time.time;
@@ -81,7 +87,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.ShadowSpawnSkills
             _shadow?.Release();
             _shadow = null;
 
-            ComboManager.Instance.OnComboCountResetEvent -= HandleComboCountReset;
+            _comboManager.OnComboCountResetEvent -= HandleComboCountReset;
             _health.OnHitEvent.RemoveListener(HandleOwnerHit);
             
             return true;

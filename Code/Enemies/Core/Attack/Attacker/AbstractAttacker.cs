@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Effects;
 using Code.Enemies.Core.Attack.AttackerData;
@@ -11,6 +12,8 @@ namespace Code.Enemies.Core.Attack.Attacker
 {
     public abstract class AbstractAttacker : MonoBehaviour
     {
+        [Inject] protected PoolManagerMono _poolManager;
+
         [field: SerializeField] public AttackerType AttackerType { get; private set; }
 
         public AbstractAttackerDataSO PrevAttackerData { get; private set; }
@@ -41,7 +44,7 @@ namespace Code.Enemies.Core.Attack.Attacker
         {
             if (attackerData.effectPoolItem is null) return;
 
-            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(attackerData.effectPoolItem);
+            PoolingEffect effect = _poolManager.Pop<PoolingEffect>(attackerData.effectPoolItem);
 
             float xDir = EntityUtility.GetFacingDirection(_enemy).x;
             Vector3 offset = attackerData.effectPosition;

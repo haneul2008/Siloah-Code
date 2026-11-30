@@ -1,12 +1,12 @@
 using System;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Combat
 {
-    [Provide]
-    public class CombatManager : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(CombatManager))]
+    public class CombatManager : MonoBehaviour
     {
         [SerializeField] private CombatInfoSO combatInfo;
         [SerializeField] private GameEventChannelSO combatChannel;

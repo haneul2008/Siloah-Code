@@ -1,18 +1,20 @@
+using DependencyInjection.Runtime;
 using Code.Contexts.Combats;
 using Code.Interactable.Obstacles;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
+using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Interactable.Destructibles
 {
     public class FlameBarrel : Destructible
     {
-        [SerializeField] private PoolManagerSO poolManager;
+        [Inject] private PoolManagerMono _poolManager;
         [SerializeField] private PoolItemSO fireFieldItem;
         
         protected override void HandleDeathEvent(IDamageContext _)
         {
-            var field = poolManager.Pop(fireFieldItem) as FireField;
+            var field = _poolManager.Pop<FireField>(fireFieldItem);
             
             if (field != null)
             {

@@ -5,11 +5,15 @@ using Code.Souls.FollowPets;
 using EventSystem;
 using UnityEngine;
 using UnityEngine.U2D.Animation;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Players.Modules
 {
     public class PlayerSoulPetManagement : MonoBehaviour, IModule, IAfterInitModule
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private GameEventChannelSO skillChannel;
         [SerializeField] private SoulPet soulPetPrefab;
         
@@ -46,12 +50,7 @@ namespace Code.Players.Modules
             _mainPet.SetUp(CreateSummonContext(_ownerTrm, data.soulType, library, data.auraData.petOffset));
         }
 
-        private SoulPet SpawnPet()
-        {
-            var item = Instantiate(soulPetPrefab);
-            
-            return item;
-        }
+        private SoulPet SpawnPet() => (SoulPet)_injector.Instantiate(soulPetPrefab);
 
         private SoulPetSummonContext CreateSummonContext(Transform target, SoulType type, SpriteLibraryAsset libraryData, Vector3 offset)
         {

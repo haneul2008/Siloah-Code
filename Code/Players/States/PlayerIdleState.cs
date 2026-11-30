@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Utility.Properties;
@@ -8,15 +9,18 @@ namespace Code.Players.States
     [Serializable]
     public class PlayerIdleState : PlayerGroundedState
     {
+        [Inject] private BattleManager _battleManager;
+
         [SerializeField] private PropertyDataSO isBattleStateProperty;
 
         public override void Enter()
         {
-            _entityAnimator.SetParam(isBattleStateProperty, BattleManager.Instance.IsBattle);
+            _entityAnimator.SetParam(isBattleStateProperty, _battleManager.IsBattle);
             
             base.Enter();
             _movement.StopMovement();
-            
+            _movement.SetSpeedMultiplier();
+
             CheckMoveState();
         }
 

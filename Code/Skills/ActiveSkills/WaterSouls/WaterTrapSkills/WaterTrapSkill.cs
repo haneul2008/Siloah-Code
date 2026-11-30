@@ -1,4 +1,5 @@
-﻿using Assets.Code.Summons.Traps;
+﻿using DependencyInjection.Runtime;
+using Assets.Code.Summons.Traps;
 using Code.Combat.Attacks;
 using Code.Contexts.Combats;
 using Code.Entities.Modules;
@@ -13,6 +14,8 @@ namespace Assets.Code.Skills.ActiveSkills.WaterSouls.WaterTrapSkills
 {
     public class WaterTrapSkill : ActiveSkill<WaterTrapSkillDataSO>
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         public event Action OnTrapCountChange;
         public int CurrentTrapCount { get; private set; }
         
@@ -45,7 +48,7 @@ namespace Assets.Code.Skills.ActiveSkills.WaterSouls.WaterTrapSkills
 
         private void HandleSetTrap()
         {
-            WaterTrap trap = PoolManagerMono.Instance.Pop<WaterTrap>(_castedData.trapItems[CurrentTrapCount]);
+            WaterTrap trap = _poolManager.Pop<WaterTrap>(_castedData.trapItems[CurrentTrapCount]);
 
             CombatSummonContext context = new CombatSummonContext(_entity, transform.position, Vector3.zero, _entity as IAttackSource);
 

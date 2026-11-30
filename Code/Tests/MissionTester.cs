@@ -2,7 +2,7 @@ using System;
 using Code.Core.EventSystem;
 using Code.Missions;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Tests

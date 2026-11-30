@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Enemies.Core;
@@ -11,6 +12,8 @@ namespace Code.Enemies.Summon.Spawners
 {
     public class HolyGolemLightPillarSpawner : EnemySummon
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private PoolItemSO summonItem;
         [SerializeField] private int pillarCount;
         [SerializeField] private float pillarOffset;
@@ -31,7 +34,7 @@ namespace Code.Enemies.Summon.Spawners
                 
                 for (int i = 1; i <= pillarCount; i++)
                 {
-                    HolyGolemLightPillar summon = PoolManagerMono.Instance.Pop<HolyGolemLightPillar>(summonItem);
+                    HolyGolemLightPillar summon = _poolManager.Pop<HolyGolemLightPillar>(summonItem);
 
                     float summonPosX = transform.position.x +
                                        i * pillarOffset * facingDir;

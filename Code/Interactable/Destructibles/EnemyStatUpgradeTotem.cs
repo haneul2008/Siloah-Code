@@ -4,7 +4,7 @@ using Code.Entities.StatSystem;
 using Code.Modules;
 using Code.Players;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Interactable.Destructibles

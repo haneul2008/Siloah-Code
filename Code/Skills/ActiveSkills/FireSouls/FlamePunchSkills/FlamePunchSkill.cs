@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Combat;
 using Code.Combat.Attacks;
@@ -20,6 +21,10 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlamePunchSkills
 {
     public class FlamePunchSkill : ActiveSkill<FlamePunchSkillDataSO>, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
+        [Inject] private PoolManagerMono _poolManager;
+
         public UnityEvent OnAttackSuccessEvent;
         
         public Transform AttackerTrm => transform;
@@ -66,7 +71,7 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlamePunchSkills
                     statusHandler.ApplyStatus(_castedData.ignitePayLoad);
             }
             
-            ComboManager.Instance.AddCombo();
+            _comboManager.AddCombo();
 
             Vector3 force = _castedData.paunchAttackData.successAttackForce;
             force.x *= EntityUtility.GetFacingDirection(_entity).x;
@@ -82,13 +87,13 @@ namespace Code.Skills.ActiveSkills.FireSouls.FlamePunchSkills
 
         private void PlayHitEffect(Vector3 targetPos)
         {
-            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(_castedData.hitEffectItem);
+            PoolingEffect effect = _poolManager.Pop<PoolingEffect>(_castedData.hitEffectItem);
             effect.PlayVFX(targetPos, Quaternion.identity);
         }
 
         private void SpawnProjectile(Vector3 targetPos)
         {
-            Projectile projectile = PoolManagerMono.Instance.Pop<Projectile>(_castedData.projectileItem);
+            Projectile projectile = _poolManager.Pop<Projectile>(_castedData.projectileItem);
 
             Vector3 dir = EntityUtility.GetFacingDirection(_entity);
             

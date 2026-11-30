@@ -1,11 +1,13 @@
 using System.Collections.Generic;
 using Code.Souls.Core;
 using Code.Utility;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Skills.Core
 {
     [CreateAssetMenu(fileName = "Skill combination manager", menuName = "SO/Skill/CombinationManager", order = 0)]
+    [Provide(typeof(SkillCombinationManagerSO))]
     public class SkillCombinationManagerSO : ScriptableObject
     {
         public List<SkillCombinationDataSO> ultimates = new List<SkillCombinationDataSO>();

@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 using Code.Contexts.Combats;
 using Code.Contexts.Summons;
 using Code.Skills.Core;
@@ -7,11 +9,13 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShieldSkills
 {
     public class LightShieldSkill : ActiveSkill<LightShieldSKillDataSO>
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private Transform shieldSpawnTrm;
 
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_castedData.shieldPrefab);
+            GameObject instance = _injector.Instantiate(_castedData.shieldPrefab);
             LightShield shield = instance.GetComponent<LightShield>();
             
             DamageContext dmgContext = CalculateDamage(_castedData.attackData, shield, out _);

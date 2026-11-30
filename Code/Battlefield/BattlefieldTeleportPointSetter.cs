@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Code.Combat;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Battlefield

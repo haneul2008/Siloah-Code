@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Enemies.Core;
@@ -13,6 +14,8 @@ namespace Code.Enemies.Summon.Spawners
 {
     public class FrogEggSpawner : EnemySummon
     {
+        [Inject] private EnemyManager _enemyManager;
+
         [SerializeField] private GameEventChannelSO combatChannel;
         [SerializeField] private int spawnCount;
         [SerializeField] private int spawnDelay;
@@ -37,7 +40,7 @@ namespace Code.Enemies.Summon.Spawners
                 {
                     EnemySpawnData spawnData = _frogEggData.enemySpawn;
                     spawnData.spawnPos = transform.position;
-                    NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData);
+                    NormalEnemy enemy = _enemyManager.SpawnEnemy(spawnData);
                     if (enemy == null) continue;
                     enemy.SetIsInBattle(true);
                     combatChannel.RaiseEvent(CombatEvents.AddEnemyBattlefieldEvent.Initializer(enemy));

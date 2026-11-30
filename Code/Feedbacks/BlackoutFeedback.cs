@@ -3,12 +3,13 @@ using Code.Utility.Properties.Shaders;
 using DG.Tweening;
 using Feedbacks.Contexts;
 using UnityEngine;
+using DependencyInjection.Runtime;
 
 namespace Feedbacks
 {
     public class BlackoutFeedback : Feedback<FeedbackContext>
     {
-        [SerializeField] private ShaderPropertyManagerSO propertyManager;
+        [Inject] private ShaderPropertyManagerSO propertyManager;
         [SerializeField] private PropertyDataSO isDeadProperty;
         [SerializeField] private PropertyDataSO deadColorProperty;
         [SerializeField] private SpriteRenderer targetRenderer;

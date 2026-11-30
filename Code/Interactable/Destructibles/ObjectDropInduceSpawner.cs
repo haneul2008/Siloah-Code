@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Code.Players;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using Work.Common.Core.GondrLib.ObjectPool.RunTime;

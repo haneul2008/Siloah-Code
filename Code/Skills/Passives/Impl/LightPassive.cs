@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Combat.Attacks;
 using Code.Combat.KnockBacks;
@@ -39,6 +40,8 @@ namespace Code.Skills.Passives.Impl
     [Serializable]
     public class LightPassive : DamageContextModifyPassive, IAttackable
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         public Transform AttackerTrm => _owner.transform;
 
         [SerializeField] private List<AttackDataSO> burstTargets;
@@ -164,7 +167,7 @@ namespace Code.Skills.Passives.Impl
             MonoBehaviour mono = target as MonoBehaviour;
             Debug.Assert(mono != null, $"Target is not MonoBehaviour");
 
-            PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(effectItem);
+            PoolingEffect effect = _poolManager.Pop<PoolingEffect>(effectItem);
             effect.PlayVFX(mono.transform.position, Quaternion.identity, mono.transform);
 
             _ownerFeedbackModule.PlayFeedback(feedbackName);

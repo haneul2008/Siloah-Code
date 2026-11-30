@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using UnityEngine;
 
@@ -9,11 +10,9 @@ namespace Code.Combat
         Consume
     }
     
+    [Provide(typeof(ComboManager))]
     public class ComboManager : MonoBehaviour
     {
-        private static ComboManager _instance;
-        public static ComboManager Instance => _instance;
-
         public event Action<int> OnComboCountChanged;
         public event Action<ComboResetType> OnComboCountResetEvent;
 
@@ -35,14 +34,6 @@ namespace Code.Combat
         }
 
         public bool IsPauseTimer { get; set; } = false;
-
-        private void Awake()
-        {
-            if (_instance != null)
-                Debug.LogWarning("Combo manager is already existing");
-            else
-                _instance = this;
-        }
 
         private void Update()
         {

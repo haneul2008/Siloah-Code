@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,11 +8,9 @@ using UnityEngine;
 namespace Code.SaveSystem
 {
     [DefaultExecutionOrder(-10)]
+    [Provide(typeof(SaveManager))]
     public class SaveManager : MonoBehaviour
     {
-        private static SaveManager _instance;
-        public static SaveManager Instance => _instance;
-
         [SerializeField] private GameEventChannelSO saveDataChannel;
         [SerializeField] private GameSaveableDataListSO saveableList;
         [SerializeField] private AssetSaveDatabaseSO assetSaveDatabase;
@@ -20,11 +19,6 @@ namespace Code.SaveSystem
 
         private void Awake()
         {
-            if (_instance != null)
-                Debug.LogWarning("Save manager is already existing");
-            else
-                _instance = this;
-
             _assetDatabaseDict = assetSaveDatabase.saveDataList.ToDictionary(d => d.ID);
 
             saveDataChannel.AddListener<GameSaveDataEvent>(HandleSaveData);

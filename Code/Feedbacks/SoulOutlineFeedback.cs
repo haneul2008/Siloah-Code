@@ -3,13 +3,14 @@ using Code.Souls.Core;
 using Code.Utility.Properties;
 using Code.Utility.Properties.Shaders;
 using UnityEngine;
+using DependencyInjection.Runtime;
 
 namespace Feedbacks
 {
     public class SoulOutlineFeedback : Feedback
     {
         [Header("Properties")]
-        [SerializeField] private ShaderPropertyManagerSO propertyManager;
+        [Inject] private ShaderPropertyManagerSO propertyManager;
         [SerializeField] private SpriteRenderer visual;
         [SerializeField] PropertyDataSO propertyData;
         

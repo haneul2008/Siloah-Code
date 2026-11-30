@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Effects;
 using Code.Enemies.Core;
 using Code.Entities.Modules;
@@ -11,6 +12,8 @@ namespace Code.Enemies.Statuses
 {
     public class EnemyStunStatus : Status
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private PoolItemSO effectItem; //나중에 SO로 분리
         
         private Enemy _enemy;
@@ -34,7 +37,7 @@ namespace Code.Enemies.Statuses
             
             if(_currentEffect is not null) return;
             
-            _currentEffect = PoolManagerMono.Instance.Pop<PoolingEffect>(effectItem);
+            _currentEffect = _poolManager.Pop<PoolingEffect>(effectItem);
             _currentEffect.PlayVFX(_owner.transform.position, Quaternion.identity, _owner.transform);
             _currentEffect.SetDuration(payLoad.duration);
         }

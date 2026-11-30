@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,8 +14,11 @@ using UnityEngine.SceneManagement;
 namespace Code.Stages
 {
     [CreateAssetMenu(fileName = "StageActiveManagerSO", menuName = "SO/Stage/StageActiveManagerSO", order = 0)]
+    [Provide(typeof(StageActiveManagerSO))]
     public class StageActiveManagerSO : ScriptableObject
     {
+        [Inject] private SaveManager _saveManager;
+
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private GameEventChannelSO stageChannel;
         [SerializeField] private GameEventChannelSO missionChannel;
@@ -196,7 +200,7 @@ namespace Code.Stages
         {
             foreach (var info in data.unlockInfoList)
             {
-                StageDataSO stageData = SaveManager.Instance.GetAsset<StageDataSO>(info.stageData);
+                StageDataSO stageData = _saveManager.GetAsset<StageDataSO>(info.stageData);
                 if (_stageActiveDict.ContainsKey(stageData))
                 {
                     _stageActiveDict[stageData] = info.isUnlocked;
@@ -213,7 +217,7 @@ namespace Code.Stages
                 ActiveStageDataList.Add(stageActive.Key);
             }
 
-            StageDataSO lastStageData = SaveManager.Instance.GetAsset<StageDataSO>(data.lastStageDataID);
+            StageDataSO lastStageData = _saveManager.GetAsset<StageDataSO>(data.lastStageDataID);
             
             if (lastStageData != null && lastStageData.isStage)
             {

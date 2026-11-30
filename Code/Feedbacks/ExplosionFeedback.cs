@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime.Extensions;
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat.Attacks;
 using Code.Contexts.Explosions;
@@ -11,6 +13,8 @@ namespace Code.Feedbacks
 {
     public class ExplosionFeedback : Feedback
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private ModuleOwner owner;
         [SerializeField] private GameObject explosionPrefab;
         
@@ -18,7 +22,7 @@ namespace Code.Feedbacks
         {
             if(owner is not IAttackSource attackSource || attackSource.GetTopSource() is not ModuleOwner topOwner) return;
             
-            Explosion explosion = Instantiate(explosionPrefab).GetComponent<Explosion>();
+            Explosion explosion = _injector.Instantiate(explosionPrefab).GetComponent<Explosion>();
 
             ExplosionContext context = new ExplosionContext(topOwner, transform.position, transform.eulerAngles, attackSource.GetTopSource());
 

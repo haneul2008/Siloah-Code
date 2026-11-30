@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Code.Collectibles.Inventories;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Parts
 {
-    [Provide]
-    public class PartInventory : MonoBehaviour, IInventory<PartDataSO>, IDependencyProvider
+    [Provide(typeof(PartInventory))]
+    public class PartInventory : MonoBehaviour, IInventory<PartDataSO>
     {
         public event Action<PartDataSO> OnGetPartEvent;
         

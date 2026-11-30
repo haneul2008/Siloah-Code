@@ -4,7 +4,7 @@ using Code.Parts;
 using Code.Souls.Core;
 using Cysharp.Threading.Tasks;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.UI.InGame.Models
@@ -85,7 +85,7 @@ namespace Code.UI.InGame.Models
                 _inventory.OnGetPartEvent += HandleGetPart;
 
 #if UNITY_EDITOR
-            if (startWithAllParts)
+            if (startWithAllParts && _inventory != null)
             {
                 await UniTask.WaitUntil(() => _inventory.Items != null);
                 OwningParts = _inventory.Items.ToList();

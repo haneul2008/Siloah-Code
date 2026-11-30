@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using Code.Combat;
@@ -16,6 +17,8 @@ namespace Code.Summons.Projectiles
 {
     public class Projectile : PoolingSummon<ProjectileContext>, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
         public Transform AttackerTrm => transform;
 
         [SerializeField] protected DamageCaster damageCaster;
@@ -84,7 +87,7 @@ namespace Code.Summons.Projectiles
             }
             
             if(hits.Count > 0 && projectileData.canStackCombo)
-                ComboManager.Instance.AddCombo();
+                _comboManager.AddCombo();
         }
 
         public override void Release()

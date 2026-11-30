@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Stages;
 using Code.UI.Interface;
 using Code.UI.UIStateMachine;
@@ -25,7 +26,7 @@ namespace Code.UI.InGame.Pause
         [Header("Scene change")] [SerializeField]
         private Confirmor quitConfirmor;
 
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
         [SerializeField] private StageDataSO mapData;
         [SerializeField] private StageDataSO titleData;
         [SerializeField] private bool saveWhenQuit = true;

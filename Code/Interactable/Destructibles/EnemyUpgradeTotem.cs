@@ -5,7 +5,7 @@ using Code.Enemies.Core;
 using Code.Entities;
 using Code.UI.TextObjects;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using UnityEngine.Events;

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.UI.TextObjects;
 using EventSystem;
 using GondrLib.ObjectPool.RunTime;
@@ -9,6 +10,8 @@ namespace Code.UI
 {
     public class DamageTextSpawner : MonoBehaviour
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private GameEventChannelSO feedbackChannel;
         [SerializeField] private PoolItemSO textItemData;
         [SerializeField] private TextInfoSO textInfoData;
@@ -65,7 +68,7 @@ namespace Code.UI
 
         public void ShowPopupText(int damage, Vector3 position, bool isCritical, bool isPower, bool isKill, Color forceColor = default)
         {
-            TextObject textObject = PoolManagerMono.Instance.Pop<TextObject>(textItemData);
+            TextObject textObject = _poolManager.Pop<TextObject>(textItemData);
 
             float safeDamageStep = Mathf.Max(damageStepValue, 1);
             float step = Mathf.Max(damage / safeDamageStep - 1f, 0f);

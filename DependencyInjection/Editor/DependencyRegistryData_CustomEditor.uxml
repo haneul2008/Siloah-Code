@@ -1,0 +1,11 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <ui:VisualElement name="Root" style="flex-grow: 1;">
+        <uie:PropertyField binding-path="isCompileInjectionCodeOnAwake" name="isComplieOnAwake"/>
+        <uie:PropertyField binding-path="soTargets" name="SoTargets"/>
+        <uie:PropertyField binding-path="prefabTargets" name="PrefabTargets"/>
+        <uie:PropertyField binding-path="classTargets" name="ClassTargets"/>
+        <uie:PropertyField binding-path="additionalAssemblyDefinition" name="AdditionalAssemblyDefinitions"/>
+        <ui:Foldout name="AdditionalAssemblyNames" text="Additional Assembly Names" value="false"/>
+        <ui:Button text="Find provide targets" name="FindProvideTargetBtn"/>
+    </ui:VisualElement>
+</ui:UXML>

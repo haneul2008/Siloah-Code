@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Contexts.Summons;
 using Code.Enemies.Summon;
@@ -12,6 +13,8 @@ namespace Code.Enemies.Core.Addon
         menuName = "SO/Enemy/Addon/HolyGolemDeathSpawnAddonSO")]
     public class HolyGolemDeathSpawnAddonSO : EnemyAddonSO
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private PoolItemSO summonItem;
         [SerializeField] private HolyGolemEnemySpawnSummonDataSo summonData;
         [SerializeField] private Vector3 leftSpawnOffset = new(-0.65f, 0.2f, 0f);
@@ -42,7 +45,7 @@ namespace Code.Enemies.Core.Addon
 
         private void SpawnMiniGolem(Vector3 offset)
         {
-            EnemySummon summon = PoolManagerMono.Instance.Pop<EnemySummon>(summonItem);
+            EnemySummon summon = _poolManager.Pop<EnemySummon>(summonItem);
             Vector3 spawnPosition = _owner.transform.position + offset;
             SummonContext context = new SummonContext(_owner, spawnPosition, Vector3.zero);
 

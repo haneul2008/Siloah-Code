@@ -17,6 +17,8 @@ namespace Code.Effects
         [SerializeField] private bool followParent; //자식 playable위치, 회전 동기화가 필요할때(이펙트들 포지션, 회전 lock 해주기)
 
         private Pool _myPool;
+        private bool _isStopping;
+        private int _useVersion;
 
         private HashSet<IPlayableVFX> _playableVFXs;
 
@@ -33,6 +35,8 @@ namespace Code.Effects
 
         public void ResetItem()
         {
+            _isStopping = false;
+            _useVersion++;
             foreach (IPlayableVFX playableVFX in _playableVFXs)
                 playableVFX.StopVFX();
         }
@@ -61,6 +65,7 @@ namespace Code.Effects
 
             if (useDuration)
             {
+                int version = _useVersion;
                 try
                 {
                     if (useUnscaledTime)
@@ -73,7 +78,8 @@ namespace Code.Effects
                     return;
                 }
                 
-                StopPoolEffect();
+                if (version == _useVersion)
+                    StopPoolEffect();
             }
         }
 
@@ -93,19 +99,24 @@ namespace Code.Effects
 
         public async void StopPoolEffect()
         {
+            if (this == null || _isStopping) return;
+            _isStopping = true;
+            int version = _useVersion;
+
+            foreach (IPlayableVFX playableVFX in _playableVFXs)
+                playableVFX.StopVFX();
+
             try
             {
-                foreach (IPlayableVFX playableVFX in _playableVFXs)
-                    playableVFX.StopVFX();
-                
-                await Awaitable.WaitForSecondsAsync(2f);
-                
-                _myPool.Push(this);
+                await Awaitable.WaitForSecondsAsync(2f, destroyCancellationToken);
             }
-            catch (Exception e)
+            catch (OperationCanceledException)
             {
-                Debug.Log(e);
+                return;
             }
+
+            if (version == _useVersion)
+                _myPool.Push(this);
         }
 
         [ContextMenu("GetEffect")]

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Enemies.Core;
@@ -12,6 +13,8 @@ namespace Code.Enemies.Summon.Spawners
 {
     public class GolemFallingStoneSpawner : EnemySummon
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private PoolItemSO summonItem;
         [SerializeField] private int fallingStoneCount;
         [SerializeField] private float fallingStoneOffset;
@@ -32,7 +35,7 @@ namespace Code.Enemies.Summon.Spawners
                 
                 for (int i = 1; i <= fallingStoneCount; i++)
                 {
-                    FallingObstacle summon = PoolManagerMono.Instance.Pop<FallingObstacle>(summonItem);
+                    FallingObstacle summon = _poolManager.Pop<FallingObstacle>(summonItem);
 
                     float summonPosX = transform.position.x +
                                        i * fallingStoneOffset * facingDir;

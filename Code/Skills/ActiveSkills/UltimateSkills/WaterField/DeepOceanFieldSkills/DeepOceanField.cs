@@ -1,4 +1,5 @@
-﻿using Code.Combat;
+﻿using DependencyInjection.Runtime;
+using Code.Combat;
 using Code.Contexts.Summons;
 using Code.Entities;
 using Code.Modules;
@@ -11,6 +12,8 @@ namespace Assets.Code.Skills.ActiveSkills.UltimateSkills.WaterField.DeepOceanFie
 {
     public class DeepOceanField : WaterField
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private ActiveSkillDataSO shadowSpawnSkillData;
 
         private Entity _ownerEntity;
@@ -37,7 +40,7 @@ namespace Assets.Code.Skills.ActiveSkills.UltimateSkills.WaterField.DeepOceanFie
             _shadowSkill?.SetShadowInvincible(true);
 
             _ownerEntity.CanKnockback = false;
-            ComboManager.Instance.IsPauseTimer = true;
+            _comboManager.IsPauseTimer = true;
         }
 
         protected override void OnTargetExit(ModuleOwner target)
@@ -48,7 +51,7 @@ namespace Assets.Code.Skills.ActiveSkills.UltimateSkills.WaterField.DeepOceanFie
 
             _shadowSkill?.SetShadowInvincible(false);
             _ownerEntity.CanKnockback = true;
-            ComboManager.Instance.IsPauseTimer = false;
+            _comboManager.IsPauseTimer = false;
         }
     }
 }

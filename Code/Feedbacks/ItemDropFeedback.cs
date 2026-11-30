@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Interactable.Items;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
@@ -7,6 +8,8 @@ namespace Feedbacks
 {
     public class ItemDropFeedback : Feedback
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private Vector3 startPosOffset;
         [SerializeField] private PoolItemSO dropItem;
         [SerializeField] private float forcePower;
@@ -16,7 +19,7 @@ namespace Feedbacks
         {
             if (dropPercent < Random.value) return;
             
-            var item = PoolManagerMono.Instance.Pop<DropItem>(dropItem);
+            var item = _poolManager.Pop<DropItem>(dropItem);
             item.transform.position = transform.position + startPosOffset;
 
             Vector3 force = Random.insideUnitSphere* forcePower;

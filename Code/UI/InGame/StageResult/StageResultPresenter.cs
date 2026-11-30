@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Missions;
 using Code.Missions.MissionLogics;
@@ -12,7 +13,7 @@ namespace Code.UI.InGame.StageResult
     public class StageResultPresenter : PresenterBase<MissionModel, StageResultUI>
     {
         [Header("Data")]
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
 
         public bool HasPendingPresentation()
         {

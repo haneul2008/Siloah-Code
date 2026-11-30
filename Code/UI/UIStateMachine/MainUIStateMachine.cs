@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Code.UI.InGame.Fade;
+using DependencyInjection.Runtime;
 using EventSystem;
 using UnityEngine;
 
@@ -7,6 +8,8 @@ namespace Code.UI.UIStateMachine
 {
     public class MainUIStateMachine : UIStateMachine<IMainUIState, UIChangeEvent>
     {
+        [Inject] private FadeUI _fadeUI;
+
         private bool _isHide;
 
         protected override async void Start()
@@ -31,7 +34,7 @@ namespace Code.UI.UIStateMachine
                 // The start fade can keep time paused while the initial UI state
                 // is initialized. Wait until it finishes, then apply the active
                 // state's time policy so a scale of 0 left by the intro cannot persist.
-                await UniTask.WaitUntil(() => !FadeUI.IsSceneTransitionActive, cancellationToken: destroyToken);
+                await UniTask.WaitUntil(() => !IsSceneTransitionActive, cancellationToken: destroyToken);
                 if (!this || CurrentState == null || CurrentState.GameObject == null)
                     return;
 
@@ -52,10 +55,10 @@ namespace Code.UI.UIStateMachine
 
         protected async override UniTask HandleNewState(IMainUIState newState)
         {
-            if (newState.DoesStop && !FadeUI.IsSceneTransitionActive)
+            if (newState.DoesStop && !IsSceneTransitionActive)
                 Time.timeScale = 0f;
             await base.HandleNewState(newState);
-            if (!newState.DoesStop && !FadeUI.IsSceneTransitionActive)
+            if (!newState.DoesStop && !IsSceneTransitionActive)
                 Time.timeScale = 1f;
 
             // Time.timeScale = newState.DoesStop ? 0f : 1f;
@@ -76,11 +79,13 @@ namespace Code.UI.UIStateMachine
             {
                 CurrentState.OnEnter().Forget();
                 uiEventChannel.RaiseEvent(UIEvents.InputChangeEvent.Initializer(!CurrentState.OffPlayerInput, true));
-                if (!FadeUI.IsSceneTransitionActive)
+                if (!IsSceneTransitionActive)
                     Time.timeScale = CurrentState.DoesStop ? 0f : 1f;
             }
 
             _isHide = false;
         }
+
+        private bool IsSceneTransitionActive => _fadeUI != null && _fadeUI.IsSceneTransitionActive;
     }
 }

@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using Code.Collectibles.Inventories;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using UnityEngine.Events;
 

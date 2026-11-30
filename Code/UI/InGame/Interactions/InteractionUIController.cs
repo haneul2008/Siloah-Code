@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using Work.Common.Core.GondrLib.ObjectPool.RunTime;

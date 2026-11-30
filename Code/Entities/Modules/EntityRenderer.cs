@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Threading.Tasks;
 using Code.Contexts.Summons;
@@ -12,6 +13,8 @@ namespace Code.Entities.Modules
 {
     public class EntityRenderer : MonoBehaviour, IModule
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [field:SerializeField] public bool IsFacingRight { get; private set; }
         
         [field: SerializeField] public SpriteRenderer Visual { get; private set; }
@@ -113,7 +116,7 @@ namespace Code.Entities.Modules
             if(useCurrentFlip)
                 context.IsFacingRight = isLookRight ? !IsFacingRight : IsFacingRight;
             
-            AfterImage afterImage = PoolManagerMono.Instance.Pop<AfterImage>(item);
+            AfterImage afterImage = _poolManager.Pop<AfterImage>(item);
             afterImage.SetUp(context);
         }
 

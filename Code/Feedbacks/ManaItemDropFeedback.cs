@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Collectibles.CollectableItems;
 using Code.ManaSystem;
 using GondrLib.ObjectPool.RunTime;
@@ -8,6 +9,8 @@ namespace Feedbacks
 {
     public class ManaItemDropFeedback : Feedback
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         [SerializeField] private Vector3 startPosOffset;
         [SerializeField] private PoolItemSO manaItem;
         [SerializeField] private float forcePower;
@@ -17,7 +20,7 @@ namespace Feedbacks
         {
             if (dropPercent < Random.value) return;
             
-            var item = PoolManagerMono.Instance.Pop<DropCollectItem>(manaItem);
+            var item = _poolManager.Pop<DropCollectItem>(manaItem);
             item.transform.position = transform.position + startPosOffset;
             
             Vector3 force = Random.insideUnitSphere * forcePower;

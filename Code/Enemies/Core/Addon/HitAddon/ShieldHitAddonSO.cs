@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat.KnockBacks;
 using Code.Contexts.Combats;
 using Code.Effects;
@@ -13,6 +14,8 @@ namespace Code.Enemies.Core.Addon.HitAddon
     [CreateAssetMenu(fileName = "ShieldHitAddonSO", menuName = "SO/Enemy/Addon/ShieldHitAddonSO")]
     public class ShieldHitAddonSO : EnemyHitAddonSO
     {
+        [Inject] private EnemyManager _enemyManager;
+
         [SerializeField] private EnemyDataSO shieldBabyData;
         [SerializeField] private GameEventChannelSO combatChannel;
         [SerializeField] protected GameEventChannelSO feedbackChannel;
@@ -58,7 +61,7 @@ namespace Code.Enemies.Core.Addon.HitAddon
                 spawnPos = _owner.transform.position,
                 spawnType = EnemySpawnType.Create
             };
-            NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData);   
+            NormalEnemy enemy = _enemyManager.SpawnEnemy(spawnData);
             combatChannel.RaiseEvent(CombatEvents.AddEnemyBattlefieldEvent.Initializer(enemy));
             
             var effectEvt = FeedbackEvents.EffectFeedbackEvent.Initializer(

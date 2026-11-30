@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Detectors;
 using Code.Detectors.Datas;
@@ -13,6 +14,8 @@ namespace Code.Players.Modules
 {
     public partial class PlayerAttackComponent : ComboAttackComponent
     {
+        [Inject] private ComboManager _comboManager;
+
         public UnityEvent OnRunAndAttackHitEvent;
         public UnityEvent OnDashAttackHitEvent;
 
@@ -84,7 +87,7 @@ namespace Code.Players.Modules
 
             if (!IsCurrentHitSuccess) return;
 
-            ComboManager.Instance.AddCombo();
+            _comboManager.AddCombo();
             OnAttackSuccessEvent?.Invoke();
 
             if (HasCurrentAttackKill)

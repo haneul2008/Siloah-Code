@@ -1,4 +1,5 @@
-﻿using Assets.Code.Enemies.Core.Attack.AttackerData;
+﻿using DependencyInjection.Runtime;
+using Assets.Code.Enemies.Core.Attack.AttackerData;
 using Code.Combat;
 using Code.Enemies.Core;
 using Code.Enemies.Core.Attack.Attacker;
@@ -14,6 +15,8 @@ namespace Assets.Code.Enemies.Core.Attack.Attacker
 {
     public class EnemySpawnAttacker : AbstractAttacker
     {
+        [Inject] private EnemyManager _enemyManager;
+
         [SerializeField] private GameEventChannelSO combatChannel;
 
         private EntityRenderer _renderer;
@@ -51,7 +54,7 @@ namespace Assets.Code.Enemies.Core.Attack.Attacker
                 Vector3 spawnPos = GetSpawnPos(_enemy.transform.position, multipleSpawnData.isFixed, spawnData);
                 spawnData.SetPosition(spawnPos);
 
-                NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData, spawnData.dir);
+                NormalEnemy enemy = _enemyManager.SpawnEnemy(spawnData, spawnData.dir);
 
                 combatChannel.RaiseEvent(CombatEvents.AddEnemyBattlefieldEvent.Initializer(enemy));
             }

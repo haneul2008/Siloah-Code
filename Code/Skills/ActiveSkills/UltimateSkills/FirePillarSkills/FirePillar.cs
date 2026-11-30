@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Combat;
 using Code.Combat.Attacks;
@@ -15,6 +16,8 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.FirePillarSkills
 {
     public class FirePillar : SkillSummon<FirePillarSkillDataSO>, IPoolable, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
         public UnityEvent OnExplosionEvent;
         
         [field: SerializeField] public PoolItemSO PoolItem { get; private set; }
@@ -41,7 +44,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.FirePillarSkills
             damageCaster.CastDamage(_castedData.damageCasterData, _damageContext, out HashSet<IDamageable> hits);
             
             if(hits.Count > 0)
-                ComboManager.Instance.AddCombo();
+                _comboManager.AddCombo();
             
             foreach (IDamageable hit in hits)
             {

@@ -1,6 +1,8 @@
 using System;
 using Code.Core;
 using Code.Skills.Core;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 using UnityEngine;
 
 namespace Code.Skills.SkillLogicFactories
@@ -10,12 +12,10 @@ namespace Code.Skills.SkillLogicFactories
     {
         [SerializeReference, SubclassSelector] private ISkillLogic passiveLogic;
         
-        public ISkillLogic GetInstance()
+        public ISkillLogic GetInstance(Injector injector)
         {
-            if (passiveLogic is ICloneable cloneable)
-                return cloneable.Clone() as ISkillLogic;
-            
-            return passiveLogic;
+            ISkillLogic logic = passiveLogic is ICloneable cloneable ? (ISkillLogic)cloneable.Clone() : passiveLogic;
+            return Injector.HasInjectableMembers(logic) ? injector.CreateAndInject(logic) : logic;
         }
     }
 }

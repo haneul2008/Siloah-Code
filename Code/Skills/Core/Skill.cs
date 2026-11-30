@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Code.Combat;
 using Code.Combat.Attacks;
@@ -6,6 +7,8 @@ using Code.Contexts.Combats;
 using Code.Contexts.Summons;
 using Code.Entities;
 using Code.Modules;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
@@ -14,6 +17,10 @@ namespace Code.Skills.Core
 {
     public abstract class Skill : MonoBehaviour, ISkillLogic, IAttackSource, IEquippable, ICooldownable
     {
+        private Injector _ruleInjector;
+        private ISkillAction[] _costs;
+        private ISkillCondition[] _requirements;
+
         public IAttackSource Source { get; private set; }
 
         public UnityEvent<Skill> OnSkillEndEvent;
@@ -40,6 +47,7 @@ namespace Code.Skills.Core
         {
             _entity = owner as Entity;
             SkillData = skillData as ActiveSkillDataSO;
+            SetSkillRules();
             _damageModule = owner.GetModule<DamageModule>();
             OnSkillEndEvent.AddListener(SkillEndHandle);
 
@@ -78,6 +86,34 @@ namespace Code.Skills.Core
         {
         }
 
+        internal void ConfigureRuleInjection(ActiveSkillDataSO data, Injector injector)
+        {
+            bool hasInjectableRules = data.costConsumptions?.Any(Injector.HasInjectableMembers) == true ||
+                data.requirements?.Any(Injector.HasInjectableMembers) == true;
+            _ruleInjector = hasInjectableRules ? injector : null;
+        }
+
+        protected void SetSkillRules(IEnumerable<ISkillAction> extraCosts = null,
+            IEnumerable<ISkillCondition> extraRequirements = null, Injector extraRuleInjector = null)
+        {
+            Injector ruleInjector = extraRuleInjector ?? _ruleInjector;
+            _costs = (SkillData.costConsumptions ?? Enumerable.Empty<ISkillAction>()).Concat(extraCosts ?? Array.Empty<ISkillAction>())
+                .Select(rule => CreateRuntimeRule(rule, ruleInjector)).ToArray();
+            _requirements = (SkillData.requirements ?? Enumerable.Empty<ISkillCondition>()).Concat(extraRequirements ?? Array.Empty<ISkillCondition>())
+                .Select(rule => CreateRuntimeRule(rule, ruleInjector)).ToArray();
+        }
+
+        private static T CreateRuntimeRule<T>(T rule, Injector injector) where T : class
+        {
+            T runtimeRule = rule is ICloneable cloneable ? (T)cloneable.Clone() : rule;
+            if (!Injector.HasInjectableMembers(runtimeRule)) return runtimeRule;
+
+            if (injector == null)
+                throw new InvalidOperationException($"An Injector is required for the skill rule {runtimeRule.GetType().Name}.");
+
+            return injector.CreateAndInject(runtimeRule);
+        }
+
         public virtual bool CanUseSkill(out SkillUseFailType type)
         {
             type = SkillUseFailType.NONE;
@@ -87,7 +123,7 @@ namespace Code.Skills.Core
             else if (IsCoolDown)
                 type |= SkillUseFailType.COOLDOWN;
 
-            foreach (var req in SkillData.requirements)
+            foreach (var req in _requirements)
             {
                 req.CanExecute(_entity, SkillData, out SkillUseFailType failType);
                 type |= failType;
@@ -102,7 +138,7 @@ namespace Code.Skills.Core
 
             _isUsing = true;
 
-            foreach (var consume in SkillData.costConsumptions)
+            foreach (var consume in _costs)
                 consume.Execute(_entity, SkillData);
 
             OnSkillStartEvent?.Invoke();

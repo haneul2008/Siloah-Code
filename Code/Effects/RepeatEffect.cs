@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using GondrLib.ObjectPool.RunTime;
@@ -11,6 +12,8 @@ namespace Code.Effects
     //나중에 리팩토링
     public class RepeatEffect : PlayParticleVFX
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         public event Action OnEffectPlay;
         
         [SerializeField] private List<PoolItemSO> effects;
@@ -36,7 +39,7 @@ namespace Code.Effects
             {
                 positionIdx = Mathf.Clamp(positionIdx + 1, 0,  positions.Count - 1);
                 
-                PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(effects[effectIdx]);
+                PoolingEffect effect = _poolManager.Pop<PoolingEffect>(effects[effectIdx]);
                 effect.PlayVFX(positions[positionIdx].position, rotation);
                 
                 effectIdx = (effectIdx + 1) % effects.Count;

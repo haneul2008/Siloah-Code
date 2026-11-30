@@ -1,6 +1,6 @@
 using Code.Extensions;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using UnityEngine.Events;
 

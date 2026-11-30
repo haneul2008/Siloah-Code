@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Code.Stages;
 using Code.UI.Interface;
 using Code.UI.UIStateMachine;
@@ -14,7 +15,7 @@ namespace Code.UI.InGame.Title
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private Canvas canvas;
         [SerializeField] private UIViewElement element;
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
         [SerializeField] private StageDataSO tutorialStage;
         [SerializeField] private StageDataSO mapStage;
         [Header("Buttons")] [SerializeField] private PointerHandler startButton;

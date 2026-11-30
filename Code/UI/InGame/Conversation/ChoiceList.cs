@@ -43,7 +43,9 @@ namespace Code.UI.InGame.Conversation
         public async void SetChoiceList(string[] choices)
         {
             uiInput.OnSubmitPressed -= HandleSkip;
-            await UniTask.NextFrame();
+            if (await UniTask.NextFrame(cancellationToken: destroyCancellationToken).SuppressCancellationThrow() || this == null)
+                return;
+
             if (choices == null || choices.Length == 0)
             {
                 uiInput.OnSubmitPressed -= HandleNext;
@@ -79,6 +81,13 @@ namespace Code.UI.InGame.Conversation
             uiInput.OnSubmitPressed -= HandleSkip;
             _choosing = false;
             nextImage.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (uiInput == null) return;
+            uiInput.OnSubmitPressed -= HandleNext;
+            uiInput.OnSubmitPressed -= HandleSkip;
         }
 
         private void HandleSkip()

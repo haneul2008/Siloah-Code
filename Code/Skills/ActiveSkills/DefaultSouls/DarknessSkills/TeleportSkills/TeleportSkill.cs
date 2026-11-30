@@ -15,11 +15,15 @@ using Code.Utility.Properties.Shaders;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Events;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.TeleportSkills
 {
     public class TeleportSkill : ActiveSkill<TeleportSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
         public UnityEvent OnTeleportEvent;
 
         [SerializeField] private CombatInfoSO combatInfo;
@@ -160,7 +164,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.TeleportSkills
 
         private void SpawnRiseObject()
         {
-            GameObject riseObjInstance = Instantiate(_castedData.riseObjectPrefab);
+            GameObject riseObjInstance = _injector.Instantiate(_castedData.riseObjectPrefab);
             _riseUp = riseObjInstance.GetComponent<BaseDamageObject>();
 
             DamageContext dmgContext = CalculateDamage(_castedData.riseUpAttackData, _riseUp, out _);

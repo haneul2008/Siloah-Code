@@ -9,6 +9,8 @@ using EventSystem;
 using Feedbacks;
 using UnityEngine;
 using UnityEngine.Events;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Interactable.Destructibles
 {
@@ -22,6 +24,8 @@ namespace Code.Interactable.Destructibles
 
     public class FireChallengeBarrel : EnemyUpgradeTotem
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private UnityEvent OnEnergyAddEvent;
         [SerializeField] private GameEventChannelSO statusChannel;
         [SerializeField] GameObject energyDropFeedbackPlayerPrefab;
@@ -245,7 +249,7 @@ namespace Code.Interactable.Destructibles
                 }
 
                 //여기서 프리팹 소환해서 자식으로 넣고 구독 시키기 and cancel에서 지우기
-                var feedbackObj = Instantiate(energyDropFeedbackPlayerPrefab, enemy.transform);
+                var feedbackObj = _injector.Instantiate(energyDropFeedbackPlayerPrefab, enemy.transform);
                 var feedbackPlayer = feedbackObj.GetComponent<FeedbackPlayer>();
                 
                 UnityAction<int> hitAction = (_) => feedbackPlayer.PlayFeedbacks();

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Stages;
 using Cysharp.Threading.Tasks;
@@ -17,7 +18,7 @@ namespace Code.UI.InGame.Models
     public class MapModel : ModelBase
     {
         [SerializeField] private GameEventChannelSO stageChannel;
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
 
         #region Properties
 

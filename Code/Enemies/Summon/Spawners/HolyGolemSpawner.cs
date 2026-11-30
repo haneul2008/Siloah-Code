@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Ami.BroAudio;
 using Code.Combat;
@@ -12,6 +13,8 @@ namespace Code.Enemies.Summon.Spawners
 {
     public class HolyGolemSpawner : EnemySpawnSummon
     {
+        [Inject] private EnemyManager _enemyManager;
+
         [SerializeField] private GameEventChannelSO feedbackChannel;
         [SerializeField] private GameEventChannelSO combatChannel;
         
@@ -39,7 +42,7 @@ namespace Code.Enemies.Summon.Spawners
                     spawnData.spawnType = EnemySpawnType.Generate;
             }
 
-            NormalEnemy enemy = EnemyManager.Instance.SpawnEnemy(spawnData);
+            NormalEnemy enemy = _enemyManager.SpawnEnemy(spawnData);
                 
             combatChannel.RaiseEvent(CombatEvents.AddEnemyBattlefieldEvent.Initializer(enemy));
                 

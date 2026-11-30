@@ -5,16 +5,20 @@ using Code.Skills.Core;
 using Code.Summons.Base;
 using DG.Tweening;
 using UnityEngine;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Skills.ActiveSkills.FireSouls.FlameShieldSkills
 {
     public class FlameShieldSkill : ActiveSkill<FlameShieldSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
         private FlameShield _shield;
         
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_castedData.shieldPrefab, transform);
+            GameObject instance = _injector.Instantiate(_castedData.shieldPrefab, transform);
             _shield = instance.GetComponent<FlameShield>();
 
             SkillSummonContext context = GetSummonContext(transform.position, transform.eulerAngles, null);

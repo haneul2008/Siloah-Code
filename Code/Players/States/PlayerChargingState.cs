@@ -10,7 +10,7 @@ namespace Code.Players.States
     public class PlayerChargingState : PlayerCanUseSkillState
     {
         [SerializeField] private PropertyDataSO chargingEndProperty;
-
+        
         public override void Update()
         {
             base.Update();

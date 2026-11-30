@@ -1,6 +1,6 @@
 using System;
 using Code.Players;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Effects.GrassInteractions

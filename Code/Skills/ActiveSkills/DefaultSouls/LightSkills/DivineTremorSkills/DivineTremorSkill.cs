@@ -1,20 +1,26 @@
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Contexts.Combats;
 using Code.Skills.ActiveSkills.DefaultSouls.DarknessSkills.TeleportSkills;
 using Code.Skills.Core;
 using UnityEngine;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.DivineTremorSkills
 {
     public class DivineTremorSkill : ActiveSkill<DivineTremorSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private Transform tremorTrm;
 
         private BaseDamageObject _damageObject;
         
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_castedData.damageObjectPrefab, tremorTrm.position, Quaternion.identity);
+            GameObject instance = _injector.Instantiate(_castedData.damageObjectPrefab, tremorTrm.position, Quaternion.identity);
             _damageObject = instance.GetComponent<BaseDamageObject>();
             
             DamageContext dmgContext = CalculateDamage(_castedData.attackData, _damageObject, out _);
@@ -33,6 +39,6 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.DivineTremorSkills
             _damageObject = null;
         }
 
-        private void HandleAttackSuccess() => ComboManager.Instance.AddCombo();
+        private void HandleAttackSuccess() => _comboManager.AddCombo();
     }
 }

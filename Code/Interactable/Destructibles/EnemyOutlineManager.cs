@@ -4,13 +4,13 @@ using Code.Entities;
 using Code.Utility.Properties;
 using Code.Utility.Properties.Shaders;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Interactable.Destructibles
 {
-    [Provide]
-    public class EnemyOutlineManager : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(EnemyOutlineManager))]
+    public class EnemyOutlineManager : MonoBehaviour
     {
         [SerializeField] private GameEventChannelSO combatChannel;
         [SerializeField] private PropertyDataSO useOutlinePropertyData;

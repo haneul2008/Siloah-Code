@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Detectors.Datas;
 using Code.Detectors.Detections;
@@ -11,6 +12,8 @@ namespace Code.Detectors
     /// </summary>
     public class DetectController : MonoBehaviour
     {
+        [Inject] private DetectorManager _detectorManager;
+
         protected virtual void Awake() { }
 
         private void SetDetectorTransform(DetectorDataSO detectorData)
@@ -24,8 +27,15 @@ namespace Code.Detectors
         public IEnumerable<DetectContext> Detect(DetectorDataSO detectorData)
         {
             SetDetectorTransform(detectorData);
-            DetectorSO detector = DetectorManager.Instance.GetDetector(detectorData);
+            DetectorSO detector = _detectorManager.GetDetector(detectorData);
             return detector.Detect(transform.position, transform.rotation);
+        }
+        
+        public bool TryRaycastClosest(DetectorDataSO rayData, out RaycastHit hit)
+        {
+            SetDetectorTransform(rayData);
+            return Physics.Raycast(transform.position, rayData.direction, out hit,
+                rayData.distance, rayData.detectLayerMask, QueryTriggerInteraction.Ignore);
         }
 
 #if UNITY_EDITOR

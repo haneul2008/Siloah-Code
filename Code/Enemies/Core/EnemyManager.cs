@@ -1,32 +1,33 @@
+using DependencyInjection.Runtime.Extensions;
 using System.Collections.Generic;
 using System.Linq;
 using Code.Battlefield;
 using Code.Combat;
-using Code.Core;
 using Code.Enemies.Core.NormalEnemies;
 using Code.Enemies.Core.Spawner;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Enemies.Core
 {
-    [Provide]
-    public class EnemyManager : MonoSingleton<EnemyManager>, IDependencyProvider
+    [Provide(typeof(EnemyManager))]
+    public class EnemyManager : MonoBehaviour
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private List<EnemySpawnerSO> spawnerList;
         
         [SerializeField] private PoolItemSO enemyPoolItem;
-        [SerializeField] private PoolManagerSO poolManager;
+        [Inject] private PoolManagerMono _poolManager;
         
-        [Inject] private BattleManager _battleManager;
         [Inject] private BattlefieldManager _battleFieldManager;
         
         private Dictionary<EnemySpawnType, EnemySpawnerSO> _spawnerDict;
-        protected override void Awake()
+        private void Awake()
         {
-            base.Awake();
             _spawnerDict = spawnerList.ToDictionary(so => so.spawnType, so => so);
         }
 
@@ -34,14 +35,16 @@ namespace Code.Enemies.Core
         {
             PoolItemSO targetItem = spawnData.enemyData.targetItem;
             
-            var enemy = poolManager.Pop(targetItem ?? enemyPoolItem) as NormalEnemy;
+            NormalEnemy enemy = _poolManager.Pop<NormalEnemy>(targetItem ?? enemyPoolItem);
             
             enemy.gameObject.name = spawnData.enemyData.objName;
-            EnemySpawnerSO spawner = _spawnerDict[spawnData.spawnType].Clone() as EnemySpawnerSO;
+            EnemySpawnerSO spawner = Instantiate(_spawnerDict[spawnData.spawnType]);
+            if (Injector.HasInjectableMembers(spawner))
+                _injector.CreateAndInject(spawner);
+
             spawner.SetSpawner(enemy, dir, spawnData.spawnPos);
             enemy.SetSpawner(spawner);
             enemy.SetUpData(spawnData.enemyData);
-            enemy.SetBattleManager(_battleManager);
 
             if (spawnData.spawnType == EnemySpawnType.Create)
                 _battleFieldManager.AddBattleEnemy(enemy);
@@ -72,7 +75,7 @@ namespace Code.Enemies.Core
 
         private void Update()
         {
-            if (Keyboard.current.pKey.wasPressedThisFrame)
+            if (Keyboard.current?.pKey.wasPressedThisFrame == true)
             {
                 TestSpawnEnemy();
             }

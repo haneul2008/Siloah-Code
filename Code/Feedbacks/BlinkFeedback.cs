@@ -3,12 +3,13 @@ using Code.Utility.Properties.Shaders;
 using DG.Tweening;
 using Feedbacks.Contexts;
 using UnityEngine;
+using DependencyInjection.Runtime;
 
 namespace Feedbacks
 {
     public class BlinkFeedback : Feedback<FeedbackContext>
     {
-        [SerializeField] private ShaderPropertyManagerSO propertyManager;
+        [Inject] private ShaderPropertyManagerSO propertyManager;
         [SerializeField] private PropertyDataSO blinkProperty;
         [SerializeField] private PropertyDataSO blinkColorProperty;
         [SerializeField] private Color primaryBlinkColor = Color.white;

@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections.Generic;
 using Code.Combat;
@@ -11,6 +12,7 @@ using Code.Modules;
 using Code.Skills.Core;
 using Code.Souls.Core;
 using Code.Statuses;
+using DependencyInjection.Runtime.Extensions;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using Work.Common.Core.GondrLib.ObjectPool.RunTime;
@@ -20,6 +22,9 @@ namespace Code.Skills.Passives.Impl
     [Serializable]
     public class FirePassive : StatPassiveLogic, IAttackable
     {
+        [Inject] private PoolManagerMono _poolManager;
+        [Inject] private Injector _injector;
+
         public Transform AttackerTrm => _owner.transform;
         
         [SerializeField] private GameObject damageCasterPrefab;
@@ -48,7 +53,7 @@ namespace Code.Skills.Passives.Impl
             
             _damageModule = owner.GetModule<DamageModule>();
 
-            GameObject instance = GameObject.Instantiate(damageCasterPrefab, _casterPivot);
+            GameObject instance = _injector.Instantiate(damageCasterPrefab, _casterPivot);
             _targetCaster = instance.GetComponent<DamageCaster>();
         }
 
@@ -112,7 +117,7 @@ namespace Code.Skills.Passives.Impl
             {
                 if(damageable is MonoBehaviour mono == false) continue;
                 
-                PoolingEffect effect = PoolManagerMono.Instance.Pop<PoolingEffect>(hitEffect);
+                PoolingEffect effect = _poolManager.Pop<PoolingEffect>(hitEffect);
                 effect.PlayVFX(mono.transform.position, Quaternion.identity);
             }
         }

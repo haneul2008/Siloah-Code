@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime.Extensions;
+using DependencyInjection.Runtime;
 using Code.Combat;
 using Code.Combat.Attacks;
 using Code.Contexts.Combats;
@@ -10,6 +12,10 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
 {
     public class ComboSlashSkill : ActiveSkill<ComboSlashSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private Transform slashTrm;
 
         private ComboSlashStep _currentComboSlashStep;
@@ -20,18 +26,17 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
             base.InitializeSkill(owner, skillData);
 
             _currentComboSlashStep = _castedData.comboSteps[0];
-            AddCostAndRequire(_currentComboSlashStep);
+            SetSkillRules(_currentComboSlashStep.costs, _currentComboSlashStep.requires, _injector);
             
-            ComboManager.Instance.OnComboCountChanged += HandleComboCountChanged;
+            _comboManager.OnComboCountChanged += HandleComboCountChanged;
         }
 
         protected override void OnDestroy()
         {
             base.OnDestroy();
             
-            ComboManager.Instance.OnComboCountChanged -= HandleComboCountChanged;
-            if(_currentComboSlashStep != null)
-                RemoveCostAndRequire(_currentComboSlashStep);
+            if (_comboManager != null)
+                _comboManager.OnComboCountChanged -= HandleComboCountChanged;
         }
 
         private void HandleComboCountChanged(int comboCount)
@@ -44,8 +49,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
                 
                 if(_currentComboSlashStep == comboStep) return;
 
-                RemoveCostAndRequire(_currentComboSlashStep);
-                AddCostAndRequire(comboStep);
+                SetSkillRules(comboStep.costs, comboStep.requires, _injector);
                 
                 _currentComboSlashStep = comboStep;
                 _castedData.StateData = _currentComboSlashStep.stateData;
@@ -54,21 +58,9 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
             }
         }
 
-        private void RemoveCostAndRequire(ComboSlashStep comboSlashStep)
-        {
-            _castedData.costConsumptions.RemoveAll(item => comboSlashStep.costs.Contains(item));
-            _castedData.requirements.RemoveAll(item => comboSlashStep.requires.Contains(item));
-        }
-
-        private void AddCostAndRequire(ComboSlashStep comboSlashStep)
-        {
-            _castedData.costConsumptions.AddRange(comboSlashStep.costs);
-            _castedData.requirements.AddRange(comboSlashStep.requires);
-        }
-
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_currentComboSlashStep.prefab);
+            GameObject instance = _injector.Instantiate(_currentComboSlashStep.prefab);
             _comboSummon = instance.GetComponent<SkillSummon<ComboSlashContext, ComboSlashSkillDataSO>>();
             
             if(_comboSummon is IAttackable attackable == false)
@@ -85,7 +77,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
             _comboSummon.SetUp(context);
             DoEndSkill(_currentComboSlashStep.duration, Release);
             
-            HandleComboCountChanged(ComboManager.Instance.ComboCount);
+            HandleComboCountChanged(_comboManager.ComboCount);
         }
 
         public override void EndImmediately()

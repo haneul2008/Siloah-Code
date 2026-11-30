@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,6 +20,8 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShowers
 {
     public class LightShower : SkillSummon<LightShowerDataSO>
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         public UnityEvent OnMeteorSpawnEvent;
         public UnityEvent OnFinalMeteorSpawnEvent;
         
@@ -94,7 +97,7 @@ namespace Code.Skills.ActiveSkills.DefaultSouls.LightSkills.LightShowers
 
         private void PopMeteor(PoolItemSO item, Vector3 targetPos)
         {
-            LightMeteor meteor = PoolManagerMono.Instance.Pop<LightMeteor>(item);
+            LightMeteor meteor = _poolManager.Pop<LightMeteor>(item);
             _damageContext.Attacker = meteor;
             SkillSummonContext context = new SkillSummonContext(this, targetPos, Vector3.zero
                 , _attackSource, _castedData, _damageContext);

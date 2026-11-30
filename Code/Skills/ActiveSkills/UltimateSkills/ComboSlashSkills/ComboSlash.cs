@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Combat;
 using Code.Combat.Attacks;
@@ -15,6 +16,8 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
 {
     public class ComboSlash : SkillSummon<ComboSlashContext, ComboSlashSkillDataSO>, IAttackable
     {
+        [Inject] private ComboManager _comboManager;
+
         public UnityEvent OnAttackSuccessEvent;
 
         public Transform AttackerTrm => transform;
@@ -38,7 +41,7 @@ namespace Code.Skills.ActiveSkills.UltimateSkills.ComboSlashSkills
 
             if (hits.Count == 0) return;
 
-            ComboManager.Instance.AddCombo();
+            _comboManager.AddCombo();
 
             foreach (IDamageable hit in hits)
             {

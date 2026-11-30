@@ -1,9 +1,11 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Enemies.Core.EnemyModules;
 using Code.Enemies.Core.Spawner.SpawnItems;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using Random = UnityEngine.Random;
+using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Enemies.Core.Spawner
 {
@@ -13,7 +15,7 @@ namespace Code.Enemies.Core.Spawner
         [SerializeField] private float spawnYOffset = 8f;
         [SerializeField] private float gravityMulti = 1.3f;
         [SerializeField] private float randomOffset = 0.3f;
-        [SerializeField] private PoolManagerSO poolManager;
+        [Inject] private PoolManagerMono _poolManager;
         [SerializeField] private PoolItemSO enemyFallExplosionPoolItem;
         [SerializeField] private LayerMask groundLayer;
 
@@ -42,7 +44,7 @@ namespace Code.Enemies.Core.Spawner
                 Vector3 spawnPosition = _spawnPos + offset;
                 movement.WarpTo(spawnPosition);
 
-                explosionItem = poolManager.Pop(enemyFallExplosionPoolItem) as EnemyFallExplosionItem;
+                explosionItem = _poolManager.Pop<EnemyFallExplosionItem>(enemyFallExplosionPoolItem);
 
                 if (explosionItem)
                 {

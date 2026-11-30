@@ -1,17 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
-using Code.Core;
 using Code.Enemies.Core;
 using Code.Enemies.Structs;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace Code.Combat
 {
-    [Provide]
-    public class BattleManager : MonoSingleton<BattleManager>, IDependencyProvider
+    [Provide(typeof(BattleManager))]
+    public class BattleManager : MonoBehaviour
     {
         [SerializeField] private GameEventChannelSO combatChannel;
         [SerializeField, Min(1)] private int maxSimultaneousAttackers = 3;

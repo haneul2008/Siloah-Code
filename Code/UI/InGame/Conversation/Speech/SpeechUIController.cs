@@ -1,5 +1,5 @@
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using GondrLib.ObjectPool.RunTime;
 using Input;
 using UnityEngine;

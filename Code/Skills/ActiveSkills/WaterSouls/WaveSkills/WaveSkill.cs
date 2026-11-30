@@ -10,18 +10,22 @@ using Code.Summons.Base;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Serialization;
+using DependencyInjection.Runtime;
+using DependencyInjection.Runtime.Extensions;
 
 namespace Code.Skills.ActiveSkills.WaterSouls.WaveSkills
 {
     public class WaveSkill : ActiveSkill<WaveSkillDataSO>
     {
+        [Inject] private Injector _injector;
+
         [SerializeField] private Transform waveTrm;
 
         private Wave _wave;
 
         protected override void ExecuteSkill()
         {
-            GameObject instance = Instantiate(_castedData.wavePrefab, waveTrm);
+            GameObject instance = _injector.Instantiate(_castedData.wavePrefab, waveTrm);
             _wave = instance.GetComponent<Wave>();
             
             DamageContext dmgContext = CalculateDamage(_castedData.attackData, _wave, out _);

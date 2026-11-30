@@ -1,5 +1,6 @@
 using System;
 using Code.Stages;
+using DependencyInjection.Runtime;
 using EventSystem;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Code.Missions.MissionLogics
     [Serializable]
     public class StageClearMission : MissionLogic
     {
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
         [SerializeField] private StageDataSO targetStage;
         [SerializeField] private GameEventChannelSO stageChannel;
 

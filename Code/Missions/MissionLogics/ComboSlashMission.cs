@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Entities;
@@ -10,6 +11,8 @@ namespace Code.Missions.MissionLogics
     [Serializable]
     public class ComboSlashMission : MissionLogic
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeField] private EntityFinderSO ownerFinder;
         [SerializeField] private SkillDataSO comboSlashData;
         [SerializeField] private int targetCombo;
@@ -53,7 +56,7 @@ namespace Code.Missions.MissionLogics
 
         public override string BindProgress(string baseDesc)
         {
-            int currentCombo = ComboManager.Instance.ComboCount;
+            int currentCombo = _comboManager.ComboCount;
             return string.Format(baseDesc, currentCombo, targetCombo);
         }
     }

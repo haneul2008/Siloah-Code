@@ -2,13 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Tutorials
 {
-    [Provide, DefaultExecutionOrder(-10)]
-    public class TutorialManager : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(TutorialManager)), DefaultExecutionOrder(-10)]
+    public class TutorialManager : MonoBehaviour
     {
         [SerializeField] private GameEventChannelSO tutorialChannel;
         [SerializeField] private TutorialInfoSO[] tutorialInfoData;

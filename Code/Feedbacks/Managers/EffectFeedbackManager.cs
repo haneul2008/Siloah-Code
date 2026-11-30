@@ -1,7 +1,7 @@
 using System;
 using Code.Effects;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 

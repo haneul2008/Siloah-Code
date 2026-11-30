@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Detectors;
 using Code.Detectors.Datas;
@@ -7,6 +8,7 @@ using Feedbacks.Decals;
 using GondrLib.ObjectPool.RunTime;
 using UnityEngine;
 using UnityEngine.Events;
+using Work.Common.Core.GondrLib.ObjectPool.RunTime;
 
 namespace Code.Interactable.Obstacles
 {
@@ -20,7 +22,7 @@ namespace Code.Interactable.Obstacles
         
         [SerializeField] private float duration;
         
-        [SerializeField] private PoolManagerSO poolManager;
+        [Inject] private PoolManagerMono _poolManager;
         [SerializeField] private PoolItemSO fireFieldEffectItem;
         [SerializeField] private WarningFeedbackDecal warningDecal;
         [SerializeField] private SphereCollider sphereCollider;
@@ -69,7 +71,7 @@ namespace Code.Interactable.Obstacles
             warningDecal.SetSize(detectorData.radius);
             sphereCollider.radius = detectorData.radius;
             
-            var vfx = poolManager.Pop(fireFieldEffectItem) as PoolingEffect;
+            var vfx = _poolManager.Pop<PoolingEffect>(fireFieldEffectItem);
             if (vfx != null)
             {
                 var particles = vfx.transform.GetComponentsInChildren<ParticleSystem>();

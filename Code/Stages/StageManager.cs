@@ -2,13 +2,13 @@ using Code.Core.EventSystem;
 using Code.Entities;
 using Code.Missions;
 using EventSystem;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Stages
 {
-    [DefaultExecutionOrder(-10), Provide]
-    public class StageManager : MonoBehaviour, IDependencyProvider
+    [DefaultExecutionOrder(-10), Provide(typeof(StageManager))]
+    public class StageManager : MonoBehaviour
     {
         [Header("Data")]
         [SerializeField] private GameEventChannelSO stageChannel;
@@ -16,7 +16,7 @@ namespace Code.Stages
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private GameEventChannelSO missionChannel;
         [Space]
-        [SerializeField] private StageActiveManagerSO stageActiveManager;
+        [Inject] private StageActiveManagerSO stageActiveManager;
         [SerializeField] private EntityFinderSO playerFinder;
 
         [Header("Value")] 

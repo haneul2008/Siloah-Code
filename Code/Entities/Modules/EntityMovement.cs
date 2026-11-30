@@ -45,8 +45,10 @@ namespace Code.Entities.Modules
         private float _statMoveSpeedMultiplier;
         private StatSO _gravityMultiplierStat;
         private Vector3 _velocityOffset;
-        private float _wallStoppedForceDirection;
-        private Dictionary<DirectionType, DetectorDataSO> _wallDetectorPairs;
+        private Vector3 _wallStoppedForceDirection;
+        private DetectorDataSO[] _wallDetectors;
+        private Collider[] _bodyColliders;
+        private readonly List<RaycastHit> _wallBounces = new List<RaycastHit>(4);
         
         public float MoveSpeedMultiplier { get; private set; } = 1;
         public float GravityMultiplier => (_gravityMultiplierStat?.Value ?? 1f);
@@ -82,14 +84,9 @@ namespace Code.Entities.Modules
             Debug.Assert(rbCompo != null, "rigidbody is null");
 
             IsForceStopState = false;
+            _bodyColliders = rbCompo.GetComponentsInChildren<Collider>(true);
 
-            _wallDetectorPairs = new Dictionary<DirectionType, DetectorDataSO>()
-            {
-                { DirectionType.LEFT, leftWallDetectorData },
-                { DirectionType.RIGHT , rightWallDetectorData },
-                { DirectionType.FRONT, frontWallDetectorData },
-                { DirectionType.BACK, backWallDetectorData }
-            };
+            _wallDetectors = new[] { leftWallDetectorData, rightWallDetectorData, frontWallDetectorData, backWallDetectorData };
         }
         
         public void AfterInitialize()
@@ -132,28 +129,26 @@ namespace Code.Entities.Modules
         }
 
         protected void InitGroundState() => IsGrounded = DetectGround();
-
+        
         private bool DetectGround() => detector?.CheckTargetDetected(groundDetectorData, out _) ?? false;
-
+        
         public bool IsForceCheckGround()
         {
             CheckGround();
             return IsGrounded;
         }
 
-        private void StopForceMovementAtWall()
+        private bool StopForceMovementAtWall()
         {
-            if (Mathf.Approximately(_wallStoppedForceDirection, 0f)) return;
-
-            bool isMovingLeft = _wallStoppedForceDirection < 0f;
-            DirectionType direction = isMovingLeft ? DirectionType.LEFT : DirectionType.RIGHT;
-            if (!TryGetWallDir(direction, out _)) return;
+            if (_wallStoppedForceDirection == Vector3.zero ||
+                !TryFindWallContact(_wallStoppedForceDirection, out _, out _)) return false;
 
             Vector3 velocity = rbCompo.linearVelocity;
             velocity.x = 0f;
             velocity.z = 0f;
             rbCompo.linearVelocity = velocity;
-            _wallStoppedForceDirection = 0f;
+            ClearWallStoppedForce();
+            return true;
         }
 
         private void ApplyGravity()
@@ -166,12 +161,10 @@ namespace Code.Entities.Modules
                 return;
             }
             
+            if (TryBoundEntity() && IsGrounded) return;
+            
             // 땅에 있다면 Y 속도를 -0.1로 고정
-            if (TryBoundEntity())
-            {
-                // Debug.Log("바운드");
-            }
-            else if (IsGrounded)
+            if (IsGrounded)
             {
                 Vector3 velocity = rbCompo.linearVelocity;
                 velocity.y = -0.1f;
@@ -208,14 +201,8 @@ namespace Code.Entities.Modules
         {
             if (!_isAirborneKnockbackActive) return false;
             
-            if (IsGrounded) // 땅에서 바운드
+            if (IsGrounded && VerticalVelocity <= 0.1f)
             {
-                // 바닥에 닿았는데 위로 올라가는 중이면 리턴
-                if (VerticalVelocity > 0.1f)
-                    return true;
-            
-                // Debug.Log($"이름 : {Entity.gameObject.name} velocity : {VerticalVelocity} isGround : {IsGrounded}");
-                
                 if (_isBounded == false && VerticalVelocity <= 0f)
                 {
                     _isBounded = true;
@@ -227,31 +214,28 @@ namespace Code.Entities.Modules
                 else
                 {
                     StopAirBone();
+                    return true;
                 }
-
-                return true;
             }
             
-            bool isBounded = false;
-
-            if (TryGetWallDir(DirectionType.LEFT, out var dir) || TryGetWallDir(DirectionType.RIGHT, out dir)) // 벽에서 바운드
+            for (int i = _wallBounces.Count - 1; i >= 0; i--)
             {
-                // X축 속도를 반전
-                Vector3 velocity = rbCompo.linearVelocity;
-                velocity.x = Mathf.Abs(velocity.x) * -Mathf.Sign(dir);
-                rbCompo.linearVelocity = velocity;
-
-                isBounded = true;
+                var previous = _wallBounces[i];
+                if (!previous.collider || !previous.collider.enabled || !previous.collider.gameObject.activeInHierarchy ||
+                    !IsBodyTouchingWall(previous.collider, previous.normal))
+                    _wallBounces.RemoveAt(i);
             }
-            
-            if (TryGetWallDir(DirectionType.FRONT, out dir) || TryGetWallDir(DirectionType.BACK, out dir)) // 벽에서 바운드
+
+            Vector3 incomingVelocity = rbCompo.linearVelocity;
+            bool isBounded = TryFindWallContact(incomingVelocity, out RaycastHit hit, out bool bounceOnX, _wallBounces);
+            if (isBounded)
             {
-                // Z축 속도를 반전
-                Vector3 velocity = rbCompo.linearVelocity;
-                velocity.z = Mathf.Abs(velocity.z) * -Mathf.Sign(dir);
-                rbCompo.linearVelocity = velocity;
-                
-                isBounded = true;
+                _wallBounces.Add(hit);
+                if (bounceOnX)
+                    incomingVelocity.x = -incomingVelocity.x;
+                else
+                    incomingVelocity.z = -incomingVelocity.z;
+                rbCompo.linearVelocity = incomingVelocity;
             }
 
             if (isBounded && _wallBoundFeedbackPlayed == false)
@@ -259,8 +243,49 @@ namespace Code.Entities.Modules
                 _wallBoundFeedbackPlayed = true;
                 OnWallBoundEvent?.Invoke();
             }
-            // Debug.Log("다 재끼고 땅");
-            return isBounded;
+            return IsGrounded || isBounded;
+        }
+
+        private bool IsBodyTouchingWall(Collider wall, Vector3 normal)
+        {
+            // 맞닿은 면도 겹침 검사에 포함하도록 검사 위치만 벽 쪽으로 조금 옮긴다.
+            const float contactTolerance = 0.001f;
+            foreach (Collider body in _bodyColliders)
+            {
+                if (!body || !body.enabled || !body.gameObject.activeInHierarchy ||
+                    body.isTrigger || body.attachedRigidbody != rbCompo) continue;
+                
+                Transform bodyTransform = body.transform;
+                if (Physics.ComputePenetration(
+                    body, bodyTransform.position - normal * contactTolerance, bodyTransform.rotation,
+                    wall, wall.transform.position, wall.transform.rotation, out _, out _))
+                    return true;
+            }
+            return false;
+        }
+        
+        private bool TryFindWallContact(Vector3 motion, out RaycastHit hit, out bool xDominant,
+            List<RaycastHit> ignoredContacts = null)
+        {
+            xDominant = Mathf.Abs(motion.x) >= Mathf.Abs(motion.z);
+            foreach (var data in _wallDetectors)
+            {
+                if (data == null || !detector.TryRaycastClosest(data, out hit)) continue;
+                Vector3 normal = new Vector3(hit.normal.x, 0f, hit.normal.z).normalized;
+                if (xDominant && Mathf.Abs(normal.z) > Mathf.Abs(normal.x)) continue;
+                if (Vector3.Dot(motion, normal) >= 0f) continue;
+                if (ignoredContacts != null && ContainsWall(ignoredContacts, hit.collider)) continue;
+                if (IsBodyTouchingWall(hit.collider, normal)) return true;
+            }
+            hit = default;
+            return false;
+        }
+
+        private static bool ContainsWall(List<RaycastHit> contacts, Collider wall)
+        {
+            foreach (var contact in contacts)
+                if (contact.collider == wall) return true;
+            return false;
         }
 
         private void StopAirBone()
@@ -283,7 +308,7 @@ namespace Code.Entities.Modules
                 Quaternion slopeRotation = Quaternion.FromToRotation(Vector3.up, hit.normal);
                 return slopeRotation * moveVelocity;
             }
-        
+            
             // 바닥이 감지되지 않으면 원래 방향 그대로 리턴
             return moveVelocity;
         }
@@ -305,6 +330,7 @@ namespace Code.Entities.Modules
             if (IsStatic && canKnockbackStatic == false) return;
 
             _wallBoundFeedbackPlayed = false;
+            _wallBounces.Clear();
             bool isGrounded = IsForceCheckGround();
             bool shouldStartAirborneKnockback = isAirBone || !isGrounded;
 
@@ -371,32 +397,6 @@ namespace Code.Entities.Modules
             rbCompo.position = targetPos;
         }
         
-        private bool TryGetWallDir(DirectionType dirType, out float dir)
-        {
-            var contexts = detector.Detect(_wallDetectorPairs[dirType]).ToArray();
-            if (contexts.Length > 0)
-            {
-                if (dirType == DirectionType.LEFT || dirType == DirectionType.RIGHT)
-                    dir = contexts.First().Point.x - Entity.transform.position.x;
-                else
-                    dir = contexts.First().Point.z - Entity.transform.position.z;
-                
-                float distance = Mathf.Abs(dir);
-
-                if (dir == 0) return false;
-                
-                // 캐릭터 중앙이 아니라 0.1정도 옆에서 체크하기 때문에 0.1 추가함 
-                if (_wallBoundDistance >= distance)
-                {
-                    return true;
-                }
-            }
-
-            dir = 0;
-            return false;
-            // 옆에 벽이 없으면 그냥 리턴
-        }
-
         public bool TryGetGroundY(out float groundY)
         {
             Vector3 origin = Entity.transform.position + Vector3.up * 0.3f;
@@ -428,10 +428,15 @@ namespace Code.Entities.Modules
         public void AddForce(Vector3 force, ForceMode forceMode = ForceMode.Impulse) => rbCompo.AddForce(force, forceMode);
         public void AddForceUntilWall(Vector3 force, ForceMode forceMode = ForceMode.Impulse)
         {
-            _wallStoppedForceDirection = Mathf.Approximately(force.x, 0f) ? 0f : Mathf.Sign(force.x);
+            _wallStoppedForceDirection = new Vector3(force.x, 0f, force.z);
+            if (StopForceMovementAtWall())
+            {
+                force.x = 0f;
+                force.z = 0f;
+            }
             rbCompo.AddForce(force, forceMode);
         }
-        public void ClearWallStoppedForce() => _wallStoppedForceDirection = 0f;
+        public void ClearWallStoppedForce() => _wallStoppedForceDirection = Vector3.zero;
         public void SetSpeedMultiplier(float speed = 1f) => MoveSpeedMultiplier = speed;
         public void SetVelocityOffset(Vector3 offset) => _velocityOffset = offset;
         public void SetIsStatic(bool isStatic) => IsStatic = isStatic;
@@ -456,6 +461,7 @@ namespace Code.Entities.Modules
             _isAirborneKnockbackActive = false;
             _isBounded = false;
             _wallBoundFeedbackPlayed = false;
+            _wallBounces.Clear();
 
             SetWallCollision(true);
             SetCanManualMove(true);

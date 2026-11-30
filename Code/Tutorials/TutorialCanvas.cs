@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using DG.Tweening;
-using GondrLib.Dependencies;
+using DependencyInjection.Runtime;
 using UnityEngine;
 
 namespace Code.Tutorials
 {
-    [Provide]
-    public class TutorialCanvas : MonoBehaviour, IDependencyProvider
+    [Provide(typeof(TutorialCanvas))]
+    public class TutorialCanvas : MonoBehaviour
     {
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private float fadeDuration;

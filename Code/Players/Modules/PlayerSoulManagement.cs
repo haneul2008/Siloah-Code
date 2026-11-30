@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using Code.Modules;
 using Code.SaveSystem;
@@ -12,10 +13,12 @@ namespace Code.Players.Modules
 {
     public class PlayerSoulManagement : MonoBehaviour, IModule, IAfterInitModule, ISoulTypeSettable
     {
+        [Inject] private SaveManager _saveManager;
+
         public UnityEvent OnActiveSoulChangedEvent;
         [SerializeField] private GameEventChannelSO skillChannel;
         [SerializeField] private SaveableSO<EquipSoulSaveData> equipSoulSaveData;
-        [SerializeField] private SkillCombinationManagerSO combinationManager;
+        [Inject] private SkillCombinationManagerSO combinationManager;
 
         public SoulType CurrentSoulType { get; private set; }
         public SoulDataSO CurrentActiveSoul => _slotDict.GetValueOrDefault(CurrentSoulType);
@@ -62,8 +65,8 @@ namespace Code.Players.Modules
 
         private void HandleEquipSoulLoaded(EquipSoulSaveData data)
         {
-            EquipSoul(SoulType.GOD, SaveManager.Instance.GetAsset<SoulDataSO>(data.godData));
-            EquipSoul(SoulType.DEVIL, SaveManager.Instance.GetAsset<SoulDataSO>(data.devilData));
+            EquipSoul(SoulType.GOD, _saveManager.GetAsset<SoulDataSO>(data.godData));
+            EquipSoul(SoulType.DEVIL, _saveManager.GetAsset<SoulDataSO>(data.devilData));
 
             if (CurrentSoulType != data.inUseSoulType)
                 ChangeSlot();

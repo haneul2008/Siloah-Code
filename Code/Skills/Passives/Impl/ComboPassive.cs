@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using System;
 using Code.Combat;
 using Code.Contexts.Combats;
@@ -12,23 +13,25 @@ namespace Code.Skills.Passives.Impl
     [Serializable]
     public class ComboPassive : PassiveLogic
     {
+        [Inject] private ComboManager _comboManager;
+
         [SerializeReference, SubclassSelector] private IContextModify<DamageContext> modifier;
         [SerializeField] private int maxAddCount;
         [SerializeField] private int needCombo;
         
         protected override void OnActivate(ModuleOwner target)
         {
-            ComboManager.Instance.OnComboCountChanged += HandleComboCountChanged;
+            _comboManager.OnComboCountChanged += HandleComboCountChanged;
             DamageModule damageModule = target.GetModule<DamageModule>();
             
             damageModule.OnBeforeDamageCalculate += HandleBeforeDamageCalculate;
             
-            HandleComboCountChanged(ComboManager.Instance.ComboCount);
+            HandleComboCountChanged(_comboManager.ComboCount);
         }
 
         protected override void OnDeactivate(ModuleOwner target)
         {
-            ComboManager.Instance.OnComboCountChanged -= HandleComboCountChanged;
+            _comboManager.OnComboCountChanged -= HandleComboCountChanged;
             DamageModule damageModule = target.GetModule<DamageModule>();
             
             damageModule.OnBeforeDamageCalculate -= HandleBeforeDamageCalculate;

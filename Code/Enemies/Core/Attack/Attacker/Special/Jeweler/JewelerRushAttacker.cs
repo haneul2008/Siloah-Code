@@ -1,3 +1,4 @@
+using DependencyInjection.Runtime;
 using Ami.BroAudio;
 using Code.Contexts.Summons;
 using Code.Enemies.Core.Attack.AttackerData;
@@ -11,6 +12,8 @@ namespace Code.Enemies.Core.Attack.Attacker.Special.Jeweler
 {
     public class JewelerRushAttacker : CollisionAttacker
     {
+        [Inject] private PoolManagerMono _poolManager;
+
         private float _throwTimer;
         private JewelerRushAttackerDataSO _jewelerAttackerData;
 
@@ -55,7 +58,7 @@ namespace Code.Enemies.Core.Attack.Attacker.Special.Jeweler
             
             Vector3 summonPos = _enemy.transform.position + offset;
             
-            EnemySummon summon = PoolManagerMono.Instance.Pop<EnemySummon>(isRedJewel ? _jewelerAttackerData.redJewelItem : _jewelerAttackerData.greenJewelItem);
+            EnemySummon summon = _poolManager.Pop<EnemySummon>(isRedJewel ? _jewelerAttackerData.redJewelItem : _jewelerAttackerData.greenJewelItem);
             SummonContext context = new SummonContext(_enemy, summonPos, Vector3.zero);
             summon.SetUp(context);
             summon.SetEnemySummon(_enemy, _damageModule, _damageStat, isRedJewel ? _jewelerAttackerData.redJewelSummonData : _jewelerAttackerData.greenJewelSummonData);

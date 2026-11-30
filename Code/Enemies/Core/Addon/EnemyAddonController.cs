@@ -1,3 +1,5 @@
+using DependencyInjection.Runtime.Extensions;
+using DependencyInjection.Runtime;
 using System.Collections.Generic;
 using System.Linq;
 using Code.Contexts.Combats;
@@ -10,6 +12,8 @@ namespace Code.Enemies.Core.Addon
 {
     public class EnemyAddonController : MonoBehaviour, IModule, IAfterInitModule, IEnemyDataSettable
     {
+        [Inject] private Injector _injector;
+
         private List<EnemyAddonSO> _addonList;
         private EnemyHitAddonSO _enemyHitAddon;
         private Enemy _enemy;
@@ -35,7 +39,10 @@ namespace Code.Enemies.Core.Addon
             
             _addonList = enemyData.enemyAddonList.Select(so =>
             {
-                EnemyAddonSO addon = so.Clone() as EnemyAddonSO;
+                EnemyAddonSO addon = Instantiate(so);
+                if (Injector.HasInjectableMembers(addon))
+                    _injector.CreateAndInject(addon);
+
                 if (so is EnemyHitAddonSO)
                 {
                     _enemyHitAddon = addon as EnemyHitAddonSO;
